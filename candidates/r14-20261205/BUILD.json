@@ -1,7 +1,7 @@
 {
   "schema": "draftor-one-click-candidate/1",
-  "version": "R14-candidate-2926ca7eb02c",
-  "sourceCommit": "2926ca7eb02cb8760c1de02128e95025961b9370",
+  "version": "R14-candidate-7b4f539357e0",
+  "sourceCommit": "7b4f539357e0112320d6bdfda13e6950ac58f0ec",
   "baseSourceCommit": "be3ca2c906e576d97abfadc881ab117ebf0a60de",
   "realUsbAvailable": true,
   "simulation": false,
@@ -18,10 +18,11 @@
   "windowsPhysicalDevice": "PENDING",
   "productionReplacement": "BLOCKED_UNTIL_WINDOWS_ACCEPTANCE",
   "tfShare": {
-    "url": null,
-    "code": ""
+    "url": "https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk",
+    "code": "dkfk"
   },
-  "windowsCardScreenshot": "PENDING_REAL_WINDOWS_EXPLORER",
+  "macPhysicalDevice": "PENDING_USER_OPERATED_ACCEPTANCE",
+  "windowsCardScreenshot": "CLEARLY_LABELLED_DIRECTORY_DIAGRAM_UNTIL_REAL_SCREENSHOT",
   "buttonPhoto": {
     "source": "https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview",
     "boot": 4,

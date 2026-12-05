@@ -1541,23 +1541,6 @@ function browserEnvironment() {
   return { userAgent: navigator.userAgent, platform: navigator.userAgentData?.platform || navigator.platform, mobile: navigator.userAgentData?.mobile === true, maxTouchPoints: navigator.maxTouchPoints || 0, secureContext: isSecureContext, serialAvailable: typeof navigator.serial?.requestPort === "function", serialPolicyAllowed: (document.permissionsPolicy || document.featurePolicy)?.allowsFeature?.("serial") !== false };
 }
 var browserIsQualified = () => desktopSerialStatus(browserEnvironment()).qualified;
-function platformMessage(language, environment = browserEnvironment()) {
-  const reason = desktopSerialStatus(environment).reason;
-  const copy = { zh: {
-    MOBILE: "\u624B\u673A\u548C\u5E73\u677F\u4E0D\u5F00\u653E USB \u64CD\u4F5C\u3002\u8BF7\u4F7F\u7528 Windows 10/11 \u684C\u9762 Chrome \u6216 Edge\uFF1B\u6B64\u5904\u4ECD\u53EF\u6D4F\u89C8\u548C\u4E0B\u8F7D\u3002",
-    INSECURE_CONTEXT: "\u5F53\u524D\u9875\u9762\u4E0D\u662F\u5B89\u5168\u4E0A\u4E0B\u6587\uFF0C\u672A\u8FDE\u63A5\u8BBE\u5907\u3002\u8BF7\u6253\u5F00\u6B63\u5F0F HTTPS \u7F51\u7AD9\uFF1B\u79BB\u7EBF\u6062\u590D\u8BF7\u7528\u684C\u9762 Chrome/Edge \u76F4\u63A5\u6253\u5F00\u5DF2\u4FDD\u5B58\u7684 HTML\u3002\u4E0D\u8981\u5173\u95ED\u6D4F\u89C8\u5668\u5B89\u5168\u8BBE\u7F6E\u3002",
-    SERIAL_POLICY: "\u6B64\u9875\u9762\u7684\u4E32\u53E3\u6743\u9650\u88AB\u7B56\u7565\u9650\u5236\uFF0C\u672A\u8FDE\u63A5\u8BBE\u5907\u3002\u53EF\u5C1D\u8BD5\u684C\u9762 Chrome\uFF1B\u53D7\u7BA1\u7406\u7684\u7535\u8111\u8BF7\u8054\u7CFB\u7BA1\u7406\u5458\u5141\u8BB8 Serial API\uFF0C\u4E0D\u8981\u7ED5\u8FC7\u7EC4\u7EC7\u7B56\u7565\u3002",
-    SERIAL_UNAVAILABLE: "\u6D4F\u89C8\u5668\u6CA1\u6709\u63D0\u4F9B Web Serial\uFF0C\u672A\u8FDE\u63A5\u8BBE\u5907\u3002Windows \u8BF7\u7528\u6700\u65B0\u7248\u684C\u9762 Chrome \u6216 Edge\uFF1BEdge \u53D7\u7EC4\u7EC7\u7B56\u7565\u9650\u5236\u65F6\u53EF\u5C1D\u8BD5 Chrome\uFF0C\u6216\u8054\u7CFB\u7BA1\u7406\u5458\u3002\u79BB\u7EBF HTML \u5FC5\u987B\u76F4\u63A5\u5728\u8BE5\u6D4F\u89C8\u5668\u6253\u5F00\u3002",
-    CAPABLE_DESKTOP: "\u5F53\u524D\u684C\u9762\u73AF\u5883\u53EF\u4EE5\u8FDE\u63A5\u4E32\u53E3\u3002Windows Chrome\uFF0FEdge \u53EF\u4F7F\u7528\uFF1B\u5B8C\u6574\u5B89\u88C5\u4E0E\u6062\u590D\u4ECD\u5F85 Windows \u5B9E\u673A\u53CD\u9988\u3002\u8BF7\u6309\u672C\u9875\u63D0\u793A\u4FDD\u5B58\u6587\u4EF6\u3002"
-  }, en: {
-    MOBILE: "USB operations are unavailable on phones/tablets. Use Windows 10/11 desktop Chrome or Edge. Reading and downloads remain available.",
-    INSECURE_CONTEXT: "This page is not a secure context; no device connected. Use the official HTTPS site, or open the saved offline HTML directly in desktop Chrome/Edge. Do not disable browser security.",
-    SERIAL_POLICY: "Serial access is restricted by policy; no device connected. Try desktop Chrome or ask your administrator to allow the Serial API. Do not bypass organizational policy.",
-    SERIAL_UNAVAILABLE: "Web Serial is unavailable; no device connected. On Windows use current desktop Chrome or Edge. If Edge is managed, try Chrome or ask your administrator. Open the offline HTML directly in that browser.",
-    CAPABLE_DESKTOP: "Web Serial is available. Windows Chrome/Edge can be used; complete installation and recovery still await Windows device feedback. Save files as directed on this page."
-  } };
-  return copy[language === "en" ? "en" : "zh"][reason];
-}
 function publicErrorCode(error) {
   if (typeof error?.code === "string" && /^[A-Z_0-9]{1,48}$/.test(error.code)) return error.code;
   if (error?.name === "NotFoundError") return "PORT_SELECTION_CANCELLED";
@@ -1638,42 +1621,60 @@ var actions = {
   CHECKING_FILES: "\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u6587\u4EF6",
   CONNECTING: "\u6B63\u5728\u8FDE\u63A5\u8BBE\u5907",
   CHECKING: "\u6B63\u5728\u68C0\u67E5\u8BBE\u5907",
-  PLAN_READY: "\u5DF2\u786E\u8BA4\u5B89\u88C5\u65B9\u5F0F\uFF0C\u6B63\u5728\u7EE7\u7EED",
-  RECHECKING: "\u6B63\u5728\u590D\u6838\u8BBE\u5907",
-  ERASING: "\u6B63\u5728\u64E6\u9664\u9700\u8981\u5199\u5165\u7684\u533A\u57DF",
+  PLAN_READY: "\u6B63\u5728\u51C6\u5907\u5B89\u88C5",
+  RECHECKING: "\u6B63\u5728\u68C0\u67E5\u8BBE\u5907",
+  ERASING: "\u6B63\u5728\u6E05\u9664\u65E7\u7CFB\u7EDF",
   WRITING: "\u6B63\u5728\u5199\u5165\u8349\u7A3F\u673A",
-  VERIFYING: "\u6B63\u5728\u68C0\u67E5\u5199\u5165\u7ED3\u679C",
-  VERIFIED_BOOT_PENDING: "\u5199\u5165\u5185\u5BB9\u5DF2\u901A\u8FC7\u68C0\u67E5\uFF0C\u6B63\u5728\u7ED3\u675F\u8FDE\u63A5",
-  CLOSING: "\u6B63\u5728\u5173\u95ED\u4E32\u53E3",
+  VERIFYING: "\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u7ED3\u679C",
+  VERIFIED_BOOT_PENDING: "\u68C0\u67E5\u901A\u8FC7\uFF0C\u6B63\u5728\u7ED3\u675F\u5B89\u88C5",
+  CLOSING: "\u6B63\u5728\u7ED3\u675F\u5B89\u88C5",
   CANCELLED: "\u5DF2\u53D6\u6D88\u9009\u62E9\u8BBE\u5907\u3002\u518D\u6B21\u70B9\u51FB\u300C\u5B89\u88C5\u8349\u7A3F\u673A\u300D\u5373\u53EF\u91CD\u8BD5\u3002",
   COMPLETE: "100%\u3000\u5B89\u88C5\u5B8C\u6210\u3002\u73B0\u5728\u53EF\u4EE5\u62D4\u4E0B USB \u7EBF\u3002"
 };
 function errorNextStep(code) {
-  if (code === "SERIAL_CLOSE") return "\u4E32\u53E3\u672A\u80FD\u5173\u95ED\u3002\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u672C\u9875\u53CA\u5176\u4ED6\u4E32\u53E3\u5DE5\u5177\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u6B64\u9875\u5B89\u88C5\u3002";
+  if (code === "SERIAL_CLOSE") return "\u5B89\u88C5\u8FD8\u6CA1\u6709\u6B63\u5E38\u7ED3\u675F\u3002\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u672C\u9875\u548C\u5176\u4ED6\u6B63\u5728\u8FDE\u63A5\u8FD9\u5757\u677F\u7684\u7A0B\u5E8F\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u6B64\u9875\u5B89\u88C5\u3002";
   if (["DOWNLOAD", "ASSET", "IMAGE"].includes(code)) return "\u5B89\u88C5\u6587\u4EF6\u672A\u80FD\u4E0B\u8F7D\u6216\u68C0\u67E5\u901A\u8FC7\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\uFF0C\u518D\u70B9\u300C\u5B89\u88C5\u8349\u7A3F\u673A\u300D\u91CD\u8BD5\u3002";
-  if (["CHIP", "FLASH", "USB_TRANSPORT", "SECURITY"].includes(code)) return "\u8BBE\u5907\u68C0\u67E5\u672A\u901A\u8FC7\u3002\u8BF7\u786E\u8BA4\u8FDE\u63A5\u7684\u662F\u5FAE\u96EA ESP32-S3-RLCD-4.2\uFF0816 MB\uFF09\uFF0C\u628A\u672C\u9875\u9519\u8BEF\u7F16\u53F7\u53D1\u7ED9\u6D4B\u8BD5\u8D1F\u8D23\u4EBA\u540E\u518D\u7EE7\u7EED\u3002";
-  if (code === "SERIAL_PERMISSION_DENIED") return "\u8BF7\u7528 Windows \u684C\u9762 Chrome \u6216 Edge \u6253\u5F00\u672C\u9875\uFF0C\u5E76\u5728\u6D4F\u89C8\u5668\u4E2D\u5141\u8BB8\u4E32\u53E3\u8FDE\u63A5\u3002";
-  if (["CONNECTION", "TIMEOUT", "PROTOCOL"].includes(code)) return "\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u5176\u4ED6\u70E7\u5F55\u9875\u9762\u548C\u4E32\u53E3\u5DE5\u5177\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u672C\u9875\u5B89\u88C5\u3002\u8FDE\u63A5\u7A97\u53E3\u6CA1\u6709\u8BBE\u5907\u65F6\uFF0C\u6309\u4E0B\u65B9\u5E2E\u52A9\u64CD\u4F5C\u3002";
+  if (["CHIP", "FLASH", "USB_TRANSPORT", "SECURITY"].includes(code)) return "\u8BBE\u5907\u68C0\u67E5\u672A\u901A\u8FC7\u3002\u8BF7\u6838\u5BF9\u677F\u4E0A\u7684\u578B\u53F7\u662F\u5426\u4E3A\u5FAE\u96EA ESP32-S3-RLCD-4.2\uFF0816 MB\uFF09\uFF0C\u5E76\u628A\u672C\u9875\u622A\u56FE\u53D1\u7ED9\u6D4B\u8BD5\u8D1F\u8D23\u4EBA\u3002";
+  if (code === "SERIAL_PERMISSION_DENIED") return "\u8BF7\u5728\u7535\u8111\u4E0A\u7528 Chrome \u6216 Edge \u6253\u5F00\u672C\u9875\uFF0C\u5E76\u5728\u6D4F\u89C8\u5668\u5F39\u51FA\u7684\u7A97\u53E3\u4E2D\u5141\u8BB8\u8FDE\u63A5\u8BBE\u5907\u3002";
+  if (["CONNECTION", "TIMEOUT", "PROTOCOL"].includes(code)) return "\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u5176\u4ED6\u5B89\u88C5\u9875\u9762\u548C\u6B63\u5728\u8FDE\u63A5\u8FD9\u5757\u677F\u7684\u7A0B\u5E8F\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u672C\u9875\u5B89\u88C5\u3002\u8FDE\u63A5\u7A97\u53E3\u6CA1\u6709\u8BBE\u5907\u65F6\uFF0C\u6309\u4E0B\u65B9\u5E2E\u52A9\u64CD\u4F5C\u3002";
   if (["BACKUP_STALE", "STALE_PLAN", "IDENTITY"].includes(code)) return "\u68C0\u67E5\u671F\u95F4\u8BBE\u5907\u72B6\u6001\u53D1\u751F\u53D8\u5316\u3002\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u672C\u9875\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u5E76\u9009\u62E9\u540C\u4E00\u5757\u677F\u5B89\u88C5\u3002";
-  return "\u5B89\u88C5\u672A\u5B8C\u6210\u3002\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u672C\u9875\u53CA\u5176\u4ED6\u4E32\u53E3\u5DE5\u5177\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u672C\u9875\u5B89\u88C5\uFF1B\u518D\u6B21\u5931\u8D25\u65F6\uFF0C\u628A\u9519\u8BEF\u7F16\u53F7\u53D1\u7ED9\u6D4B\u8BD5\u8D1F\u8D23\u4EBA\u3002";
+  return "\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u672C\u9875\u548C\u5176\u4ED6\u6B63\u5728\u8FDE\u63A5\u8FD9\u5757\u677F\u7684\u7A0B\u5E8F\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u672C\u9875\u5B89\u88C5\uFF1B\u518D\u6B21\u5931\u8D25\u65F6\uFF0C\u628A\u672C\u9875\u622A\u56FE\u53D1\u7ED9\u6D4B\u8BD5\u8D1F\u8D23\u4EBA\u3002";
+}
+function phaseProgress(state, detail = {}) {
+  if (state === "COMPLETE" && detail.independentVerification === true && detail.serialClosed === true)
+    return { visible: true, complete: true, value: 1, total: 1, label: "\u5B89\u88C5\u5B8C\u6210", percent: 100 };
+  const downloading = state === "DOWNLOADING", writing = state === "WRITING";
+  const value = downloading ? detail.receivedBytes : detail.confirmedBytes;
+  const total = downloading ? detail.totalBytes : detail.totalWriteBytes;
+  if (!downloading && !writing || !Number.isSafeInteger(value) || !Number.isSafeInteger(total) || value < 0 || total <= 0 || value >= total)
+    return { visible: false };
+  return {
+    visible: true,
+    complete: false,
+    value,
+    total,
+    label: downloading ? "\u4E0B\u8F7D\u8FDB\u5EA6" : "\u5199\u5165\u8FDB\u5EA6",
+    percent: Math.floor(value * 100 / total)
+  };
 }
 function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetcher }) {
   const $ = (id) => document.getElementById(id);
   let busy = false;
   const qualified = browserIsQualified();
   if (!qualified) {
-    $("environment").textContent = platformMessage("zh");
+    $("environment").textContent = "\u8BF7\u5728\u7535\u8111\u4E0A\u7528 Chrome \u6216 Edge \u6253\u5F00\u672C\u9875\u5B89\u88C5\u3002\u5B58\u50A8\u5361\u8D44\u6599\u4ECD\u53EF\u76F4\u63A5\u4E0B\u8F7D\u3002";
     $("install").disabled = true;
   }
-  if (tfDownload.url) {
-    const url = new URL(tfDownload.url);
-    if (url.protocol !== "https:" || url.hostname !== "pan.baidu.com") throw Error("TF link must be a Baidu HTTPS share");
-    $("tf-download").href = url.href;
-    $("tf-download").removeAttribute("aria-disabled");
-    $("tf-pending").hidden = true;
-    $("tf-code").textContent = tfDownload.code ? "\u63D0\u53D6\u7801\uFF1A" + tfDownload.code : "";
-  }
-  $("version").textContent = build + " \xB7 Windows \u5B9E\u677F\u9A8C\u6536\u5F85\u8BB0\u5F55";
+  $("copy-code").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(tfDownload.code);
+      $("copy-result").textContent = "\u5DF2\u590D\u5236";
+    } catch {
+      $("copy-result").textContent = "\u8BF7\u9009\u4E2D\u65C1\u8FB9\u7684\u63D0\u53D6\u7801\uFF0C\u6309 Ctrl+C \u590D\u5236\uFF08Mac \u6309 \u2318C\uFF09\u3002";
+    }
+  });
+  $("version").textContent = "\u5FAE\u96EA Alpha 3 \xB7 \u5B89\u88C5\u6D4B\u8BD5\u7248";
+  $("version").dataset.build = build;
   $("empty-list").addEventListener("click", () => {
     $("device-help").hidden = false;
     $("board-photo").src = $("board-photo").dataset.src;
@@ -1705,21 +1706,26 @@ function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetch
           $("status").textContent = actions[state] || "\u5B89\u88C5\u672A\u5B8C\u6210";
           $("keep-connected").hidden = ["SELECTING", "CANCELLED", "COMPLETE"].includes(state);
           $("error-detail").textContent = "";
-          const downloading = state === "DOWNLOADING";
-          const writing = state === "WRITING" && Number.isInteger(detail.confirmedBytes);
-          $("progress-wrap").hidden = !(downloading || writing);
-          if (downloading || writing) {
-            const bytes = writing ? detail.confirmedBytes : detail.receivedBytes;
-            const total = writing ? detail.totalWriteBytes : detail.totalBytes;
-            $("progress").max = total;
-            $("progress").value = bytes;
-            $("progress").setAttribute("aria-label", downloading ? "\u4E0B\u8F7D\u8FDB\u5EA6" : "\u5199\u5165\u8FDB\u5EA6");
-            $("progress-value").textContent = `${Math.floor(bytes * 100 / total)}%`;
-            $("byte-count").textContent = `${bytes.toLocaleString("zh-CN")} / ${total.toLocaleString("zh-CN")} \u5B57\u8282`;
+          $("diagnostic-info").hidden = true;
+          const progress = phaseProgress(state, detail);
+          $("progress-wrap").hidden = !progress.visible;
+          if (progress.visible) {
+            $("progress").max = progress.total;
+            $("progress").value = progress.value;
+            $("progress").setAttribute("aria-label", progress.label);
+            $("progress-label").hidden = progress.complete;
+            $("progress-value").textContent = progress.complete ? "" : `${progress.label} ${progress.percent}%`;
+            $("byte-count").textContent = progress.complete ? "" : `${progress.value.toLocaleString("zh-CN")} / ${progress.total.toLocaleString("zh-CN")} \u5B57\u8282`;
           }
+          if (state === "WRITING" && detail.confirmedBytes === detail.totalWriteBytes && detail.totalWriteBytes > 0)
+            $("status").textContent = "\u5199\u5165\u5B8C\u6210\uFF0C\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u7ED3\u679C";
+          if (state === "DOWNLOADING" && detail.receivedBytes === detail.totalBytes && detail.totalBytes > 0)
+            $("status").textContent = "\u4E0B\u8F7D\u5B8C\u6210\uFF0C\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u6587\u4EF6";
           if (state === "FAILED") {
             $("status").textContent = "\u5B89\u88C5\u672A\u5B8C\u6210";
-            $("error-detail").textContent = errorNextStep(detail.error) + "\uFF08" + detail.error + "\uFF09";
+            $("error-detail").textContent = errorNextStep(detail.error);
+            $("diagnostic-info").hidden = false;
+            $("error-code").textContent = "\u9519\u8BEF\u7F16\u53F7\uFF1A" + detail.error;
             $("empty-list").hidden = !["CONNECTION", "TIMEOUT", "PROTOCOL"].includes(detail.error);
           }
           if (state === "CANCELLED") $("empty-list").hidden = false;
@@ -2806,14 +2812,14 @@ var StrictSerialTransport = class {
 
 // public/tf-download.json
 var tf_download_default = {
-  url: null,
-  code: ""
+  url: "https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk",
+  code: "dkfk"
 };
 
 // src/one-click-main.js
 startOneClickUI({
-  build: "R14-candidate-2926ca7eb02c",
-  sourceCommit: "2926ca7eb02cb8760c1de02128e95025961b9370",
+  build: "R14-candidate-7b4f539357e0",
+  sourceCommit: "7b4f539357e0112320d6bdfda13e6950ac58f0ec",
   tfDownload: tf_download_default,
   requestDriver: async (diagnostics) => {
     const port = await requestSerialPort(navigator.serial, diagnostics);
