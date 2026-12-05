@@ -40,6 +40,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (record.states.at(-1)?.state !== state) record.states.push({ state,
       progressHidden: document.querySelector('#progress-wrap').hidden,
       text: document.querySelector('#status').textContent,
+      progressValue: document.querySelector('#progress').value,
+      progressMax: document.querySelector('#progress').max,
+      progressText: document.querySelector('#progress-value').textContent,
       closed: port.closeCount, flashData: port.counts.get(3) || 0 });
   }).observe(document.querySelector('#status-panel'), { attributes: true, subtree: true, childList: true, characterData: true });
 }, { once: true });

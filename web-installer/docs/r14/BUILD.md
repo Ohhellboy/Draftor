@@ -27,7 +27,11 @@ checks, identity, stale-state checks, pinned write regions, full initialization
 and protected-region verification remain active. The ROM sequence is unchanged;
 the writer adds progress callbacks after acknowledged FLASH_DATA commands.
 Progress excludes 1024-byte transfer padding and sums the real bytes of all images.
-Each FLASH_BEGIN is presented as erasure, and each verification hides progress.
+Each FLASH_BEGIN is presented as clearing the old system, and each verification
+hides progress. Download and write bars are explicitly labelled by phase. When
+the phase reaches its real byte total the bar is hidden, rather than rounding or
+capping a fake overall percentage. Only successful verification and serial close
+show the full completion bar and 100%.
 
 Only independent verification followed by successful serial close produces
 `100%　安装完成。现在可以拔下 USB 线。`. A close failure is terminal failure.
@@ -45,13 +49,18 @@ BOOT ④ / PWR ⑤ / KEY ⑥ were visually checked against the original physical
 photograph at https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview.
 The original photo is preserved without retouching.
 
-`public/tf-download.json` is the sole Baidu share configuration. The user deferred
-the link; it remains unset and does not block installation. The card instructions
-use the user's exact text. The real Windows Explorer screenshot is still pending:
-show the prepared card root with HANIME and WAVESHARE_R7_L1_AREV1_RES_20261112,
-with both folders circled. Do not substitute a drawn or generated Explorer UI.
+`public/tf-download.json` is the sole Baidu share configuration. The build puts its
+HTTPS URL (including extraction code) directly in the HTML, independent of the
+installer and Clipboard API. The supplied QR image is copied unchanged. Copying
+the code is optional; a denied clipboard permission explains manual copying and
+cannot block installation. The new-card text is the user's approved numbered
+instructions, with a plainly labelled directory diagram instead of a fabricated
+Windows Explorer screenshot. Both exact root folder names are shown. The notice
+for an old card explicitly says to retain existing files and not clear the card.
 
 Publish this directory only under a new `/candidates/r14-20261205/` path, with all
 existing Pages files byte-for-byte preserved. Record its commit and HTTPS checks.
-The formal homepage may be replaced only after a tester completes Windows USB
-hardware acceptance and that result is recorded separately.
+The formal homepage remains R13.2. The user will perform the Mac hardware run
+through the HTTPS candidate and confirm unplugging and normal boot. Record Mac
+and Windows results separately; Windows handoff waits for the Mac hardware result.
+Do not infer either hardware acceptance from synthetic software tests.

@@ -10,7 +10,7 @@ try {
     ['factory', ''], ['update', ''], ['unknown', ''], ['blank', ''], ['interrupted', ''],
     ['factory', 'cancel'], ['factory', 'download'], ['factory', 'write'], ['factory', 'verify'], ['update', 'close'],
   ]) {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await context.newPage(), errors = [], dialogs = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', async d => { dialogs.push(d.type()); await d.dismiss(); });
@@ -18,6 +18,14 @@ try {
     await page.goto(base + '?scenario=' + scenario + '&fault=' + fault);
     await page.waitForFunction(() => !!window.__r14Test);
     assert.equal(await page.locator('#device-help').isVisible(), false);
+    assert.equal(await page.locator('#tf-download').getAttribute('href'), 'https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk');
+    assert((await page.locator('#tf-code').innerText()).includes('dkfk'));
+    assert(await page.locator('.tf-qr img').evaluate(img => img.complete && img.naturalWidth > 0));
+    if (scenario === 'factory' && !fault) {
+      await page.locator('#copy-code').click();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'dkfk');
+      assert.equal(await page.evaluate(() => window.__r14Test.record.requests), 0);
+    }
     if (scenario === 'factory' && !fault) await page.screenshot({ path: out + '/01-before.png', fullPage: true });
     await page.locator('#install').click();
     if (scenario === 'factory' && !fault) {
@@ -37,11 +45,16 @@ try {
       helpHidden: document.querySelector('#device-help').hidden,
       bodyText: document.body.innerText }));
     assert.equal(record.requests, 1); assert.equal(record.userGesture, true); assert.equal(record.resets, 0);
-    assert.equal(record.progressHidden, true);
+    assert.equal(record.progressHidden, !!fault);
     assert.equal(record.helpHidden, true, 'Cancel does not automatically show empty-list photo');
     assert.equal(dialogs.length, 0, 'No secondary confirmation dialog');
     assert.deepEqual(errors, []);
     for (const state of record.states.filter(s => ['ERASING', 'VERIFYING', 'CLOSING'].includes(s.state))) assert(state.progressHidden);
+    for (const state of record.states.filter(s => s.state !== 'COMPLETE' && !s.progressHidden)) {
+      assert(state.progressValue < state.progressMax, 'No full bar before completion');
+      assert(!state.progressText.includes('100%'), 'No premature 100%');
+      assert.match(state.progressText, /下载进度|写入进度/);
+    }
     if (!fault) {
       assert.equal(record.closes, 1);
       assert.equal(record.status, '100%　安装完成。现在可以拔下 USB 线。');
@@ -52,6 +65,10 @@ try {
       if (fault === 'close') await page.screenshot({ path: out + '/05-close-failure.png', fullPage: true });
       if (['cancel', 'download'].includes(fault)) assert.equal(record.begins, 0);
       if (fault === 'cancel') {
+        await page.evaluate(() => { Object.defineProperty(navigator.clipboard, 'writeText', { configurable: true, value: async () => { throw new Error('denied'); } }); });
+        await page.locator('#copy-code').click();
+        await page.waitForFunction(() => document.querySelector('#copy-result').textContent.includes('Ctrl+C'));
+        assert(await page.locator('#install').isEnabled(), 'Clipboard denial must not block installation');
         await page.locator('#empty-list').click();
         await page.locator('#board-photo').waitFor({ state: 'visible' });
         await page.screenshot({ path: out + '/06-empty-list-help.png', fullPage: true });

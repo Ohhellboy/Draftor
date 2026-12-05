@@ -23,11 +23,12 @@
       <section id="status-panel" hidden aria-live="polite" aria-atomic="true">
         <h2 id="status"></h2>
         <div id="progress-wrap" hidden>
-          <div class="progress-label"><span id="byte-count"></span><strong id="progress-value"></strong></div>
+          <div class="progress-label" id="progress-label"><span id="byte-count"></span><strong id="progress-value"></strong></div>
           <progress id="progress" value="0" max="1"></progress>
         </div>
         <p id="keep-connected">请保持 USB 线连接</p>
         <p id="error-detail"></p>
+        <details id="diagnostic-info" hidden><summary>诊断信息</summary><p id="error-code"></p></details>
       </section>
       <button id="empty-list" class="text-button" hidden type="button">连接窗口里没有设备</button>
       <section id="device-help" hidden>
@@ -38,9 +39,34 @@
       </section>
     </section>
     <section class="card-resources" aria-labelledby="card-title">
-      <div class="card-heading"><h2 id="card-title">准备一张新存储卡</h2><div><a id="tf-download" aria-disabled="true" target="_blank" rel="noopener">下载存储卡资料</a> <span id="tf-code"></span><span id="tf-pending">（网盘链接待补）</span></div></div>
-      <p>下载压缩包并解压。打开解压出来的文件夹，把里面的两个文件夹一起复制到存储卡里。复制完成后，打开存储卡，就能看到下图圈出的两个文件夹。</p>
-      <!-- Insert only a genuine Windows Explorer screenshot of the prepared card root. -->
+      <h2 id="card-title">准备一张新的存储卡</h2>
+      <div class="card-download">
+        <div class="card-instructions">
+          <div class="download-row">
+            <a id="tf-download" href="{{TF_URL}}" target="_blank" rel="noopener">下载存储卡资料</a>
+            <span id="tf-code">提取码：<strong>{{TF_CODE}}</strong></span>
+            <button id="copy-code" type="button">复制提取码</button>
+          </div>
+          <p id="copy-result" role="status"></p>
+          <ol>
+            <li>下载压缩包，下载完成后解压。</li>
+            <li>打开解压出来的文件夹，把里面的两个文件夹一起复制到存储卡里。</li>
+            <li>复制完成后，打开存储卡，检查是否能看到这两个文件夹。</li>
+          </ol>
+          <p>不用自己新建文件夹，也不用修改文件夹名称。</p>
+        </div>
+        <figure class="tf-qr">
+          <img src="assets/tf-download-qr.png" width="240" height="240" alt="百度网盘下载二维码，已包含提取码 dkfk">
+          <figcaption>手机扫码下载</figcaption>
+        </figure>
+      </div>
+      <figure class="folder-diagram" aria-label="存储卡目录示意图，存储卡内直接包含 HANIME 和 WAVESHARE_R7_L1_AREV1_RES_20261112 两个文件夹">
+        <figcaption>目录示意图（非 Windows 截图）</figcaption>
+        <div class="card-root">存储卡</div>
+        <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>HANIME</span></div>
+        <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>WAVESHARE_R7_L1_AREV1_RES_20261112</span></div>
+      </figure>
+      <p class="old-card-note">以上步骤适用于新卡。已有重要文件的旧卡请保留原有内容，不要清空。</p>
     </section>
   </main>
   <footer><span id="version"></span><a href="sources/Draftor_Web_R14_source.zip">源码与许可</a></footer>

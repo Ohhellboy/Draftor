@@ -22,9 +22,14 @@ await mkdir(out);
 const put = async (name, bytes) => { await mkdir(path.dirname(path.join(out, name)), { recursive: true }); await writeFile(path.join(out, name), bytes); };
 const hash = b => createHash('sha256').update(b).digest('hex');
 const version = 'R14-candidate-' + sourceCommit.slice(0, 12);
-await put('index.html', await readFile('one-click.html'));
+const tfShare = JSON.parse(await readFile('public/tf-download.json', 'utf8'));
+const tfUrl = new URL(tfShare.url);
+if (tfUrl.protocol !== 'https:' || tfUrl.hostname !== 'pan.baidu.com' || !/^[a-zA-Z0-9]{4}$/.test(tfShare.code)) throw Error('Invalid TF share');
+const escapeHtml = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+await put('index.html', (await readFile('one-click.html', 'utf8')).replaceAll('{{TF_URL}}', escapeHtml(tfUrl.href)).replaceAll('{{TF_CODE}}', tfShare.code));
 await put('assets/one-click.css', await readFile('public/one-click.css'));
 await put('assets/waveshare-hardware.webp', await readFile('public/r14-assets/waveshare-hardware.webp'));
+await put('assets/tf-download-qr.png', await readFile('public/r14-assets/tf-download-qr.png'));
 for (const name of Object.keys({ ...PINS.files, ...PINS.documents })) await put('firmware/' + name, await readFile('public/firmware/' + name));
 for (const name of ['LICENSE', 'NOTICE', 'LICENSES', 'Notices', 'docs']) await cp('public/' + name, out + '/' + name, { recursive: true });
 await build({ bundle: true, entryPoints: ['src/one-click-main.js'], outfile: out + '/assets/one-click.js',
@@ -37,8 +42,9 @@ await put('BUILD.json', JSON.stringify({ schema: 'draftor-one-click-candidate/1'
   successRequires: ['independent write verification', 'successful serial close'],
   progress: { download: 'actual received decoded bytes', write: 'ROM-acknowledged payload bytes / sum of image bytes; excludes padding' },
   windowsPhysicalDevice: 'PENDING', productionReplacement: 'BLOCKED_UNTIL_WINDOWS_ACCEPTANCE',
-  tfShare: JSON.parse(await readFile('public/tf-download.json', 'utf8')),
-  windowsCardScreenshot: 'PENDING_REAL_WINDOWS_EXPLORER',
+  tfShare,
+  macPhysicalDevice: 'PENDING_USER_OPERATED_ACCEPTANCE',
+  windowsCardScreenshot: 'CLEARLY_LABELLED_DIRECTORY_DIAGRAM_UNTIL_REAL_SCREENSHOT',
   buttonPhoto: { source: 'https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview', boot: 4, pwr: 5, key: 6, photoVisuallyChecked: true },
 }, null, 2) + '\n');
 const rows = [];
