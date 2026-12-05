@@ -26,7 +26,9 @@ const tfShare = JSON.parse(await readFile('public/tf-download.json', 'utf8'));
 const tfUrl = new URL(tfShare.url);
 if (tfUrl.protocol !== 'https:' || tfUrl.hostname !== 'pan.baidu.com' || !/^[a-zA-Z0-9]{4}$/.test(tfShare.code)) throw Error('Invalid TF share');
 const escapeHtml = s => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
-await put('index.html', (await readFile('one-click.html', 'utf8')).replaceAll('{{TF_URL}}', escapeHtml(tfUrl.href)).replaceAll('{{TF_CODE}}', tfShare.code));
+await put('index.html', (await readFile('one-click.html', 'utf8')).replaceAll('{{TF_URL}}', escapeHtml(tfUrl.href)).replaceAll('{{TF_CODE}}', tfShare.code)
+  .replace('assets/one-click.js"', 'assets/one-click.js?v=' + sourceCommit.slice(0, 12) + '"')
+  .replace('assets/one-click.css"', 'assets/one-click.css?v=' + sourceCommit.slice(0, 12) + '"'));
 await put('assets/one-click.css', await readFile('public/one-click.css'));
 await put('assets/waveshare-hardware.webp', await readFile('public/r14-assets/waveshare-hardware.webp'));
 await put('assets/tf-download-qr.png', await readFile('public/r14-assets/tf-download-qr.png'));
