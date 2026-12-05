@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>安装草稿机 · 微雪 Alpha 3</title>
+  <link rel="stylesheet" href="assets/one-click.css">
+  <script type="module" src="assets/one-click.js"></script>
+</head>
+<body>
+  <header><a href="https://draftor.tcssn.org/" aria-label="草稿机主页">草稿机 <span>Draftor</span></a><span class="candidate">安装测试版</span></header>
+  <main>
+    <section class="installation" aria-labelledby="page-title">
+      <p class="eyebrow">微雪 · Alpha 3</p>
+      <h1 id="page-title">让写作，从这里开始。</h1>
+      <p class="intro">连接 USB，在浏览器中选中设备，剩下的交给草稿机。</p>
+      <div class="install-action">
+        <button id="install" type="button" aria-describedby="board-warning">安装草稿机</button>
+        <p id="board-warning">适用于微雪 ESP32-S3-RLCD-4.2（16 MB），安装可能覆盖原有系统和板内数据。</p>
+      </div>
+      <p id="environment"></p>
+      <section id="status-panel" hidden aria-live="polite" aria-atomic="true">
+        <h2 id="status"></h2>
+        <div id="progress-wrap" hidden>
+          <div class="progress-label"><span id="byte-count"></span><strong id="progress-value"></strong></div>
+          <progress id="progress" value="0" max="1"></progress>
+        </div>
+        <p id="keep-connected">请保持 USB 线连接</p>
+        <p id="error-detail"></p>
+      </section>
+      <button id="empty-list" class="text-button" hidden type="button">连接窗口里没有设备</button>
+      <section id="device-help" hidden>
+        <h2>让设备出现在连接窗口中</h2>
+        <p>保持 USB 接好。长按 ⑤ PWR 关机，按住 ④ BOOT，再短按 ⑤ PWR 开机，约两秒后松开 ④ BOOT。然后再点「安装草稿机」。</p>
+        <img id="board-photo" data-src="assets/waveshare-hardware.webp" width="960" height="630" alt="微雪实物背面照片：④ 为 BOOT，⑤ 为 PWR，⑥ 为 KEY，⑯ 为 USB 接口。">
+        <p class="photo-credit">实物照片与编号：<a href="https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview" target="_blank" rel="noopener">微雪官方硬件说明</a>。仍没有设备时，请换一根可传数据的 USB 线，并在 Windows 设备管理器中检查新出现的端口。</p>
+      </section>
+    </section>
+    <section class="card-resources" aria-labelledby="card-title">
+      <div class="card-heading"><h2 id="card-title">准备一张新存储卡</h2><div><a id="tf-download" aria-disabled="true" target="_blank" rel="noopener">下载存储卡资料</a> <span id="tf-code"></span><span id="tf-pending">（网盘链接待补）</span></div></div>
+      <p>下载压缩包并解压。打开解压出来的文件夹，把里面的两个文件夹一起复制到存储卡里。复制完成后，打开存储卡，就能看到下图圈出的两个文件夹。</p>
+      <!-- Insert only a genuine Windows Explorer screenshot of the prepared card root. -->
+    </section>
+  </main>
+  <footer><span id="version"></span><a href="sources/Draftor_Web_R14_source.zip">源码与许可</a></footer>
+</body>
+</html>

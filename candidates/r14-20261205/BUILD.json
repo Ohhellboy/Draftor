@@ -1,0 +1,32 @@
+{
+  "schema": "draftor-one-click-candidate/1",
+  "version": "R14-candidate-2926ca7eb02c",
+  "sourceCommit": "2926ca7eb02cb8760c1de02128e95025961b9370",
+  "baseSourceCommit": "be3ca2c906e576d97abfadc881ab117ebf0a60de",
+  "realUsbAvailable": true,
+  "simulation": false,
+  "release": "v0.1.0-alpha.3",
+  "appSha256": "165782a52c59f677579f92a0b35e950eed5f041df349813c37bff1e9ad5680bd",
+  "successRequires": [
+    "independent write verification",
+    "successful serial close"
+  ],
+  "progress": {
+    "download": "actual received decoded bytes",
+    "write": "ROM-acknowledged payload bytes / sum of image bytes; excludes padding"
+  },
+  "windowsPhysicalDevice": "PENDING",
+  "productionReplacement": "BLOCKED_UNTIL_WINDOWS_ACCEPTANCE",
+  "tfShare": {
+    "url": null,
+    "code": ""
+  },
+  "windowsCardScreenshot": "PENDING_REAL_WINDOWS_EXPLORER",
+  "buttonPhoto": {
+    "source": "https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview",
+    "boot": 4,
+    "pwr": 5,
+    "key": 6,
+    "photoVisuallyChecked": true
+  }
+}
