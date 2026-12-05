@@ -1,7 +1,7 @@
 {
   "schema": "draftor-one-click-candidate/1",
-  "version": "R14-candidate-7b4f539357e0",
-  "sourceCommit": "7b4f539357e0112320d6bdfda13e6950ac58f0ec",
+  "version": "R14-candidate-9314e4a512ab",
+  "sourceCommit": "9314e4a512abd2c897cf78368159cef1b9d3d515",
   "baseSourceCommit": "be3ca2c906e576d97abfadc881ab117ebf0a60de",
   "realUsbAvailable": true,
   "simulation": false,
