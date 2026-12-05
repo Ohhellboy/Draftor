@@ -12,14 +12,16 @@ export class InstallSession {
   #driver; #release; #plan; #fingerprint; #mac; #busy = false; #writesEnabled; #state = 'IDLE';
   #receipt; #emit; #cancelled = false; #freshEnabled; #bindSelectedIdentity;
   #candidate; #backupMd5; #capturedSha256;
-  #diagnostics; #productProtection; #allowCleanInstall; #initialMd5;
-  constructor(driver, release, { hardwareWritesEnabled = false, hardwareFreshWritesEnabled = false, bindSelectedIdentity = false, candidate = false, productProtection = false, allowCleanInstall = false, diagnostics, onState = () => {} } = {}) {
+  #diagnostics; #productProtection; #allowCleanInstall; #initialMd5; #automaticInstall;
+  constructor(driver, release, { hardwareWritesEnabled = false, hardwareFreshWritesEnabled = false, bindSelectedIdentity = false, candidate = false, productProtection = false, allowCleanInstall = false, automaticInstall = false, diagnostics, onState = () => {} } = {}) {
     this.#diagnostics=diagnostics;
     requireSafe(!(hardwareWritesEnabled && hardwareFreshWritesEnabled), 'BUILD_SCOPE');
     requireSafe(!(candidate && (hardwareWritesEnabled || hardwareFreshWritesEnabled)), 'BUILD_SCOPE');
     requireSafe(!productProtection || (candidate && bindSelectedIdentity),'BUILD_SCOPE');this.#productProtection=productProtection;
     requireSafe(!allowCleanInstall || (candidate && !productProtection), 'BUILD_SCOPE');
     this.#allowCleanInstall = allowCleanInstall;
+    requireSafe(!automaticInstall || (candidate && allowCleanInstall && bindSelectedIdentity && !productProtection), 'BUILD_SCOPE');
+    this.#automaticInstall = automaticInstall;
     this.#candidate = candidate;
     this.#freshEnabled = hardwareFreshWritesEnabled;
     this.#bindSelectedIdentity = bindSelectedIdentity;
@@ -76,7 +78,7 @@ export class InstallSession {
     return this.#run(async () => {
       requireSafe(this.#state === 'IDLE', 'STATE');
       requireSafe(releaseIsVerified(this.#release), 'ASSET');
-      requireSafe(boardConfirmed === true, 'BOARD');
+      requireSafe(this.#automaticInstall || boardConfirmed === true, 'BOARD');
       this.#mac = this.#bindSelectedIdentity ? undefined : normalizeMac(expectedMac);
       this.#set('CONNECTING');
       await this.#driver.connect();
@@ -132,6 +134,9 @@ export class InstallSession {
         hardwareWriteAllowed: this.#candidate ? (this.#allowCleanInstall || initialState !== 'blank') : mode === 'update' ? this.#writesEnabled : this.#freshEnabled,
         ...(this.#candidate ? { candidateOnly: true, publicApproval: 'PENDING', backupSavedFileReimportRequired: !this.#productProtection && !(this.#allowCleanInstall && initialState === 'blank'), supportedUpdate: 'exact alpha.3 app0 same-version only', blankHardwareQualification: this.#allowCleanInstall ? 'HARDWARE_CHECKED_DEVICE_TEST_PENDING' : 'UNVERIFIED_LOCKED' } : {}),
         ...(this.#productProtection?{protectionPolicy:'R12_MINIMAL_PRIVATE_AND_ORIGINAL_STATE_V1',fullBackupRequired:false,offlineToolRequired:false,installationProtectionSavedReadbackRequired:true,postVerifyProtectedFrom:mode==='update'?hex(APP_END):null}:{}),
+        ...(this.#automaticInstall ? { backupPolicy: 'NOT_CAPTURED_USER_AUTHORIZED_INSTALL', backupSavedFileReimportRequired: false,
+          requires: ['single installation request', 'chip, capacity, security and same-device checks', 'unchanged original Flash fingerprint', 'verified release bytes'],
+          interruption: 'Keep USB connected. Close this page after a failure, then reopen the candidate and install again; partially written firmware uses the clean-install route.' } : {}),
         deviceQualification: 'DEVICE_PENDING', tfResources: 'NOT_CHECKED' });
       this.#receipt.plan = this.#plan;
       this.#diagnostics?.check('plan',this.#plan);this.#diagnostics?.check('writeLock',!this.#plan.hardwareWriteAllowed);
@@ -181,15 +186,16 @@ export class InstallSession {
   async execute({ backupConfirmed, tfRemoved, planConfirmed, eraseConfirmed = false, currentApp, protection } = {}) {
     return this.#run(async () => {
       requireSafe(this.#state === 'PLAN_READY', 'STATE');
-      requireSafe(tfRemoved === true && planConfirmed === true, 'BACKUP');
+      requireSafe(this.#automaticInstall || (tfRemoved === true && planConfirmed === true), 'BACKUP');
       const protectedPoint=this.#productProtection?savedProtection(protection,{mode:this.#plan.mode,mac:this.#mac}):undefined;
-      requireSafe(this.#productProtection || (backupConfirmed === true && protection === undefined), 'BACKUP');
+      requireSafe(this.#automaticInstall || this.#productProtection || (backupConfirmed === true && protection === undefined), 'BACKUP');
       const fresh = this.#plan.mode === 'fresh';
+      if (this.#automaticInstall) { requireSafe(protection === undefined, 'BUILD_SCOPE'); eraseConfirmed = fresh; }
       requireSafe(fresh || eraseConfirmed === false, 'ERASE_FORBIDDEN');
       requireSafe(!fresh || eraseConfirmed === true, 'ERASE_CONFIRM');
       if (this.#candidate) {
         requireSafe(this.#allowCleanInstall || this.#plan.initialState !== 'blank', 'UNQUALIFIED_BLANK');
-        requireSafe(this.#productProtection || this.backupVerified, 'BACKUP_FILE');
+        requireSafe(this.#automaticInstall || this.#productProtection || this.backupVerified, 'BACKUP_FILE');
       } else requireSafe(this.#driver.kind === 'simulation' || (fresh ? this.#freshEnabled : this.#writesEnabled), fresh ? 'FRESH_DEVICE_PENDING' : 'DEVICE_WRITES_LOCKED');
       this.#set('RECHECKING');
       await this.#identity();
@@ -211,23 +217,36 @@ export class InstallSession {
       const before = [];
       for (const [start, size] of protectedRanges) before.push(await this.#driver.flashMd5(start, size));
       this.#alive();
+      const originalMd5 = this.#automaticInstall ? this.#initialMd5 : this.#backupMd5;
       if (this.#candidate) {
-        requireSafe(await this.#driver.flashMd5(0, PINS.flashBytes) === (protectedPoint?.originalMd5??this.#backupMd5), this.#productProtection?'PROTECTION_STALE':'BACKUP_STALE');
-        await this.#driver.grantExclusiveMode({ mode: this.#plan.mode, initialState: this.#plan.initialState, boardConfirmed: true, cleanInstall: this.#allowCleanInstall, expectedMac: this.#mac, metadataFingerprint: this.#fingerprint, backupMd5: this.#backupMd5, protection });
+        requireSafe(await this.#driver.flashMd5(0, PINS.flashBytes) === (protectedPoint?.originalMd5??originalMd5), this.#productProtection?'PROTECTION_STALE':'BACKUP_STALE');
+        await this.#driver.grantExclusiveMode({ mode: this.#plan.mode, initialState: this.#plan.initialState, boardConfirmed: true, cleanInstall: this.#allowCleanInstall, automaticInstall: this.#automaticInstall, expectedMac: this.#mac, metadataFingerprint: this.#fingerprint, originalMd5, backupMd5: this.#backupMd5, protection });
       }
       if (fresh) {
         this.#receipt.eraseStarted = true; this.#set('ERASING');
-        await this.#driver.eraseAll({ source: this.#plan.initialState, cleanInstall: this.#allowCleanInstall, expectedOriginalMd5: this.#backupMd5, expectedMac: this.#mac, backupConfirmed, tfRemoved, planConfirmed, eraseConfirmed, protection });
+        await this.#driver.eraseAll({ source: this.#plan.initialState, cleanInstall: this.#allowCleanInstall, automaticInstall: this.#automaticInstall, expectedOriginalMd5: originalMd5, expectedMac: this.#mac, backupConfirmed, tfRemoved, planConfirmed, eraseConfirmed, protection });
         this.#alive();
         requireSafe(await this.#driver.flashMd5(0, PINS.flashBytes) === PINS.blankFlashMd5, 'ERASE_VERIFY');
         this.#receipt.erased = true;
       }
       this.#receipt.writeStarted = true; this.#set('WRITING');
+      const totalWriteBytes = this.#plan.writes.reduce((sum, row) => sum + row.bytes, 0);
+      let writtenBytes = 0;
       for (const row of this.#plan.writes) {
         this.#alive();
         const data = releaseFile(this.#release, row.name);
         requireSafe(data.length === row.bytes && await sha256(data) === PINS.files[row.name].sha256, 'ASSET');
-        await this.#driver.writeImage(row.offset, data, { mode: this.#plan.mode, slotOffset: offset, progress: value => this.#emit('WRITING', { ...this.receipt(), progress: value }) });
+        await this.#driver.writeImage(row.offset, data, { mode: this.#plan.mode, slotOffset: offset,
+          onErase: () => this.#set('ERASING'),
+          onVerify: () => this.#set('VERIFYING'),
+          progress: (value, bytes) => {
+            this.#state = 'WRITING'; this.#receipt.status = 'WRITING';
+            this.#diagnostics?.stage('WRITING');
+            const confirmedBytes = bytes ? writtenBytes + bytes.confirmedBytes : undefined;
+            this.#emit('WRITING', { ...this.receipt(), progress: confirmedBytes === undefined ? value : confirmedBytes / totalWriteBytes,
+              ...(bytes ? { confirmedBytes, totalWriteBytes } : {}) });
+          } });
+        writtenBytes += row.bytes;
         if (fresh) { this.#alive(); requireSafe(await this.#driver.flashMd5(row.offset, row.bytes) === PINS.files[row.name].md5, 'VERIFY'); }
       }
       this.#set('VERIFYING');

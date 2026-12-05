@@ -26,7 +26,7 @@ export class S3Rom {
   kind = 'hardware';
   #wire; #fatal = false; #connected = false; #inFlight = false; #writesAllowed; #writeUsed = false;
   #firstAllowed; #firstStage = 'IDLE'; #firstNext = 0;
-  #candidate; #candidateMode; #cleanInstall = false; #grantedBackupMd5; #mutationStarted = false;
+  #candidate; #candidateMode; #cleanInstall = false; #grantedBackupMd5; #mutationStarted = false; #automaticInstall = false;
   get flashMutationStarted() { return this.#mutationStarted; }
   #recoveryAllowed; #recoveryStage='IDLE'; #recoveryHandle; #recoveryImage; #recoveryManifest;
   #diagnostics;
@@ -152,12 +152,14 @@ export class S3Rom {
     catch (error) { this.#fatal = true; throw error; }
     return digest;
   }
-  async grantExclusiveMode({ mode, initialState, boardConfirmed, cleanInstall = false, expectedMac, metadataFingerprint, backupMd5, protection }) {
+  async grantExclusiveMode({ mode, initialState, boardConfirmed, cleanInstall = false, automaticInstall = false, expectedMac, metadataFingerprint, originalMd5, backupMd5, protection }) {
     this.#alive();
     requireSafe(this.#candidate && this.#connected && this.#candidateMode === undefined && !this.#writesAllowed && !this.#firstAllowed && !this.#writeUsed, 'BUILD_SCOPE');
     this.#candidateMode = 'RESERVING'; // One attempt; no mode switching after failure.
     try {
       requireSafe(['update', 'fresh'].includes(mode), 'BUILD_SCOPE');
+      requireSafe(!automaticInstall || (cleanInstall && protection === undefined), 'BUILD_SCOPE');
+      if (automaticInstall) backupMd5 = originalMd5; // Live ROM fingerprint, never represented as a saved backup.
       const identity=await this.identity();
       requireSafe(normalizeMac(identity.mac) === normalizeMac(expectedMac), 'IDENTITY');
       if(protection!==undefined){const p=savedProtection(protection,{mode,mac:normalizeMac(expectedMac)});sameOriginalIdentity(identity,p.device);backupMd5=p.originalMd5;}
@@ -185,6 +187,7 @@ export class S3Rom {
         this.#firstAllowed = true;
       }
       requireSafe(!(this.#writesAllowed && this.#firstAllowed), 'BUILD_SCOPE');
+      this.#automaticInstall = automaticInstall;
       this.#candidateMode = mode;
     } catch (error) { this.#fatal = true; throw error; }
   }
@@ -243,8 +246,8 @@ export class S3Rom {
     } finally {image.fill(0);}
   }
   #clearRecovery() {this.#recoveryImage?.fill(0);this.#recoveryImage=undefined;this.#recoveryManifest=undefined;this.#recoveryHandle=undefined;}
-  async writeImage(offset, image, { mode, slotOffset, progress = () => {} } = {}) {
-    if (mode === 'fresh') return this.#writeFirstImage(offset, image, progress);
+  async writeImage(offset, image, { mode, slotOffset, progress = () => {}, onErase = () => {}, onVerify = () => {} } = {}) {
+    if (mode === 'fresh') return this.#writeFirstImage(offset, image, progress, onErase, onVerify);
     const data = image.slice(); // Snapshot before any asynchronous validation.
     this.#range(offset, data.length);
     requireSafe(this.#writesAllowed, 'DEVICE_WRITES_LOCKED');
@@ -254,23 +257,25 @@ export class S3Rom {
     requireSafe(data.length === PINS.files['app.bin'].bytes && await sha256(data) === PINS.files['app.bin'].sha256, 'ASSET');
     requireSafe(Math.ceil(data.length / 4096) * 4096 <= PINS.slotCapacity, 'CAPACITY');
     const blocks = Math.ceil(data.length / 1024);
+    onErase();
     await this.#command(OP.FLASH_BEGIN, le32(data.length, blocks, 1024, offset, 0), { timeout: 120000 });
     for (let sequence = 0; sequence < blocks; sequence++) {
       const block = new Uint8Array(1024).fill(0xff);
       block.set(data.subarray(sequence * 1024, Math.min(data.length, (sequence + 1) * 1024)));
       const checksum = block.reduce((sum, byte) => sum ^ byte, 0xef);
       await this.#command(OP.FLASH_DATA, concat(le32(1024, sequence, 0, 0), block), { checksum });
-      if (sequence % 32 === 0 || sequence === blocks - 1) progress(Math.min(1, (sequence + 1) / blocks));
+      if (sequence % 32 === 0 || sequence === blocks - 1) progress(Math.min(1, (sequence + 1) / blocks), { confirmedBytes: Math.min(data.length, (sequence + 1) * 1024), totalBytes: data.length });
     }
     // No FLASH_END: in ROM it can run user code, violating --after no-reset.
   }
-  async eraseAll({ source, cleanInstall = false, expectedOriginalMd5, expectedMac, backupConfirmed, tfRemoved, planConfirmed, eraseConfirmed, protection } = {}) {
+  async eraseAll({ source, cleanInstall = false, automaticInstall = false, expectedOriginalMd5, expectedMac, backupConfirmed, tfRemoved, planConfirmed, eraseConfirmed, protection } = {}) {
     this.#range(0, PINS.flashBytes);
     requireSafe(this.#firstAllowed && !this.#writesAllowed, 'FRESH_DEVICE_PENDING');
     requireSafe(!this.#candidate || (this.#candidateMode === 'fresh' && (this.#cleanInstall ? cleanInstall && cleanStateAllowed(source) : source === 'waveshare-factory-20260120')), 'UNKNOWN');
-    requireSafe(tfRemoved === true && planConfirmed === true, 'BACKUP');
+    requireSafe(!automaticInstall || (this.#automaticInstall && this.#candidate && this.#cleanInstall && protection === undefined), 'BUILD_SCOPE');
+    requireSafe(automaticInstall || (tfRemoved === true && planConfirmed === true), 'BACKUP');
     if(protection!==undefined){requireSafe(this.#candidate,'BUILD_SCOPE');savedProtection(protection,{mode:'fresh',mac:normalizeMac(expectedMac)});}
-    else requireSafe(backupConfirmed === true, 'BACKUP');
+    else requireSafe(automaticInstall || backupConfirmed === true, 'BACKUP');
     requireSafe(eraseConfirmed === true, 'ERASE_CONFIRM');
     requireSafe(this.#firstStage === 'IDLE' && !this.#writeUsed, 'STATE');
     this.#firstStage = 'RESERVED'; this.#writeUsed = true;
@@ -287,7 +292,7 @@ export class S3Rom {
       this.#firstStage = 'ERASED_VERIFIED';
     } catch (error) { this.#fatal = true; throw error; }
   }
-  async #writeFirstImage(offset, image, progress) {
+  async #writeFirstImage(offset, image, progress, onErase, onVerify) {
     this.#range(offset, image.length);
     requireSafe(this.#firstAllowed && !this.#writesAllowed, 'FRESH_DEVICE_PENDING');
     requireSafe(this.#firstStage === 'ERASED_VERIFIED' && this.#firstNext < FIRST_FILES.length, 'STATE');
@@ -298,13 +303,15 @@ export class S3Rom {
       requireSafe(offset === pin.offset && data.length === pin.bytes && await sha256(data) === pin.sha256, 'ASSET');
       const blocks = Math.ceil(data.length / 1024), end = offset + Math.ceil(data.length / 4096) * 4096;
       requireSafe(end <= (this.#firstNext + 1 < FIRST_FILES.length ? PINS.files[FIRST_FILES[this.#firstNext + 1]].offset : 0x410000), 'RANGE');
+      onErase();
       await this.#command(OP.FLASH_BEGIN, le32(data.length, blocks, 1024, offset, 0), { timeout: 120000 });
       for (let sequence = 0; sequence < blocks; sequence++) {
         const block = new Uint8Array(1024).fill(255);
         block.set(data.subarray(sequence * 1024, (sequence + 1) * 1024));
         await this.#command(OP.FLASH_DATA, concat(le32(1024, sequence, 0, 0), block), { checksum: block.reduce((sum, b) => sum ^ b, 0xef) });
-        if (sequence % 32 === 0 || sequence === blocks - 1) progress((this.#firstNext + (sequence + 1) / blocks) / FIRST_FILES.length);
+        if (sequence % 32 === 0 || sequence === blocks - 1) progress((this.#firstNext + (sequence + 1) / blocks) / FIRST_FILES.length, { confirmedBytes: Math.min(data.length, (sequence + 1) * 1024), totalBytes: data.length });
       }
+      onVerify();
       requireSafe(await this.flashMd5(offset, data.length) === pin.md5, 'VERIFY');
       this.#firstNext++;
       this.#firstStage = this.#firstNext === FIRST_FILES.length ? 'COMPLETE' : 'ERASED_VERIFIED';

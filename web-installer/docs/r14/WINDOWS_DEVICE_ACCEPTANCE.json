@@ -1,0 +1,23 @@
+{
+  "status": "PENDING",
+  "physicalDeviceTestPerformed": false,
+  "candidatePath": "/candidates/r14-20261205/",
+  "requiredRecord": {
+    "testedAt": null,
+    "windowsEditionAndVersion": null,
+    "browserAndVersion": null,
+    "boardModel": "Waveshare ESP32-S3-RLCD-4.2, 16 MB",
+    "initialFirmwareState": null,
+    "singleInstallClickThenNativeConnect": null,
+    "noSecondConfirmation": null,
+    "writeVerificationPassed": null,
+    "serialClosedBeforeCompletion": null,
+    "completionScreenshot": null,
+    "normalBoot": null,
+    "cardFoldersVisibleInWindowsExplorer": null,
+    "result": null,
+    "notes": null
+  },
+  "productionReplacementAuthorizedByAcceptance": false,
+  "softwareEvidenceIsNotHardwareAcceptance": true
+}
