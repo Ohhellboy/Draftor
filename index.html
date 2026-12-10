@@ -3,97 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f7f5ef">
-  <meta name="description" content="Draftor 草稿机：无打扰口袋中文写作。开源，无网络，无 AI，无广告。官网固件安装入口。">
-  <title>Draftor 草稿机 · 固件安装</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:,">
-<link rel="stylesheet" href="install-navigation.css"></head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>安装草稿机 · 微雪 Alpha 3</title>
+  <link rel="stylesheet" href="assets/one-click.css?v=383342d0e5df">
+  <script type="module" src="assets/one-click.js?v=383342d0e5df"></script>
+</head>
 <body>
-<div class="wrap">
-  <header class="site-header">
-    <a class="brand" href="./" aria-label="Draftor 首页"><span class="brand-seal" aria-hidden="true">稿</span><span class="brand-name">Draftor</span></a>
-    <button type="button" class="lang" id="lang-toggle" aria-label="Switch language to English">中文 / EN</button>
-  </header>
+  <header><a href="https://draftor.tcssn.org/" aria-label="草稿机主页">草稿机 <span>Draftor</span></a><span class="candidate">安装测试版</span></header>
   <main>
-    <section class="hero" id="hero" aria-labelledby="hero-title">
-      <!-- Reserved for an approved product photo; this release retains the title fallback. -->
-      <img class="hero-image" id="hero-image" alt="Draftor 草稿机设备照片">
-      <h1 id="hero-title" data-i18n="hero">草稿机</h1>
-      <p class="positioning" data-i18n="positioning">无打扰口袋中文写作</p>
-      <p class="values" data-i18n="values">开源，无网络，无 AI，无广告</p>
-    </section>
-    <section class="install" aria-labelledby="install-title">
-      <h2 id="install-title" data-i18n="installTitle">安装 Draftor 固件</h2>
-      <p class="install-intro" data-i18n="intro">已在用 Alpha 3，可选择保留数据重装。其他固件或希望清空设备，请选“第一次安装／清空安装”。</p>
-      <div class="board-line">
-        <span data-i18n="boardLabel">适用设备：</span>
-        <strong id="board-name">微雪 ESP32-S3-RLCD-4.2</strong>
-        <span id="board-detail">（ST7305）</span>
-        <button type="button" class="inline-btn" id="board-change" aria-expanded="false" aria-controls="board-chooser" data-i18n="change">更换</button>
+    <section class="installation" aria-labelledby="page-title">
+      <p class="eyebrow">微雪 · Alpha 3</p>
+      <h1 id="page-title">无干扰写作，从这里开始</h1>
+      <p class="intro">连接USB，在浏览器中选中设备</p>
+      <p id="battery-warning" class="battery-warning"><strong>安装前请先取下电池，安装过程中不要装电池。</strong></p>
+      <div class="install-action">
+        <button id="install" type="button" aria-describedby="battery-warning board-warning">安装草稿机</button>
+        <p id="board-warning">适用于微雪 ESP32-S3-RLCD-4.2（16 MB），安装将覆盖原有数据。</p>
       </div>
-      <div class="board-chooser" id="board-chooser" hidden>
-        <label class="board-choice">
-          <input type="radio" name="board" checked value="waveshare">
-          <span><strong data-i18n="wsName">微雪集成版</strong><small>ESP32-S3-RLCD-4.2 · ST7305 · SDMMC</small></span>
-        </label>
-        <label class="board-choice disabled">
-          <input type="radio" name="board" disabled value="prototype">
-          <span><strong data-i18n="protoName">Draftor S3 原型版（暂未开放）</strong><small>ESP32-S3 N16R8 · ST7306 · SPI TF</small></span>
-        </label>
-      </div>
-      <button class="install-primary" id="install-btn" type="button" aria-describedby="install-hint">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>
-        <span data-i18n="installBtn">重新安装 Alpha 3</span>
-      </button>
-      <nav class="install-links" aria-label="安装与说明"><a href="first-install.html" data-i18n="firstInstallLink">第一次安装／清空安装</a><a href="guide.html" data-i18n="testerGuide">安装操作说明</a></nav><p class="install-hint" id="install-hint" data-i18n="browserHint">请使用电脑端 Chrome 或 Edge 浏览器</p>
-      <p class="build-note" data-i18n="previewHint">微雪 ST7305 · 初次安装或同版本重装</p>
-      <p class="build-note">R13.2-public-be3ca2c906e5 · v0.1.0-alpha.3</p><p class="install-hint"><a href="recovery.html">完整备份与原系统恢复 / Backup &amp; recovery</a> · <a href="offline/Draftor_Recovery_R13_Offline.html" download>离线恢复工具 / Offline tool</a> · <a href="guide.html#failure">安装中断处理 / Help</a></p><details class="tf-downloads" id="tf-downloads">
-        <summary data-i18n="tfDownload">下载 TF 卡资源</summary>
-        <div class="tf-content">
-          <p class="tf-version" data-i18n="tfVersion">适用于微雪 ESP32-S3-RLCD-4.2 · 固件 v0.1.0-alpha.3</p>
-          <p data-i18n="tfIntro">首次准备 TF 卡，请下载下方两份资源包。已经备好对应资源的 TF 卡可继续使用。</p>
-          <p data-i18n="tfSizes">基础资源包约 60.5 MB，学习索引包约 1.8 MB；运行资源解压后共约 138.3 MB。</p>
-          <p data-i18n="tfPreserve">下载后按目录说明复制到 TF 卡，保留已有文稿和个人学习数据。</p>
-          <div class="tf-links">
-            <a id="tf-base-download" href="https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip" rel="noopener noreferrer" data-i18n="tfBase">下载基础资源包</a>
-            <a id="tf-index-download" href="https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip" rel="noopener noreferrer" data-i18n="tfIndex">下载学习索引包</a>
-          </div>
-          <details id="tf-instructions">
-            <summary data-i18n="tfDetails">安装说明与校验信息</summary>
-            <p data-i18n="tfVersions">基础包沿用 alpha.2.1，两包共同对应当前 alpha.3 固件。学习索引是公开通用资源，不是个人学习记录。下载来自 GitHub Release，速度和可用性取决于网络。</p>
-            <p data-i18n="tfMerge">仅合并需要的资源子目录；不替换整个 HANIME，不格式化、不清空卡。同名文件有差异时，先保留旧文件并核对版本，只处理发行清单中的资源。</p>
-            <ul>
-              <li><span data-i18n="tfBasePath">基础包：Resources/HANIME/ → 卡根 HANIME/</span><br><code>Draftor_v0.1.0-alpha.2.1_Resources.zip</code><br><span data-i18n="tfBaseBytes">60,546,074 字节</span><br>SHA-256: <code>460096846036bd01c941bc07ab98e6db4e130a247563e44fa3cb01d12a9c6636</code></li>
-              <li><span data-i18n="tfIndexPath">学习索引包：Resources/WAVESHARE_R7_L1_AREV1_RES_20261112/ → 卡根同名目录；relations.bgr 和 relations.hnv 均需要。</span><br><code>Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip</code><br><span data-i18n="tfIndexBytes">1,831,828 字节</span><br>SHA-256: <code>05da4128d132c0673ae28bf9a1f35d3997a017cd1995d51d38051dc15f55c3eb</code></li>
-            </ul>
-            <p data-i18n="tfRoot">不要把 ZIP 外层文件夹或 Resources/ 复制成额外父目录。HANIME 是固件兼容路径，请保留原名。运行清单共 18 项、138,323,109 字节，不含文稿和个人学习数据。</p>
-            <p data-i18n="tfNoMigration">下载资源不会自动迁移旧文稿或学习记录，请保留旧命名空间及所有其他文件。网页不访问或改写 TF 卡。</p>
-            <p><a href="docs/TF_GUIDE.html" data-i18n="tfFullGuide">完整目录说明与 18 项文件清单</a> · <a href="firmware/TF_RESOURCES.json" data-i18n="tfManifest">发行资源清单</a></p>
-          </details>
+      <p id="environment"></p>
+      <section id="status-panel" hidden aria-live="polite" aria-atomic="true">
+        <div class="status-heading"><span id="waiting-indicator" class="waiting-indicator" hidden aria-hidden="true"></span><h2 id="status"></h2></div>
+        <div id="progress-wrap" hidden>
+          <div class="progress-label" id="progress-label"><span id="byte-count"></span><strong id="progress-value"></strong></div>
+          <progress id="progress" value="0" max="1"></progress>
         </div>
-      </details>
+        <p id="keep-connected">请保持 USB 线连接</p>
+        <p id="error-detail"></p>
+        <details id="diagnostic-info" hidden><summary>诊断信息</summary><p id="error-code"></p></details>
+        <p id="success-help" hidden><a href="help/power-on.html" target="_blank" rel="noopener">TF卡准备好了，接下来如何开机？</a></p>
+      </section>
+      <button id="empty-list" class="text-button" hidden type="button">连接窗口里没有设备</button>
+      <section id="device-help" hidden tabindex="-1">
+        <h2>让设备出现在连接窗口中</h2>
+        <ol class="help-steps">
+          <li><strong>先拔掉 USB 线，再取下电池。</strong></li>
+          <li><strong>按住 1 号键不要松开，把 USB 线插入草稿机顶部的 Type-C 接口。</strong></li>
+          <li><strong>USB 线插好后，再松开 1 号键。然后点击「安装草稿机」。</strong></li>
+        </ol>
+        <p class="step-note">插入 USB 线的过程中，要一直按住 1 号键；插好以后才能松开。</p>
+        <img id="board-diagram" class="board-diagram" data-src="assets/hardware-front.svg" width="620" height="540" alt="屏幕正面示意图：TF 卡槽和 USB 接口在上面，TF 卡槽在左、Type-C 接口在右；左侧三个按钮从上到下是 1、2、3 号键。">
+        <p>按照上述操作仍然没找到设备的话，请重启电脑重试；若依然无效，请换一根可传数据的 USB 线，并在 <a href="help/windows-port.html" target="_blank" rel="noopener">Windows 设备管理器中检查</a>新出现的端口。</p>
+      </section>
+    </section>
+    <section class="card-resources" aria-labelledby="card-title">
+      <h2 id="card-title">准备一张新的存储卡</h2>
+      <div class="card-download">
+        <div class="card-instructions">
+          <div class="download-row">
+            <a id="tf-download" href="https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk" target="_blank" rel="noopener">下载存储卡资料</a>
+            <span id="tf-code">提取码：<strong>dkfk</strong></span>
+            <button id="copy-code" type="button">复制提取码</button>
+          </div>
+          <p id="copy-result" role="status"></p>
+          <ol>
+            <li>下载压缩包，下载完成后解压。</li>
+            <li>打开解压出来的文件夹，把里面的两个文件夹一起复制到存储卡里。</li>
+            <li>复制完成后，打开存储卡，检查是否能看到这两个文件夹。</li>
+          </ol>
+          <p>不用自己新建文件夹，也不用修改文件夹名称。</p>
+          <p class="old-card-note"><strong>已有旧卡请提前备份再按照新卡操作</strong></p>
+        </div>
+        <figure class="tf-qr">
+          <img src="assets/tf-download-qr.png" width="240" height="240" alt="百度网盘下载二维码，已包含提取码 dkfk">
+          <figcaption>手机扫码下载</figcaption>
+        </figure>
+      </div>
+      <figure class="folder-diagram" aria-label="存储卡目录示意图，存储卡内直接包含 HANIME 和 WAVESHARE_R7_L1_AREV1_RES_20261112 两个文件夹">
+        <figcaption>目录示意图</figcaption>
+        <div class="card-root">存储卡</div>
+        <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>HANIME</span></div>
+        <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>WAVESHARE_R7_L1_AREV1_RES_20261112</span></div>
+      </figure>
+      <p class="card-ready-label">确认存储卡资料已准备好</p>
+      <p>以上步骤适用于新TF卡。首次安装时，只要确认TF卡中有这两个文件夹，就说明已经成功。接下来可以将TF卡插入草稿机的卡槽中。千万不要自行删除或者修改这两个文件夹里的文件。</p>
+      <p class="help-link"><a href="help/power-on.html" target="_blank" rel="noopener">TF卡准备好了，接下来如何开机？</a></p>
     </section>
   </main>
-  <footer class="footer">
-    <nav aria-label="帮助与信息"><a href="/branding/">名称与标识使用政策</a><a href="bgime/">bgIME 开发者文档</a><a href="docs/PUBLIC_STATUS.html">支持范围 / Scope</a><a href="docs/SOURCE.html">源码 / Source</a>
-      <button type="button" data-modal="draftor" data-i18n="whatDraftor">什么是草稿机</button>
-      <button type="button" data-modal="bgime" data-i18n="whatBgime">什么是大鹅输入法</button>
-      <button type="button" data-modal="help" data-i18n="help">安装帮助</button>
-      <button type="button" data-modal="advanced" data-i18n="advanced">高级选项</button>
-      <a href="https://github.com/Ohhellboy/Draftor" target="_blank" rel="noopener noreferrer">GitHub</a>
-    </nav>
-  </footer>
-</div>
-<dialog id="info-dialog" aria-labelledby="dialog-heading">
-  <div class="dialog-inner">
-    <div class="dialog-title"><h3 id="dialog-heading"></h3><button class="close" id="dialog-close" aria-label="关闭">×</button></div>
-    <div class="dialog-body" id="dialog-body"></div>
-  </div>
-</dialog>
-<script type="module" src="assets/reinstall-be3ca2c906e5.js"></script>
+  <footer><span id="version"></span><a href="sources/Draftor_Web_R14_source.zip">源码与许可</a></footer>
 </body>
 </html>
