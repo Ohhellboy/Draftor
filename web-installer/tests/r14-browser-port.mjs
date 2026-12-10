@@ -21,11 +21,37 @@ if (fault === 'close') options.closeError = true;
 if (fault === 'connection') options.openError = true;
 const port = new RomDevicePort(flash, options);
 const record = { synthetic: true, nativeUsbAvailable: false, requests: 0, userGesture: false, states: [], scenario, fault };
-window.__r14Test = { record, port };
+const holdStates = new Set((query.get('hold') || '').split(','));
+let releaseGate, wireWriter;
+async function pauseAt(state) {
+  if (!holdStates.delete(state)) return;
+  record.heldAt = state;
+  await new Promise(resolve => { releaseGate = resolve; });
+  record.heldAt = null;
+}
+const originalOpen = port.open.bind(port), originalClose = port.close.bind(port);
+port.open = async options => {
+  await pauseAt('CONNECTING');
+  await originalOpen(options);
+  wireWriter = port.writable.getWriter();
+  port.writable = new WritableStream({
+    async write(bytes) {
+      await pauseAt(document.querySelector('#status-panel').dataset.state);
+      return wireWriter.write(bytes);
+    },
+  });
+};
+port.close = async () => {
+  await pauseAt('CLOSING');
+  wireWriter?.releaseLock();
+  return originalClose();
+};
+window.__r14Test = { record, port, release: () => releaseGate?.() };
 Object.defineProperty(navigator, 'serial', { configurable: false, value: {
   requestPort: async ({ filters }) => {
     record.requests++; record.userGesture = navigator.userActivation.isActive;
     if (filters[0].usbVendorId !== 0x303a || filters[0].usbProductId !== 0x1001) throw Error('Filter mismatch');
+    await pauseAt('SELECTING');
     if (fault === 'cancel') throw new DOMException('Synthetic cancellation', 'NotFoundError');
     return port;
   }, getPorts: async () => [],
@@ -37,7 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.prepend(banner);
   new MutationObserver(() => {
     const state = document.querySelector('#status-panel').dataset.state;
-    if (record.states.at(-1)?.state !== state) record.states.push({ state,
+    const waiting = !document.querySelector('#waiting-indicator').hidden;
+    const progressHidden = document.querySelector('#progress-wrap').hidden;
+    const previous = record.states.at(-1);
+    if (previous?.state !== state || previous?.waiting !== waiting || previous?.progressHidden !== progressHidden) record.states.push({ state, waiting,
+      connectionNote: document.querySelector('#keep-connected').hidden ? '' : document.querySelector('#keep-connected').textContent,
       progressHidden: document.querySelector('#progress-wrap').hidden,
       text: document.querySelector('#status').textContent,
       progressValue: document.querySelector('#progress').value,

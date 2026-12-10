@@ -30,8 +30,11 @@ await put('index.html', (await readFile('one-click.html', 'utf8')).replaceAll('{
   .replace('assets/one-click.js"', 'assets/one-click.js?v=' + sourceCommit.slice(0, 12) + '"')
   .replace('assets/one-click.css"', 'assets/one-click.css?v=' + sourceCommit.slice(0, 12) + '"'));
 await put('assets/one-click.css', await readFile('public/one-click.css'));
-await put('assets/waveshare-hardware.webp', await readFile('public/r14-assets/waveshare-hardware.webp'));
-await put('assets/tf-download-qr.png', await readFile('public/r14-assets/tf-download-qr.png'));
+for (const name of ['hardware-front.svg', 'tf-download-qr.png', 'windows-device-manager.png', 'power-on-screen.svg'])
+  await put('assets/' + name, await readFile('public/r14-assets/' + name));
+for (const name of ['windows-port.html', 'power-on.html'])
+  await put('help/' + name, (await readFile('public/r14-help/' + name, 'utf8'))
+    .replace('assets/one-click.css"', 'assets/one-click.css?v=' + sourceCommit.slice(0, 12) + '"'));
 for (const name of Object.keys({ ...PINS.files, ...PINS.documents })) await put('firmware/' + name, await readFile('public/firmware/' + name));
 for (const name of ['LICENSE', 'NOTICE', 'LICENSES', 'Notices', 'docs']) await cp('public/' + name, out + '/' + name, { recursive: true });
 await build({ bundle: true, entryPoints: ['src/one-click-main.js'], outfile: out + '/assets/one-click.js',
@@ -45,9 +48,12 @@ await put('BUILD.json', JSON.stringify({ schema: 'draftor-one-click-candidate/1'
   progress: { download: 'actual received decoded bytes', write: 'ROM-acknowledged payload bytes / sum of image bytes; excludes padding' },
   windowsPhysicalDevice: 'PENDING', productionReplacement: 'BLOCKED_UNTIL_WINDOWS_ACCEPTANCE',
   tfShare,
-  macPhysicalDevice: 'PENDING_USER_OPERATED_ACCEPTANCE',
+  macPhysicalDevice: { sourceCommit: '9314e4a512abd2c897cf78368159cef1b9d3d515', status: 'PASS_USER_REPORTED',
+    reportedAt: '2026-12-09', browser: 'Chrome', install: 'PASS', unpluggedNormalBoot: 'PASS', tfResourcesLoaded: 'PASS',
+    currentVersionHardwareRerun: false },
   windowsCardScreenshot: 'CLEARLY_LABELLED_DIRECTORY_DIAGRAM_UNTIL_REAL_SCREENSHOT',
-  buttonPhoto: { source: 'https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview', boot: 4, pwr: 5, key: 6, photoVisuallyChecked: true },
+  hardwareDiagram: { source: 'https://docs.waveshare.net/ESP32-S3-RLCD-4.2/', boot: 1, pwr: 2, key: 3,
+    view: 'front, USB/TF edge up; buttons on left; TF left of USB', officialPhotosVisuallyChecked: true },
 }, null, 2) + '\n');
 const rows = [];
 async function walk(prefix = '') {

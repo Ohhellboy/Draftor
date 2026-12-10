@@ -1,0 +1,21 @@
+{
+  "platform": "MAC",
+  "browser": "Chrome",
+  "status": "PASS_USER_REPORTED",
+  "actualDeviceTestPerformed": true,
+  "operator": "user",
+  "evidenceType": "USER_REPORT_IN_CHAT",
+  "reportReceivedAt": "2026-12-09",
+  "testTimestamp": null,
+  "candidateUrl": "https://draftor.tcssn.org/candidates/r14-20261205/?v=9314e4a512ab",
+  "sourceCommit": "9314e4a512abd2c897cf78368159cef1b9d3d515",
+  "installSucceeded": true,
+  "unpluggedAndBootedNormally": true,
+  "tfResourcesLoaded": true,
+  "oneInstallClick": null,
+  "noExtraConfirmationsOrBackups": null,
+  "noPrematureFullProgress": null,
+  "writeVerifiedAndConnectionClosedIndependentlyObserved": false,
+  "userStatement": "确认了拔线后正常开机、TF 卡资料正常加载",
+  "scope": "This is acceptance of the prior candidate by user report, not a hardware rerun of the 2026-12-09 UI changes."
+}

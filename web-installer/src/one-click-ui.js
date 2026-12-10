@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Diagnostics } from './diagnostics.js';
 import { runOneClickInstall } from './one-click-install.js';
-import { browserIsQualified } from './release-platform.js';
+import { browserIsQualified, publicErrorCode } from './release-platform.js';
 
 const actions = {
   SELECTING: '请选择这块微雪板，再点浏览器的「连接」。',
@@ -37,6 +37,24 @@ export function phaseProgress(state, detail = {}) {
     label: downloading ? '下载进度' : '写入进度', percent: Math.floor(value * 100 / total) };
 }
 
+const automaticStates = new Set(['DOWNLOADING', 'CHECKING_FILES', 'CONNECTING', 'CHECKING',
+  'PLAN_READY', 'RECHECKING', 'ERASING', 'WRITING', 'VERIFYING', 'VERIFIED_BOOT_PENDING', 'CLOSING']);
+
+// The indicator describes an outstanding operation, never elapsed time or progress.
+export function installationView(state, detail = {}) {
+  const progress = phaseProgress(state, detail);
+  if (state === 'COMPLETE' && !progress.complete) return installationView('FAILED', { error: 'COMPLETION' });
+  let status = actions[state] || '安装未完成';
+  if (state === 'WRITING' && detail.confirmedBytes >= detail.totalWriteBytes && detail.totalWriteBytes > 0)
+    status = '写入完成，正在检查安装结果';
+  if (state === 'DOWNLOADING' && detail.receivedBytes >= detail.totalBytes && detail.totalBytes > 0)
+    status = '下载完成，正在检查安装文件';
+  const waiting = automaticStates.has(state) && !progress.visible;
+  return { state, status, progress, waiting, error: detail.error,
+    connectionNote: waiting ? '请耐心等待，请保持 USB 线连接。' : '请保持 USB 线连接',
+    showConnectionNote: !['SELECTING', 'CANCELLED', 'COMPLETE'].includes(state) };
+}
+
 export function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetcher }) {
   const $ = id => document.getElementById(id);
   let busy = false;
@@ -53,10 +71,16 @@ export function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload
   });
   $('version').textContent = '微雪 Alpha 3 · 安装测试版';
   $('version').dataset.build = build;
-  $('empty-list').addEventListener('click', () => {
+  const showDeviceHelp = () => {
     $('device-help').hidden = false;
-    $('board-photo').src = $('board-photo').dataset.src;
+    $('board-diagram').src = $('board-diagram').dataset.src;
     $('empty-list').hidden = true;
+    $('device-help').focus();
+  };
+  $('empty-list').addEventListener('click', showDeviceHelp);
+  if (location.hash === '#device-help') showDeviceHelp();
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#device-help' && !busy) showDeviceHelp();
   });
   $('install').addEventListener('click', async () => {
     if (busy || !qualified) return;
@@ -65,37 +89,43 @@ export function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload
     $('status-panel').hidden = false;
     const diagnostics = new Diagnostics({ build, sourceCommit, originType: 'https-candidate',
       origin: location.origin, mode: 'one-click-install', simulation: false });
+    const render = (state, detail = {}) => {
+      const view = installationView(state, detail);
+      state = view.state;
+      $('status-panel').dataset.state = state;
+      $('status').textContent = view.status;
+      $('waiting-indicator').hidden = !view.waiting;
+      $('keep-connected').hidden = !view.showConnectionNote;
+      $('keep-connected').textContent = view.connectionNote;
+      $('success-help').hidden = state !== 'COMPLETE';
+      $('error-detail').textContent = '';
+      $('diagnostic-info').hidden = true;
+      const progress = view.progress;
+      $('progress-wrap').hidden = !progress.visible;
+      if (progress.visible) {
+        $('progress').max = progress.total; $('progress').value = progress.value;
+        $('progress').setAttribute('aria-label', progress.label);
+        $('progress-label').hidden = progress.complete;
+        $('progress-value').textContent = progress.complete ? '' : `${progress.label} ${progress.percent}%`;
+        $('byte-count').textContent = progress.complete ? '' : `${progress.value.toLocaleString('zh-CN')} / ${progress.total.toLocaleString('zh-CN')} 字节`;
+      }
+      if (state === 'FAILED') {
+        $('error-detail').textContent = errorNextStep(view.error);
+        $('diagnostic-info').hidden = false;
+        $('error-code').textContent = '错误编号：' + view.error;
+        $('empty-list').hidden = !['CONNECTION', 'TIMEOUT', 'PROTOCOL'].includes(view.error);
+      }
+      if (state === 'CANCELLED') $('empty-list').hidden = false;
+      if (state === 'COMPLETE') $('install').hidden = true;
+    };
     try {
       await runOneClickInstall({ requestDriver, diagnostics, fetcher,
-        base: new URL('firmware/', document.baseURI), onState: (state, detail) => {
-          $('status-panel').dataset.state = state;
-          $('status').textContent = actions[state] || '安装未完成';
-          $('keep-connected').hidden = ['SELECTING', 'CANCELLED', 'COMPLETE'].includes(state);
-          $('error-detail').textContent = '';
-          $('diagnostic-info').hidden = true;
-          const progress = phaseProgress(state, detail);
-          $('progress-wrap').hidden = !progress.visible;
-          if (progress.visible) {
-            $('progress').max = progress.total; $('progress').value = progress.value;
-            $('progress').setAttribute('aria-label', progress.label);
-            $('progress-label').hidden = progress.complete;
-            $('progress-value').textContent = progress.complete ? '' : `${progress.label} ${progress.percent}%`;
-            $('byte-count').textContent = progress.complete ? '' : `${progress.value.toLocaleString('zh-CN')} / ${progress.total.toLocaleString('zh-CN')} 字节`;
-          }
-          if (state === 'WRITING' && detail.confirmedBytes === detail.totalWriteBytes && detail.totalWriteBytes > 0)
-            $('status').textContent = '写入完成，正在检查安装结果';
-          if (state === 'DOWNLOADING' && detail.receivedBytes === detail.totalBytes && detail.totalBytes > 0)
-            $('status').textContent = '下载完成，正在检查安装文件';
-          if (state === 'FAILED') {
-            $('status').textContent = '安装未完成';
-            $('error-detail').textContent = errorNextStep(detail.error);
-            $('diagnostic-info').hidden = false;
-            $('error-code').textContent = '错误编号：' + detail.error;
-            $('empty-list').hidden = !['CONNECTION', 'TIMEOUT', 'PROTOCOL'].includes(detail.error);
-          }
-          if (state === 'CANCELLED') $('empty-list').hidden = false;
-          if (state === 'COMPLETE') $('install').hidden = true;
-        } });
-    } finally { busy = false; $('install').disabled = !qualified; }
+        base: new URL('firmware/', document.baseURI), onState: render });
+    } catch (error) {
+      render('FAILED', { error: publicErrorCode(error) });
+    } finally {
+      $('waiting-indicator').hidden = true;
+      busy = false; $('install').disabled = !qualified;
+    }
   });
 }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runOneClickInstall, DOWNLOAD_BYTES } from '../src/one-click-install.js';
 import { InstallSession } from '../src/session.js';
-import { errorNextStep } from '../src/one-click-ui.js';
+import { errorNextStep, installationView } from '../src/one-click-ui.js';
 import { draftorFlash, factoryFlash, realRomFixture, inputs, release } from './r9-fixture.mjs';
 import { Diagnostics } from '../src/diagnostics.js';
 import { PINS } from '../src/pins.js';
@@ -23,7 +23,7 @@ function create(flash, options = {}) {
   f.states = []; f.requests = 0;
   f.run = (overrides = {}) => runOneClickInstall({ base, fetcher, diagnostics: f.diagnostics,
     requestDriver: () => { f.requests++; return Promise.resolve(f.rom); },
-    onState: (state, detail) => f.states.push({ state, ...detail }), ...overrides });
+    onState: (state, detail) => f.states.push({ state, ...detail, view: installationView(state, detail) }), ...overrides });
   return f;
 }
 const changed = () => { const flash = draftorFlash(); flash[0x11000] ^= 1; return flash; };
@@ -49,6 +49,12 @@ for (const [name, original, fresh, initial] of [
   assert.equal(result.diagnostics.closeResult, 'CLOSED');
   assert.deepEqual(f.states.slice(-3).map(s => s.state), ['VERIFIED_BOOT_PENDING', 'CLOSING', 'COMPLETE']);
   assert(!f.states.some(s => /BACKUP|PROTECT|CONFIRM/.test(s.state)));
+  for (const s of f.states) {
+    if (s.state !== 'COMPLETE') assert.doesNotMatch(s.view.status, /100%|可以拔/);
+    if (['CONNECTING', 'CHECKING_FILES', 'CHECKING', 'PLAN_READY', 'RECHECKING', 'ERASING', 'VERIFYING', 'VERIFIED_BOOT_PENDING', 'CLOSING'].includes(s.state)) assert(s.view.waiting, s.state);
+    if (['DOWNLOADING', 'WRITING'].includes(s.state)) assert(s.view.progress.visible || s.view.waiting, 'No static gap during byte transitions');
+  }
+  assert(!f.states.at(-1).view.waiting);
   const download = f.states.filter(s => s.state === 'DOWNLOADING');
   assert(download.length > 100);
   assert.equal(Math.max(...download.map(s => s.receivedBytes)), DOWNLOAD_BYTES);
@@ -99,6 +105,7 @@ for (const [name, options, error] of [
   assert(!f.states.some(s => s.state === 'COMPLETE'));
   assert(!errorNextStep(r.error).includes('可以拔'));
   assert.equal(f.port.closeCount, 1);
+  assert(!f.states.at(-1).view.waiting, 'Failure stops waiting');
   if (name === 'close') { assert.equal(r.independentVerification, true); assert.equal(r.serialClosed, false); }
   if (['chip', 'capacity', 'secure boot', 'encryption'].includes(name)) assert.equal(f.port.counts.get(2) || 0, 0);
 });
@@ -128,6 +135,8 @@ test('successful verification cannot complete while serial close is still pendin
   const pending = f.run(); await closeEntered;
   assert(f.states.some(s => s.state === 'VERIFIED_BOOT_PENDING'));
   assert.equal(f.states.at(-1).state, 'CLOSING');
+  assert(f.states.at(-1).view.waiting);
+  assert(!f.states.at(-1).view.progress.visible);
   assert(!f.states.some(s => s.state === 'COMPLETE'));
   releaseClose();
   assert.equal((await pending).status, 'COMPLETE');

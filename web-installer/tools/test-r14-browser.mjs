@@ -8,7 +8,7 @@ const results = [];
 try {
   for (const [scenario, fault] of [
     ['factory', ''], ['update', ''], ['unknown', ''], ['blank', ''], ['interrupted', ''],
-    ['factory', 'cancel'], ['factory', 'download'], ['factory', 'write'], ['factory', 'verify'], ['update', 'close'],
+    ['factory', 'cancel'], ['factory', 'download'], ['factory', 'write'], ['factory', 'verify'], ['update', 'close'], ['factory', 'connection'],
   ]) {
     const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await context.newPage(), errors = [], dialogs = [];
@@ -18,6 +18,9 @@ try {
     await page.goto(base + '?scenario=' + scenario + '&fault=' + fault);
     await page.waitForFunction(() => !!window.__r14Test);
     assert.equal(await page.locator('#device-help').isVisible(), false);
+    assert(await page.locator('#battery-warning').isVisible());
+    const warning = await page.locator('#battery-warning').boundingBox(), install = await page.locator('#install').boundingBox();
+    assert(warning.y + warning.height <= install.y && warning.y < 1000, 'Battery warning is visible above install');
     assert.equal(await page.locator('#tf-download').getAttribute('href'), 'https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk');
     assert((await page.locator('#tf-code').innerText()).includes('dkfk'));
     assert(await page.locator('.tf-qr img').evaluate(img => img.complete && img.naturalWidth > 0));
@@ -42,14 +45,18 @@ try {
       resets: window.__r14Test.port.signalCount,
       status: document.querySelector('#status').textContent,
       progressHidden: document.querySelector('#progress-wrap').hidden,
+      waiting: !document.querySelector('#waiting-indicator').hidden,
       helpHidden: document.querySelector('#device-help').hidden,
       bodyText: document.body.innerText }));
     assert.equal(record.requests, 1); assert.equal(record.userGesture, true); assert.equal(record.resets, 0);
     assert.equal(record.progressHidden, !!fault);
+    assert.equal(record.waiting, false, 'Terminal state stops animation');
     assert.equal(record.helpHidden, true, 'Cancel does not automatically show empty-list photo');
     assert.equal(dialogs.length, 0, 'No secondary confirmation dialog');
     assert.deepEqual(errors, []);
-    for (const state of record.states.filter(s => ['ERASING', 'VERIFYING', 'CLOSING'].includes(s.state))) assert(state.progressHidden);
+    for (const state of record.states.filter(s => ['CHECKING_FILES', 'CONNECTING', 'CHECKING', 'RECHECKING', 'ERASING', 'VERIFYING', 'CLOSING'].includes(s.state))) {
+      assert(state.progressHidden); assert(state.waiting); assert.equal(state.connectionNote, '请耐心等待，请保持 USB 线连接。');
+    }
     for (const state of record.states.filter(s => s.state !== 'COMPLETE' && !s.progressHidden)) {
       assert(state.progressValue < state.progressMax, 'No full bar before completion');
       assert(!state.progressText.includes('100%'), 'No premature 100%');
@@ -70,12 +77,61 @@ try {
         await page.waitForFunction(() => document.querySelector('#copy-result').textContent.includes('Ctrl+C'));
         assert(await page.locator('#install').isEnabled(), 'Clipboard denial must not block installation');
         await page.locator('#empty-list').click();
-        await page.locator('#board-photo').waitFor({ state: 'visible' });
+        await page.locator('#board-diagram').waitFor({ state: 'visible' });
+        await page.waitForFunction(() => { const img = document.querySelector('#board-diagram'); return img.complete && img.naturalWidth > 0; });
         await page.screenshot({ path: out + '/06-empty-list-help.png', fullPage: true });
+        await page.locator('#device-help').screenshot({ path: out + '/08-hardware-help.png' });
+        for (const [selector, filename] of [
+          ['a[href="help/windows-port.html"]', '09-windows-help'],
+          ['.card-resources a[href="help/power-on.html"]', '10-power-on-help'],
+        ]) {
+          const opened = context.waitForEvent('page'); await page.locator(selector).click();
+          const help = await opened; await help.waitForLoadState('load');
+          assert(help.url().includes('/help/'));
+          assert(await help.locator('img').evaluateAll(imgs => imgs.length > 0 && imgs.every(i => i.complete && i.naturalWidth > 0)));
+          assert(await help.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+          await help.screenshot({ path: out + '/' + filename + '.png', fullPage: true });
+          if (filename === '09-windows-help') {
+            await help.getByRole('link', { name: '安装页的接线步骤' }).click();
+            await help.locator('#board-diagram').waitFor({ state: 'visible' });
+          }
+          await help.close();
+        }
       }
     }
     delete record.bodyText; results.push({ ...record, result: 'PASS' });
     console.log(JSON.stringify({ scenario, fault, result: 'PASS' }));
+    await context.close();
+  }
+  // Hold real test-port operations to inspect live CSS motion while waiting.
+  // This gate exists only in the synthetic fixture, never in the candidate.
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+    const page = await context.newPage();
+    await page.goto(base + '?scenario=update&hold=SELECTING,CONNECTING,CHECKING,VERIFYING,CLOSING');
+    await page.locator('#install').click();
+    for (const state of ['SELECTING', 'CONNECTING', 'CHECKING', 'VERIFYING', 'CLOSING']) {
+      await page.waitForFunction(s => window.__r14Test.record.heldAt === s, state);
+      assert.equal(await page.locator('#waiting-indicator').isVisible(), state !== 'SELECTING');
+      const text = await page.locator('#status-panel').innerText();
+      assert(!text.includes('100%') && !text.includes('可以拔'));
+      if (state === 'SELECTING') {
+        assert.match(text, /请选择.*连接/); assert(!text.includes('请耐心等待'));
+      } else {
+        assert(text.includes('请耐心等待，请保持 USB 线连接。'));
+        const motion = () => page.locator('#waiting-indicator').evaluate(el => ({ transform: getComputedStyle(el).transform,
+          animations: el.getAnimations().map(a => ({ state: a.playState, time: a.currentTime })) }));
+        const a = await motion(); await page.waitForTimeout(160); const b = await motion();
+        assert(a.animations.some(x => x.state === 'running'));
+        assert.notEqual(a.transform, b.transform, 'Indicator keeps moving');
+        if (['CHECKING', 'VERIFYING', 'CLOSING'].includes(state)) await page.screenshot({ path: out + '/waiting-' + state.toLowerCase() + '.png', fullPage: true });
+      }
+      await page.evaluate(() => window.__r14Test.release());
+    }
+    await page.waitForFunction(() => document.querySelector('#status-panel').dataset.state === 'COMPLETE');
+    assert.equal(await page.locator('#waiting-indicator').isVisible(), false);
+    assert.equal(await page.locator('#waiting-indicator').evaluate(el => el.getAnimations().length), 0);
+    results.push({ case: 'live waiting motion and terminal stop', result: 'PASS', synthetic: true });
     await context.close();
   }
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
