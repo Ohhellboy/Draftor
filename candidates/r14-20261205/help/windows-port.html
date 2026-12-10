@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>在 Windows 中找到草稿机 · 安装帮助</title>
+  <link rel="stylesheet" href="../assets/one-click.css?v=383342d0e5df">
+</head>
+<body>
+  <header><a href="../" aria-label="草稿机安装页">草稿机 <span>Draftor</span></a><span class="candidate">安装帮助</span></header>
+  <main class="help-page"><article class="help-article">
+    <a class="back-link" href="../">返回安装页</a>
+    <h1>在 Windows 中找到草稿机</h1>
+    <p>用“设备管理器”看一看，电脑把草稿机显示在哪一项。</p>
+    <ol class="help-steps">
+      <li><strong>打开设备管理器。</strong><br>点击屏幕下方的 Windows“开始”按钮，输入“设备管理器”，再点击搜索结果中的“设备管理器”。</li>
+      <li><strong>展开端口列表。</strong><br>找到“端口（COM 和 LPT）”，点击它左边的小箭头。</li>
+      <li><strong>看哪一项消失后又出现。</strong><br>只在安装尚未开始或已经停止时，拔下 USB 线，再按照<a href="../#device-help">安装页的接线步骤</a>接回。记下消失后重新出现的那一项名称，以及 COM 后面的数字。安装进行中请保持 USB 线连接。</li>
+      <li><strong>回到安装网页。</strong><br>点击「安装草稿机」，选择与刚才对应的设备，再点浏览器的「连接」。</li>
+    </ol>
+    <figure>
+      <div class="screenshot-annotated">
+        <img src="../assets/windows-device-manager.png" width="781" height="919" alt="Windows 设备管理器真实截图示例：圈出端口分类、小箭头和其中的 USB 串行设备（COM53）。">
+        <!-- Annotation geometry is matched to the packaged original screenshot. -->
+        <svg viewBox="0 0 781 919" aria-hidden="true"><rect x="24" y="131" width="250" height="54" rx="15" fill="none" stroke="#cf382b" stroke-width="3"/><circle cx="39" cy="148" r="10" fill="none" stroke="#cf382b" stroke-width="2"/></svg>
+      </div>
+      <figcaption>图片中的 COM 后面数字只是例子，你的电脑显示其他数字也正常。设备名称也可能不同，以拔下后消失、接回后重新出现的那一项为准。</figcaption>
+    </figure>
+    <h2>没找到端口，或看到了黄色叹号？</h2>
+    <p>把“设备管理器”的完整窗口截图发给测试负责人。若设备旁有黄色叹号，再双击那一项，把“常规”页中“设备状态”的文字一并截下。先保留这些信息，不用自行反复安装驱动。</p>
+    <p class="source-note">查看方法参考：<a href="https://learn.microsoft.com/zh-cn/windows-hardware/drivers/install/using-device-manager" target="_blank" rel="noopener">微软：打开设备管理器</a>、<a href="https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32s3/get-started/establish-serial-connection.html#check-port-on-windows" target="_blank" rel="noopener">乐鑫：断开、接回识别端口</a>。截图来自<a href="https://docs.espressif.com/projects/esp-techpedia/zh_CN/latest/esp-friends/get-started/try-firmware/try-firmware-usb-driver.html" target="_blank" rel="noopener">乐鑫官方文档</a>，圈线为本页添加；仅作查看位置的示例，不是本次 Windows 实板验收记录。</p>
+  </article></main>
+  <footer><span>微雪 Alpha 3 · 安装帮助</span><a href="../">返回安装页</a></footer>
+</body>
+</html>

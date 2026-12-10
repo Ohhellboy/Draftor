@@ -1,7 +1,7 @@
 {
   "schema": "draftor-one-click-candidate/1",
-  "version": "R14-candidate-9314e4a512ab",
-  "sourceCommit": "9314e4a512abd2c897cf78368159cef1b9d3d515",
+  "version": "R14-candidate-383342d0e5df",
+  "sourceCommit": "383342d0e5df6aae030010f4ff09787d88b58afa",
   "baseSourceCommit": "be3ca2c906e576d97abfadc881ab117ebf0a60de",
   "realUsbAvailable": true,
   "simulation": false,
@@ -21,13 +21,23 @@
     "url": "https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk",
     "code": "dkfk"
   },
-  "macPhysicalDevice": "PENDING_USER_OPERATED_ACCEPTANCE",
+  "macPhysicalDevice": {
+    "sourceCommit": "9314e4a512abd2c897cf78368159cef1b9d3d515",
+    "status": "PASS_USER_REPORTED",
+    "reportedAt": "2026-12-09",
+    "browser": "Chrome",
+    "install": "PASS",
+    "unpluggedNormalBoot": "PASS",
+    "tfResourcesLoaded": "PASS",
+    "currentVersionHardwareRerun": false
+  },
   "windowsCardScreenshot": "CLEARLY_LABELLED_DIRECTORY_DIAGRAM_UNTIL_REAL_SCREENSHOT",
-  "buttonPhoto": {
-    "source": "https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview",
-    "boot": 4,
-    "pwr": 5,
-    "key": 6,
-    "photoVisuallyChecked": true
+  "hardwareDiagram": {
+    "source": "https://docs.waveshare.net/ESP32-S3-RLCD-4.2/",
+    "boot": 1,
+    "pwr": 2,
+    "key": 3,
+    "view": "front, USB/TF edge up; buttons on left; TF left of USB",
+    "officialPhotosVisuallyChecked": true
   }
 }

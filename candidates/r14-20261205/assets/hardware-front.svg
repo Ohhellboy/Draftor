@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="540" viewBox="0 0 620 540" role="img" aria-labelledby="title desc">
+  <title id="title">草稿机屏幕正面示意图</title>
+  <desc id="desc">面向屏幕，TF 卡槽和 Type-C 接口在上面。TF 卡槽在左、Type-C 接口在右；左侧按钮从上到下为 1、2、3 号键。</desc>
+  <!-- Front view, connector edge upwards. BOOT/PWR/KEY -> 1/2/3.
+       Cross-checked against Waveshare rear hardware photo and product dimensions.
+       Rotate rear photo clockwise, then mirror for front: buttons on LEFT,
+       TF left of USB, BOOT closest to connector edge. Not a traced rear view. -->
+  <rect width="620" height="540" rx="18" fill="#fff"/>
+  <g font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif" fill="#17242c" text-anchor="middle">
+    <path d="M343 74V32m-9 10 9-10 9 10" fill="none" stroke="#165dcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="392" y="52" font-size="24" font-weight="700">上面</text>
+    <text x="173" y="96" font-size="23">TF 卡槽</text>
+    <text x="466" y="96" font-size="23">USB 接口</text>
+    <text x="466" y="124" font-size="19">（Type-C）</text>
+    <g fill="none" stroke="#738699" stroke-width="2" stroke-linejoin="round">
+      <path d="M225 91h42v62"/><path d="M410 110h-17v43"/>
+    </g>
+    <rect x="214" y="157" width="246" height="330" rx="12" fill="#eef2f5" stroke="#41576b" stroke-width="3"/>
+    <rect x="229" y="173" width="216" height="298" rx="3" fill="#fff" stroke="#a6b5c3" stroke-width="2"/>
+    <text x="337" y="333" font-size="25" fill="#738699">屏幕正面</text>
+    <rect x="250" y="151" width="48" height="8" rx="2" fill="#41576b"/>
+    <rect x="375" y="147" width="36" height="12" rx="6" fill="#fff" stroke="#41576b" stroke-width="3"/>
+    <g fill="#eef2f5" stroke="#41576b" stroke-width="3">
+      <rect x="204" y="273" width="10" height="23" rx="3"/>
+      <rect x="204" y="318" width="10" height="23" rx="3"/>
+      <rect x="204" y="363" width="10" height="23" rx="3"/>
+    </g>
+    <g stroke="#165dcc" stroke-width="2"><path d="M155 285h46"/><path d="M155 330h46"/><path d="M155 375h46"/></g>
+    <g fill="#165dcc"><circle cx="130" cy="285" r="20"/><circle cx="130" cy="330" r="20"/><circle cx="130" cy="375" r="20"/></g>
+    <g fill="#fff" font-size="24" font-weight="700"><text x="130" y="293">1</text><text x="130" y="338">2</text><text x="130" y="383">3</text></g>
+    <text x="337" y="521" font-size="18" fill="#607282">示意图 · 面向屏幕查看</text>
+  </g>
+</svg>

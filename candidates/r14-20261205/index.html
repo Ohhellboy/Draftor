@@ -5,23 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>安装草稿机 · 微雪 Alpha 3</title>
-  <link rel="stylesheet" href="assets/one-click.css?v=9314e4a512ab">
-  <script type="module" src="assets/one-click.js?v=9314e4a512ab"></script>
+  <link rel="stylesheet" href="assets/one-click.css?v=383342d0e5df">
+  <script type="module" src="assets/one-click.js?v=383342d0e5df"></script>
 </head>
 <body>
   <header><a href="https://draftor.tcssn.org/" aria-label="草稿机主页">草稿机 <span>Draftor</span></a><span class="candidate">安装测试版</span></header>
   <main>
     <section class="installation" aria-labelledby="page-title">
       <p class="eyebrow">微雪 · Alpha 3</p>
-      <h1 id="page-title">让写作，从这里开始。</h1>
-      <p class="intro">连接 USB，在浏览器中选中设备，剩下的交给草稿机。</p>
+      <h1 id="page-title">无干扰写作，从这里开始</h1>
+      <p class="intro">连接USB，在浏览器中选中设备</p>
+      <p id="battery-warning" class="battery-warning"><strong>安装前请先取下电池，安装过程中不要装电池。</strong></p>
       <div class="install-action">
-        <button id="install" type="button" aria-describedby="board-warning">安装草稿机</button>
-        <p id="board-warning">适用于微雪 ESP32-S3-RLCD-4.2（16 MB），安装可能覆盖原有系统和板内数据。</p>
+        <button id="install" type="button" aria-describedby="battery-warning board-warning">安装草稿机</button>
+        <p id="board-warning">适用于微雪 ESP32-S3-RLCD-4.2（16 MB），安装将覆盖原有数据。</p>
       </div>
       <p id="environment"></p>
       <section id="status-panel" hidden aria-live="polite" aria-atomic="true">
-        <h2 id="status"></h2>
+        <div class="status-heading"><span id="waiting-indicator" class="waiting-indicator" hidden aria-hidden="true"></span><h2 id="status"></h2></div>
         <div id="progress-wrap" hidden>
           <div class="progress-label" id="progress-label"><span id="byte-count"></span><strong id="progress-value"></strong></div>
           <progress id="progress" value="0" max="1"></progress>
@@ -29,13 +30,19 @@
         <p id="keep-connected">请保持 USB 线连接</p>
         <p id="error-detail"></p>
         <details id="diagnostic-info" hidden><summary>诊断信息</summary><p id="error-code"></p></details>
+        <p id="success-help" hidden><a href="help/power-on.html" target="_blank" rel="noopener">TF卡准备好了，接下来如何开机？</a></p>
       </section>
       <button id="empty-list" class="text-button" hidden type="button">连接窗口里没有设备</button>
-      <section id="device-help" hidden>
+      <section id="device-help" hidden tabindex="-1">
         <h2>让设备出现在连接窗口中</h2>
-        <p>保持 USB 接好。长按 ⑤ PWR 关机，按住 ④ BOOT，再短按 ⑤ PWR 开机，约两秒后松开 ④ BOOT。然后再点「安装草稿机」。</p>
-        <img id="board-photo" data-src="assets/waveshare-hardware.webp" width="960" height="630" alt="微雪实物背面照片：④ 为 BOOT，⑤ 为 PWR，⑥ 为 KEY，⑯ 为 USB 接口。">
-        <p class="photo-credit">实物照片与编号：<a href="https://docs.waveshare.com/ESP32-S3-RLCD-4.2#hardware-overview" target="_blank" rel="noopener">微雪官方硬件说明</a>。仍没有设备时，请换一根可传数据的 USB 线，并在 Windows 设备管理器中检查新出现的端口。</p>
+        <ol class="help-steps">
+          <li><strong>先拔掉 USB 线，再取下电池。</strong></li>
+          <li><strong>按住 1 号键不要松开，把 USB 线插入草稿机顶部的 Type-C 接口。</strong></li>
+          <li><strong>USB 线插好后，再松开 1 号键。然后点击「安装草稿机」。</strong></li>
+        </ol>
+        <p class="step-note">插入 USB 线的过程中，要一直按住 1 号键；插好以后才能松开。</p>
+        <img id="board-diagram" class="board-diagram" data-src="assets/hardware-front.svg" width="620" height="540" alt="屏幕正面示意图：TF 卡槽和 USB 接口在上面，TF 卡槽在左、Type-C 接口在右；左侧三个按钮从上到下是 1、2、3 号键。">
+        <p>按照上述操作仍然没找到设备的话，请重启电脑重试；若依然无效，请换一根可传数据的 USB 线，并在 <a href="help/windows-port.html" target="_blank" rel="noopener">Windows 设备管理器中检查</a>新出现的端口。</p>
       </section>
     </section>
     <section class="card-resources" aria-labelledby="card-title">
@@ -54,6 +61,7 @@
             <li>复制完成后，打开存储卡，检查是否能看到这两个文件夹。</li>
           </ol>
           <p>不用自己新建文件夹，也不用修改文件夹名称。</p>
+          <p class="old-card-note"><strong>已有旧卡请提前备份再按照新卡操作</strong></p>
         </div>
         <figure class="tf-qr">
           <img src="assets/tf-download-qr.png" width="240" height="240" alt="百度网盘下载二维码，已包含提取码 dkfk">
@@ -61,12 +69,14 @@
         </figure>
       </div>
       <figure class="folder-diagram" aria-label="存储卡目录示意图，存储卡内直接包含 HANIME 和 WAVESHARE_R7_L1_AREV1_RES_20261112 两个文件夹">
-        <figcaption>目录示意图（非 Windows 截图）</figcaption>
+        <figcaption>目录示意图</figcaption>
         <div class="card-root">存储卡</div>
         <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>HANIME</span></div>
         <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>WAVESHARE_R7_L1_AREV1_RES_20261112</span></div>
       </figure>
-      <p class="old-card-note">以上步骤适用于新卡。已有重要文件的旧卡请保留原有内容，不要清空。</p>
+      <p class="card-ready-label">确认存储卡资料已准备好</p>
+      <p>以上步骤适用于新TF卡。首次安装时，只要确认TF卡中有这两个文件夹，就说明已经成功。接下来可以将TF卡插入草稿机的卡槽中。千万不要自行删除或者修改这两个文件夹里的文件。</p>
+      <p class="help-link"><a href="help/power-on.html" target="_blank" rel="noopener">TF卡准备好了，接下来如何开机？</a></p>
     </section>
   </main>
   <footer><span id="version"></span><a href="sources/Draftor_Web_R14_source.zip">源码与许可</a></footer>

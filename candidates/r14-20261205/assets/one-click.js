@@ -1657,6 +1657,38 @@ function phaseProgress(state, detail = {}) {
     percent: Math.floor(value * 100 / total)
   };
 }
+var automaticStates = /* @__PURE__ */ new Set([
+  "DOWNLOADING",
+  "CHECKING_FILES",
+  "CONNECTING",
+  "CHECKING",
+  "PLAN_READY",
+  "RECHECKING",
+  "ERASING",
+  "WRITING",
+  "VERIFYING",
+  "VERIFIED_BOOT_PENDING",
+  "CLOSING"
+]);
+function installationView(state, detail = {}) {
+  const progress = phaseProgress(state, detail);
+  if (state === "COMPLETE" && !progress.complete) return installationView("FAILED", { error: "COMPLETION" });
+  let status = actions[state] || "\u5B89\u88C5\u672A\u5B8C\u6210";
+  if (state === "WRITING" && detail.confirmedBytes >= detail.totalWriteBytes && detail.totalWriteBytes > 0)
+    status = "\u5199\u5165\u5B8C\u6210\uFF0C\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u7ED3\u679C";
+  if (state === "DOWNLOADING" && detail.receivedBytes >= detail.totalBytes && detail.totalBytes > 0)
+    status = "\u4E0B\u8F7D\u5B8C\u6210\uFF0C\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u6587\u4EF6";
+  const waiting = automaticStates.has(state) && !progress.visible;
+  return {
+    state,
+    status,
+    progress,
+    waiting,
+    error: detail.error,
+    connectionNote: waiting ? "\u8BF7\u8010\u5FC3\u7B49\u5F85\uFF0C\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\u3002" : "\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5",
+    showConnectionNote: !["SELECTING", "CANCELLED", "COMPLETE"].includes(state)
+  };
+}
 function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetcher }) {
   const $ = (id) => document.getElementById(id);
   let busy = false;
@@ -1675,10 +1707,16 @@ function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetch
   });
   $("version").textContent = "\u5FAE\u96EA Alpha 3 \xB7 \u5B89\u88C5\u6D4B\u8BD5\u7248";
   $("version").dataset.build = build;
-  $("empty-list").addEventListener("click", () => {
+  const showDeviceHelp = () => {
     $("device-help").hidden = false;
-    $("board-photo").src = $("board-photo").dataset.src;
+    $("board-diagram").src = $("board-diagram").dataset.src;
     $("empty-list").hidden = true;
+    $("device-help").focus();
+  };
+  $("empty-list").addEventListener("click", showDeviceHelp);
+  if (location.hash === "#device-help") showDeviceHelp();
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#device-help" && !busy) showDeviceHelp();
   });
   $("install").addEventListener("click", async () => {
     if (busy || !qualified) return;
@@ -1695,44 +1733,48 @@ function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetch
       mode: "one-click-install",
       simulation: false
     });
+    const render = (state, detail = {}) => {
+      const view = installationView(state, detail);
+      state = view.state;
+      $("status-panel").dataset.state = state;
+      $("status").textContent = view.status;
+      $("waiting-indicator").hidden = !view.waiting;
+      $("keep-connected").hidden = !view.showConnectionNote;
+      $("keep-connected").textContent = view.connectionNote;
+      $("success-help").hidden = state !== "COMPLETE";
+      $("error-detail").textContent = "";
+      $("diagnostic-info").hidden = true;
+      const progress = view.progress;
+      $("progress-wrap").hidden = !progress.visible;
+      if (progress.visible) {
+        $("progress").max = progress.total;
+        $("progress").value = progress.value;
+        $("progress").setAttribute("aria-label", progress.label);
+        $("progress-label").hidden = progress.complete;
+        $("progress-value").textContent = progress.complete ? "" : `${progress.label} ${progress.percent}%`;
+        $("byte-count").textContent = progress.complete ? "" : `${progress.value.toLocaleString("zh-CN")} / ${progress.total.toLocaleString("zh-CN")} \u5B57\u8282`;
+      }
+      if (state === "FAILED") {
+        $("error-detail").textContent = errorNextStep(view.error);
+        $("diagnostic-info").hidden = false;
+        $("error-code").textContent = "\u9519\u8BEF\u7F16\u53F7\uFF1A" + view.error;
+        $("empty-list").hidden = !["CONNECTION", "TIMEOUT", "PROTOCOL"].includes(view.error);
+      }
+      if (state === "CANCELLED") $("empty-list").hidden = false;
+      if (state === "COMPLETE") $("install").hidden = true;
+    };
     try {
       await runOneClickInstall({
         requestDriver,
         diagnostics,
         fetcher,
         base: new URL("firmware/", document.baseURI),
-        onState: (state, detail) => {
-          $("status-panel").dataset.state = state;
-          $("status").textContent = actions[state] || "\u5B89\u88C5\u672A\u5B8C\u6210";
-          $("keep-connected").hidden = ["SELECTING", "CANCELLED", "COMPLETE"].includes(state);
-          $("error-detail").textContent = "";
-          $("diagnostic-info").hidden = true;
-          const progress = phaseProgress(state, detail);
-          $("progress-wrap").hidden = !progress.visible;
-          if (progress.visible) {
-            $("progress").max = progress.total;
-            $("progress").value = progress.value;
-            $("progress").setAttribute("aria-label", progress.label);
-            $("progress-label").hidden = progress.complete;
-            $("progress-value").textContent = progress.complete ? "" : `${progress.label} ${progress.percent}%`;
-            $("byte-count").textContent = progress.complete ? "" : `${progress.value.toLocaleString("zh-CN")} / ${progress.total.toLocaleString("zh-CN")} \u5B57\u8282`;
-          }
-          if (state === "WRITING" && detail.confirmedBytes === detail.totalWriteBytes && detail.totalWriteBytes > 0)
-            $("status").textContent = "\u5199\u5165\u5B8C\u6210\uFF0C\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u7ED3\u679C";
-          if (state === "DOWNLOADING" && detail.receivedBytes === detail.totalBytes && detail.totalBytes > 0)
-            $("status").textContent = "\u4E0B\u8F7D\u5B8C\u6210\uFF0C\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u6587\u4EF6";
-          if (state === "FAILED") {
-            $("status").textContent = "\u5B89\u88C5\u672A\u5B8C\u6210";
-            $("error-detail").textContent = errorNextStep(detail.error);
-            $("diagnostic-info").hidden = false;
-            $("error-code").textContent = "\u9519\u8BEF\u7F16\u53F7\uFF1A" + detail.error;
-            $("empty-list").hidden = !["CONNECTION", "TIMEOUT", "PROTOCOL"].includes(detail.error);
-          }
-          if (state === "CANCELLED") $("empty-list").hidden = false;
-          if (state === "COMPLETE") $("install").hidden = true;
-        }
+        onState: render
       });
+    } catch (error) {
+      render("FAILED", { error: publicErrorCode(error) });
     } finally {
+      $("waiting-indicator").hidden = true;
       busy = false;
       $("install").disabled = !qualified;
     }
@@ -2818,8 +2860,8 @@ var tf_download_default = {
 
 // src/one-click-main.js
 startOneClickUI({
-  build: "R14-candidate-9314e4a512ab",
-  sourceCommit: "9314e4a512abd2c897cf78368159cef1b9d3d515",
+  build: "R14-candidate-383342d0e5df",
+  sourceCommit: "383342d0e5df6aae030010f4ff09787d88b58afa",
   tfDownload: tf_download_default,
   requestDriver: async (diagnostics) => {
     const port = await requestSerialPort(navigator.serial, diagnostics);
