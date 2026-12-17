@@ -1,0 +1,30 @@
+Draftor / bgIME
+Copyright 2026 Ruotao Wang
+Third-party components retain their original copyrights and licenses.
+See THIRD_PARTY.md and the notices distributed with each component.
+
+The previously published standalone display/st7306 module remains under its
+MIT License (display/st7306/LICENSE.md), with its original third-party notices.
+The root Apache-2.0 license does not replace those module-specific terms.
+
+Alpha 2.1 font attribution: Draftor uses MiSans by Xiaomi for menu text and LXGW WenKai for the editor and Find. Font assets retain their own licenses. See docs/FONT_DISTRIBUTION.md and the original notices in LICENSES and BuildInputs.
+
+Keyboard trial, 16 December 2026. No endorsement by external libraries.
+Adapted from R14, Pages 1d8db25f9fed13718310a261de895037fac56ffb.
+Sources https://github.com/Ohhellboy/Draftor/tree/383342d0e5df6aae030010f4ff09787d88b58afa
+This folder contains the JavaScript source. rom.js is adapted under GPL-2.0-or-later
+for two exact app0 images, with no clean install or recovery commands. serial.js
+uses only the SLIP encoder from esptool-js 0.7.1 (Apache-2.0). md5.js adapts
+SparkMD5 to an ES module. See LICENSE and LICENSES/. The page and trial-specific
+scripts are modified. Diagnostics are local.
+Stock firmware https://github.com/Ohhellboy/Draftor/tree/f398ec3839bafca8122d11e94dee4e135d941b62
+Stock notices https://draftor.tcssn.org/docs/THIRD_PARTY.md
+Trial patch files are provided in the source directory.
+
+D1 compatibility trial (TEST_ONLY), 16 December 2026. Apply source/R22.patch
+then source/D1.patch at the stock source commit above. The original Alpha 3
+release app and its pins are unchanged. The D1 page, image binding and ROM
+checks have been modified. Image hashes and lengths are in source/TEST_ONLY.json.
+The BLE library changes retain the original library's terms and notices.
+
+17 December 2026. The D1 return button now opens the dedicated R14 D1-to-Alpha-3 page in restore/. No firmware changes. Its corresponding installer source and notices are in restore/sources/ and restore/LICENSES/.

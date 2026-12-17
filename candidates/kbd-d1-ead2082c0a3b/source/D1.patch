@@ -1,0 +1,159 @@
+diff --git a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp
+index e6ebf16..5c5d29c 100644
+--- a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp
++++ b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp
+@@ -546,6 +546,9 @@ bool BLERemoteDescriptor::writeValue(uint8_t *data, size_t length, bool response
+   }
+ 
+   do {
++    // D1: 0 is a valid completion. A mere task wake (or an old retry
++    // result) cannot stand in for this submission's onWriteCB status.
++    taskData.m_flags = DraftorHidIo::unknown;
+     if (length > mtu) {
+       log_i("long write %lu bytes", (unsigned long)length);
+       os_mbuf *om = ble_hs_mbuf_from_flat(data, length);
+diff --git a/integration/product/platform/ws_diag.hpp b/integration/product/platform/ws_diag.hpp
+index f0e023f..ac435e6 100644
+--- a/integration/product/platform/ws_diag.hpp
++++ b/integration/product/platform/ws_diag.hpp
+@@ -1,5 +1,5 @@
+ #pragma once
+-// R2.2 TEST_ONLY. Passive, boot-local evidence only. No identity or HID payload.
++// D1 TEST_ONLY. Passive, boot-local evidence only. No identity or HID payload.
+ #include <Arduino.h>
+ #include <DraftorHidIo.h>
+ #include <atomic>
+@@ -33,7 +33,7 @@ struct Attempt {
+     uint32_t number=0, window=0, handle=65535;
+     unsigned stage=Scan;
+     bool selected=false, created=false, entered=false, dial=false, cleaning=false;
+-    bool boot=false, sampleWait=false;
++    bool boot=false, sampleWait=false, mediaSkipped=false;
+     int connected=-1, connectRc=NA, prepared=-1, live=-1;
+     Point first{}, detail{}, dropped{}, result{}, recovery{}, lastIo{}, sample{};
+ };
+@@ -114,9 +114,13 @@ inline void endAttempt(bool admitted) {
+     ++changes;
+ }
+ inline void cleanup(){ Lock guard; state.current.cleaning=true; }
+-inline void traffic(const Point& p){
++inline void traffic(const Point& p,bool skipped=false){
+     Lock guard;
+     state.current.lastIo=p;
++    if(skipped && !state.current.mediaSkipped){
++        state.current.mediaSkipped=true;
++        ++changes;
++    }
+ }
+ inline void recovered(const Point& p){ Lock guard; state.current.recovery=p; }
+ inline void boot(){ Lock guard; state.current.boot=true; }
+@@ -165,10 +169,10 @@ inline void printPoint(const char* which,const Point& p){
+ inline void report(){
+     Attempt a;
+     { Lock guard; a=state.current; }
+-    Serial.printf("[K22] W=%lu attempt=%lu ms=%lu handle=%lu pick=%d client=%d enter=%d dial=%d connect=%d rc=%d far=%s prep=%d live=%d boot=%d sampleWait=%d flags=%u\n",
++    Serial.printf("[K22] W=%lu attempt=%lu ms=%lu handle=%lu pick=%d client=%d enter=%d dial=%d connect=%d rc=%d far=%s prep=%d live=%d boot=%d sampleWait=%d flags=%u MS=%d\n",
+         (unsigned long)a.window,(unsigned long)a.number,(unsigned long)millis(),(unsigned long)a.handle,
+         int(a.selected),int(a.created),int(a.entered),int(a.dial),a.connected,a.connectRc,level(a.stage),
+-        a.prepared,a.live,int(a.boot),int(a.sampleWait),unsigned(signals.load()));
++        a.prepared,a.live,int(a.boot),int(a.sampleWait),unsigned(signals.load()),int(a.mediaSkipped));
+     printPoint("first",a.first); printPoint("fault",a.detail); printPoint("exit",a.result);
+     printPoint("disconnect",a.dropped); printPoint("fallback",a.recovery);
+     printPoint("cccd",a.lastIo); printPoint("sample",a.sample);
+diff --git a/integration/product/platform/ws_diag_panel.hpp b/integration/product/platform/ws_diag_panel.hpp
+index dfbb036..663a934 100644
+--- a/integration/product/platform/ws_diag_panel.hpp
++++ b/integration/product/platform/ws_diag_panel.hpp
+@@ -25,7 +25,7 @@ inline const char* showId(uint32_t n,char (&value)[7]){
+ struct Caption {
+     uint32_t number, window, lastNumber;
+     unsigned stage;
+-    bool selected, dial, entered, boot, sampleWait;
++    bool selected, dial, entered, boot, sampleWait, mediaSkipped;
+     Point first;
+     const char *fault, *fallback, *result;
+     int faultID;
+@@ -70,6 +70,12 @@ inline void summary(char (&dest)[112],unsigned peak,const Caption& a,
+         else if(a.lastNumber && a.result)
+             std::snprintf(dest,sizeof(dest),"MAX:%s W%s NO DIAL %s OLD#%s",level(peak),showId(a.window,round),why,showId(a.lastNumber,id));
+         else std::snprintf(dest,sizeof(dest),"MAX:%s W%s NO DIAL %s",level(peak),showId(a.window,round),why);
++    }else if(a.mediaSkipped){
++        // MS belongs to this displayed attempt, even when it is marked PREV.
++        std::snprintf(dest,sizeof(dest),"MAX:%s %s #%s W%s MS %s",level(peak),timing,
++                      showId(a.number,id),showId(a.window,round),why);
++        if(std::strlen(dest)>48)
++            std::snprintf(dest,sizeof(dest),"MAX:%s %c#%s W%s MS %.18s",level(peak),timing[0],id,round,why);
+     }else{
+         std::snprintf(dest,sizeof(dest),"MAX:%s %s #%s W%s %s",level(peak),timing,showId(a.number,id),showId(a.window,round),why);
+     }
+@@ -91,9 +97,9 @@ inline void summary(char (&dest)[112],unsigned peak,const Caption& a,
+     { Lock guard;
+       w=state.scan; peak=state.peak; history=state.history; rounds=state.rounds;
+       const auto& x=state.current;
+-      const bool prior=!x.result.code && !x.first.code && state.previous.first.code;
++      const bool prior=!x.result.code && !x.first.code && !x.mediaSkipped && state.previous.first.code;
+       const auto& r=prior?state.previous:x;
+-      a={r.number,r.window,state.lastNumber,r.stage,r.selected,r.dial,r.entered,r.boot,r.sampleWait,
++      a={r.number,r.window,state.lastNumber,r.stage,r.selected,r.dial,r.entered,r.boot,r.sampleWait,r.mediaSkipped,
+          r.first,r.detail.code,r.recovery.code,r.result.code,r.detail.id,r.detail.kind};
+       flags=prior?0:signals.load();
+       timing=prior?"PREV":r.result.code?"LAST":"NOW";
+@@ -106,7 +112,7 @@ inline void summary(char (&dest)[112],unsigned peak,const Caption& a,
+         std::snprintf(out.top,sizeof(out.top),"W%s %s P%s E%s D%u H%u B%u C%s",n,w.result,
+             number(w.packets,packets),number(w.parse,errors),w.disc,w.hint,w.both,number(w.cooling,cool));
+     if(!a.selected){
+-        std::snprintf(out.bottom,sizeof(out.bottom),"R2.2 MAX:SCAN NO DIAL");
++        std::snprintf(out.bottom,sizeof(out.bottom),"D1 MAX:SCAN NO DIAL");
+     } else {
+         summary(out.bottom,peak,a,flags,timing);
+     }
+diff --git a/integration/product/platform/ws_keyboard_input.cpp b/integration/product/platform/ws_keyboard_input.cpp
+index a567a9e..0019ca6 100644
+--- a/integration/product/platform/ws_keyboard_input.cpp
++++ b/integration/product/platform/ws_keyboard_input.cpp
+@@ -253,14 +253,31 @@ bool subscribe(const Endpoint& endpoint) {
+     // Subscribe all mapped Input characteristics, including consumer inputs.
+     // notify() routes only characteristics with keyboard fields to the editor.
+     auto p=endpointPoint(endpoint,"OK");
++    // D1: discover() only constructs M from a type-1 Reference and a
++    // positive, all-Consumer Map classification for that same report ID.
++    // Boot uses B. Indications and any keyboard field retain readback.
++    const bool mediaNotify=endpoint.kind=='M' && !endpoint.keyboard && endpoint.notifications;
++    // setNotify can return true without writing a descriptor. Never reuse
++    // an earlier read, a previous subscription, or a submit-only result.
+     endpoint.cccd->diagnosticIo={};
+     const bool written=c->subscribe(endpoint.notifications, notify, true);
+     p.wr=endpoint.cccd->diagnosticIo;
+-    if(!written){
++    // The pinned NimBLE descriptor writer preserves the actual completion
++    // before normalizing 0 and BLE_HS_EDONE to success. Submission itself must return 0.
++    const bool acknowledged=p.wr.submit==0 && p.wr.local==kd::NA &&
++        (p.wr.complete==0 || p.wr.complete==BLE_HS_EDONE);
++    if(!written || (mediaNotify && !acknowledged)){
+         p.ms=millis(); p.rc=p.wr.status();
+         p.code=ioCode(p.wr,"WRUNK","WRERR","WRUNK");
+         kd::traffic(p); return kd::fail(p);
+     }
++    if(mediaNotify){
++        // Only this endpoint's CCCD read is omitted. The caller continues
++        // the plan and all remaining link, trust and input gates.
++        p.ms=millis(); p.rc=p.wr.complete; p.code="MS";
++        kd::traffic(p,true);
++        return true;
++    }
+     const String bits = endpoint.cccd->readValue();
+     const uint8_t expected = endpoint.notifications ? 1 : 2;
+     const bool good=bits.length()==2 && uint8_t(bits[0])==expected && uint8_t(bits[1])==0;
+diff --git a/integration/product/scripts/build_s3.py b/integration/product/scripts/build_s3.py
+index 8b3fc80..75f14e0 100644
+--- a/integration/product/scripts/build_s3.py
++++ b/integration/product/scripts/build_s3.py
+@@ -163,7 +163,7 @@ flags+=' -DDRAFTOR_WS_ROTATION_DEG='+str(rotation)
+ flags+=' -DDRAFTOR_PERFORMANCE_COMMON=1 -DDRAFTOR_TEXT_RESIDENT=0 -DDRAFTOR_BLOCK_BACKEND=1 -DHANIME_TEXT_CHAIN=1 -DHANIME_STRUCTURAL_HOST_OBSERVE=0 -DDRAFTOR_INPUT_PRESENT_COORD=0 -DDRAFTOR_COORD_OBSERVE=0 -DDRAFTOR_SHARED_TEXT_VARIANT='+str(variant)
+ pin_sha=hashlib.sha256(pin.read_bytes()+block_pin.read_bytes()+wubi_pin.read_bytes()).hexdigest()
+ assert board_target=='WAVESHARE_RLCD42', 'This diagnostic candidate is Waveshare only'
+-label='WAVESHARE_A3_KBD_DIAG_R2_2_ROT'+str(rotation)+'_TEST_ONLY'
++label='WAVESHARE_A3_KBD_D1_ROT'+str(rotation)+'_TEST_ONLY'
+ 
+ (stage/'block_build_metadata.hpp').write_text('#pragma once\n#define DRAFTOR_B_FIRMWARE_LABEL "'+label+'"\n#define DRAFTOR_B_PIN_SHA "'+pin_sha+'"\n#define DRAFTOR_LAYOUT_ARM "'+a.arm+'"\n#define DRAFTOR_LAYOUT_RESOURCE_ROOT "'+resource_root+'"\n')
+ flags+=' -DDRAFTOR_DISPLAY_TRANSACTION='+str(display_tx)+' -DDRAFTOR_DISPLAY_TX_OBSERVE=0'

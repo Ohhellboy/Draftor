@@ -1,0 +1,1250 @@
+diff --git a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.cpp b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.cpp
+index c4567b2..ce6027d 100644
+--- a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.cpp
++++ b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.cpp
+@@ -945,22 +945,27 @@ bool BLERemoteCharacteristic::retrieveDescriptors(const BLEUUID *uuid_filter) {
+  */
+ String BLERemoteCharacteristic::readValue() {
+   BLEClient* client = getRemoteService()->getClient();
++  diagnosticIo = {};
+   String value;
+-  if (ble_hs_is_parent_task() || !client->isConnected()) return value;
++  if (ble_hs_is_parent_task()) return value;
++  if (!client->isConnected()) { diagnosticIo.local=BLE_HS_ENOTCONN; return value; }
+   const uint16_t connection = client->getConnId();
+   bool longRead = true;
+   unsigned securityRetries = 1;
+   int rc = 0;
+   for (;;) {
+-    if (!client->isConnected() || client->getConnId() != connection) return String();
++    if (!client->isConnected() || client->getConnId() != connection) { diagnosticIo.local=BLE_HS_ENOTCONN; return String(); }
+     value = String();  // A retry/fallback is a fresh value, not appended fragments.
+     CharacteristicReadContext request{&value, xTaskGetCurrentTaskHandle(), connection, longRead};
+     readEvent(connection, m_handle, longRead ? 0 : 1, 0, 0);
+     rc = longRead ? ble_gattc_read_long(connection, m_handle, 0, onReadCB, &request)
+                   : ble_gattc_read(connection, m_handle, onReadCB, &request);
++    diagnosticIo.sent(rc);
+     if (rc == 0) {
+       waitRead(request);  // No caller timeout, cancellation, or early disconnect return.
+       rc = request.status;
++      diagnosticIo.complete=rc;
++      diagnosticIo.bytes=int(value.length());
+     } // Nonzero submission means SDK retained no callback argument.
+     readEvent(connection, m_handle, 2, rc, value.length());
+     if (rc == 0 || rc == BLE_HS_EDONE) break;
+@@ -978,10 +983,11 @@ String BLERemoteCharacteristic::readValue() {
+     }
+     return String();  // Do not present a partial/error response as valid HID data.
+   }
+-  if (!client->isConnected() || client->getConnId() != connection) return String();
++  if (!client->isConnected() || client->getConnId() != connection) { diagnosticIo.local=BLE_HS_ENOTCONN; return String(); }
+   // Prepare both cached representations before replacing the previous value.
+   String cached(value);
+   if (cached.length() != value.length()) {
++    diagnosticIo.local=BLE_HS_ENOMEM;
+     readEvent(connection, m_handle, 3, BLE_HS_ENOMEM, value.length());
+     return String();
+   }
+@@ -989,6 +995,7 @@ String BLERemoteCharacteristic::readValue() {
+   if (value.length()) {
+     raw = static_cast<uint8_t*>(calloc(value.length(), sizeof(uint8_t)));
+     if (!raw) {
++      diagnosticIo.local=BLE_HS_ENOMEM;
+       readEvent(connection, m_handle, 3, BLE_HS_ENOMEM, value.length());
+       return String();
+     }
+@@ -1014,7 +1021,9 @@ bool BLERemoteCharacteristic::writeValue(uint8_t *data, size_t length, bool resp
+ 
+   BLEClient *pClient = getRemoteService()->getClient();
+ 
++  diagnosticIo = {};
+   if (!pClient->isConnected()) {
++    diagnosticIo.local=BLE_HS_ENOTCONN;
+     log_e("Disconnected");
+     return false;
+   }
+@@ -1028,6 +1037,7 @@ bool BLERemoteCharacteristic::writeValue(uint8_t *data, size_t length, bool resp
+   // If so we must do a long write which requires a response.
+   if (length <= mtu && !response) {
+     rc = ble_gattc_write_no_rsp_flat(pClient->getConnId(), m_handle, data, length);
++    diagnosticIo.sent(rc);
+     goto exit;
+   }
+ 
+@@ -1039,12 +1049,14 @@ bool BLERemoteCharacteristic::writeValue(uint8_t *data, size_t length, bool resp
+     } else {
+       rc = ble_gattc_write_flat(pClient->getConnId(), m_handle, data, length, BLERemoteCharacteristic::onWriteCB, &taskData);
+     }
++    diagnosticIo.sent(rc);
+     if (rc != 0) {
+       goto exit;
+     }
+ 
+     BLEUtils::taskWait(taskData, BLE_NPL_TIME_FOREVER);
+     rc = taskData.m_flags;
++    diagnosticIo.complete=rc;
+ 
+     switch (rc) {
+       case 0:
+diff --git a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.h b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.h
+index b4ee8cb..1168c64 100644
+--- a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.h
++++ b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteCharacteristic.h
+@@ -108,8 +108,12 @@ class BLERemoteDescriptor;
+ /**
+  * @brief A model of a remote %BLE characteristic.
+  */
++#include "DraftorHidIo.h"
+ class BLERemoteCharacteristic {
+ public:
++  // R2.2 TEST_ONLY. One observation per synchronous operation.
++  DraftorHidIo diagnosticIo;
++
+   /***************************************************************************
+    *                       Common public declarations                        *
+    ***************************************************************************/
+diff --git a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp
+index 91b18fc..e6ebf16 100644
+--- a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp
++++ b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.cpp
+@@ -403,22 +403,27 @@ void waitDescriptorRead(DescriptorReadContext& request) {
+ 
+ String BLERemoteDescriptor::readValue() {
+   BLEClient* client = getRemoteCharacteristic()->getRemoteService()->getClient();
++  diagnosticIo = {};
+   String value;
+-  if (ble_hs_is_parent_task() || !client->isConnected()) return value;
++  if (ble_hs_is_parent_task()) return value;
++  if (!client->isConnected()) { diagnosticIo.local=BLE_HS_ENOTCONN; return value; }
+   const uint16_t connection = client->getConnId();
+   bool longRead = true;
+   unsigned securityRetries = 1;
+   int rc = 0;
+   for (;;) {
+-    if (!client->isConnected() || client->getConnId() != connection) return String();
++    if (!client->isConnected() || client->getConnId() != connection) { diagnosticIo.local=BLE_HS_ENOTCONN; return String(); }
+     value = String();  // A retry/fallback is a fresh value, not appended fragments.
+     DescriptorReadContext request{&value, xTaskGetCurrentTaskHandle(), connection, longRead};
+     descriptorReadEvent(connection, m_handle, longRead ? 4 : 5, 0, 0);
+     rc = longRead ? ble_gattc_read_long(connection, m_handle, 0, onReadCB, &request)
+                   : ble_gattc_read(connection, m_handle, onReadCB, &request);
++    diagnosticIo.sent(rc);
+     if (rc == 0) {
+       waitDescriptorRead(request);  // No caller timeout, cancellation, or early disconnect return.
+       rc = request.status;
++      diagnosticIo.complete=rc;
++      diagnosticIo.bytes=int(value.length());
+     } // Nonzero submission means SDK retained no callback argument.
+     descriptorReadEvent(connection, m_handle, 6, rc, value.length());
+     if (rc == 0 || rc == BLE_HS_EDONE) break;
+@@ -436,10 +441,11 @@ String BLERemoteDescriptor::readValue() {
+     }
+     return String();  // Do not present a partial/error response as valid HID data.
+   }
+-  if (!client->isConnected() || client->getConnId() != connection) return String();
++  if (!client->isConnected() || client->getConnId() != connection) { diagnosticIo.local=BLE_HS_ENOTCONN; return String(); }
+   // Prepare the new cached value before replacing the last successful read.
+   String cached(value);
+   if (cached.length() != value.length()) {
++    diagnosticIo.local=BLE_HS_ENOMEM;
+     descriptorReadEvent(connection, m_handle, 7, BLE_HS_ENOMEM, value.length());
+     return String();
+   }
+@@ -519,7 +525,9 @@ bool BLERemoteDescriptor::writeValue(uint8_t *data, size_t length, bool response
+   BLEClient *pClient = getRemoteCharacteristic()->getRemoteService()->getClient();
+ 
+   // Check to see that we are connected.
++  diagnosticIo = {};
+   if (!pClient->isConnected()) {
++    diagnosticIo.local=BLE_HS_ENOTCONN;
+     log_e("Disconnected");
+     return false;
+   }
+@@ -533,6 +541,7 @@ bool BLERemoteDescriptor::writeValue(uint8_t *data, size_t length, bool response
+   // If so we must do a long write which requires a response.
+   if (length <= mtu && !response) {
+     rc = ble_gattc_write_no_rsp_flat(pClient->getConnId(), m_handle, data, length);
++    diagnosticIo.sent(rc);
+     goto exit;
+   }
+ 
+@@ -545,12 +554,14 @@ bool BLERemoteDescriptor::writeValue(uint8_t *data, size_t length, bool response
+       rc = ble_gattc_write_flat(pClient->getConnId(), m_handle, data, length, BLERemoteDescriptor::onWriteCB, &taskData);
+     }
+ 
++    diagnosticIo.sent(rc);
+     if (rc != 0) {
+       goto exit;
+     }
+ 
+     BLEUtils::taskWait(taskData, BLE_NPL_TIME_FOREVER);
+     rc = taskData.m_flags;
++    diagnosticIo.complete=rc;
+ 
+     switch (rc) {
+       case 0:
+diff --git a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.h b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.h
+index 71a99bb..babe495 100644
+--- a/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.h
++++ b/integration/product/dependencies/s3/libraries/BLE/src/BLERemoteDescriptor.h
+@@ -63,8 +63,12 @@ class BLERemoteCharacteristic;
+ /**
+  * @brief A model of remote %BLE descriptor.
+  */
++#include "DraftorHidIo.h"
+ class BLERemoteDescriptor {
+ public:
++  // R2.2 TEST_ONLY. One observation per synchronous operation.
++  DraftorHidIo diagnosticIo;
++
+   ~BLERemoteDescriptor();
+   /***************************************************************************
+    *                       Common public declarations                        *
+diff --git a/integration/product/dependencies/s3/libraries/BLE/src/DraftorHidIo.h b/integration/product/dependencies/s3/libraries/BLE/src/DraftorHidIo.h
+new file mode 100644
+index 0000000..f6193d8
+--- /dev/null
++++ b/integration/product/dependencies/s3/libraries/BLE/src/DraftorHidIo.h
+@@ -0,0 +1,13 @@
++#pragma once
++// TEST_ONLY. Written and read only by the synchronous client worker.
++// No observations from the notify path. Missing status is never success.
++struct DraftorHidIo {
++    static constexpr int unknown = -32768;
++    int submit = unknown, complete = unknown, local = unknown, bytes = -1;
++    void sent(int rc) { submit=rc; complete=local=unknown; bytes=-1; }
++    int status() const {
++        if (local != unknown) return local;
++        if (submit != 0) return submit;
++        return complete;
++    }
++};
+diff --git a/integration/product/platform/device_main.cpp b/integration/product/platform/device_main.cpp
+index d3ea9c4..5b827da 100644
+--- a/integration/product/platform/device_main.cpp
++++ b/integration/product/platform/device_main.cpp
+@@ -43,6 +43,7 @@ namespace rd=s3app::runtime_diag;
+ #include "writing_app.hpp"
+ #include "hanime_document_sd_storage.hpp"
+ #include "ble_keyboard_host.hpp"
++#include "ws_diag_panel.hpp"
+ #include "chinese_font.hpp"
+ #include "tf_resources.hpp"
+ #include "device_ime.hpp"
+@@ -677,6 +678,17 @@ void draw(){
+   const auto* hint=pairingFrame.message;
+   if(hint[0]){lcd.fillRect(0,380,300,20,white);label(hint,8,383);}
+  }
++ // R2.2 TEST_ONLY. Safety prompts, storage/IME errors and modal UI win.
++ if(app && !fatal && keyboard::kd::allowed(ble,pairingFrame,
++      app->findOpen() || app->progressDrawing() || app->commandBarrier() || imeVisible,
++      s3app::editor_hud::storageWarning(app->notice)!=nullptr,
++      loadingStatus.shown().stage==ime_device::LoadStage::FontError ||
++      loadingStatus.shown().stage==ime_device::LoadStage::ResourceError)){
++   keyboard::kd::Panel panel;
++   keyboard::kd::format(panel);
++   keyboard::kd::paint(panel,[](int x,int y,int w,int h){lcd.fillRect(x,y,w,h,white);},
++                            [](int x,int y){lcd.pixel(x,y,black);});
++ }
+  const auto transfers=displaySchedule.sent;
+  const auto transfer_started_us=ime_device::clockUs();
+  if(app){BT_OBSERVE(displayBegin(*app,ime,imeVisible&&ime->candidateAvailable()));}
+@@ -1139,6 +1151,9 @@ void deviceLoop(){
+  hidprobe::point(hidprobe::Status);
+  uint32_t start=micros();auto ble=keyboard::status();
+  keyboard::pairingButton(digitalRead(draftor::board::KeyboardPairButton)==LOW,millis());
++ static uint32_t diagnosticRevision=0;
++ const auto nextDiagnostic=keyboard::kd::revision();
++ if(diagnosticRevision!=nextDiagnostic){diagnosticRevision=nextDiagnostic;if(app)app->dirtyDisplay=true;}
+  static uint32_t pairingRevision=0;
+  const auto pairing=keyboard::pairingView();
+  if(pairing.revision!=pairingRevision){pairingRevision=pairing.revision;if(app)app->dirtyDisplay=true;}
+diff --git a/integration/product/platform/hid_keyboard.cpp b/integration/product/platform/hid_keyboard.cpp
+index 5acda01..cc616d1 100644
+--- a/integration/product/platform/hid_keyboard.cpp
++++ b/integration/product/platform/hid_keyboard.cpp
+@@ -5,12 +5,15 @@ const Report* Map::report(uint8_t id)const noexcept{for(unsigned i=0;i<count_;++
+ bool Map::parse(const uint8_t* b,size_t n) noexcept {
+  reports_={};count_=0;if(!b||n>4096)return false;
+  struct Global{uint32_t page=0,size=0,count=0,id=0;};Global g;std::array<Global,4> stack{};unsigned sp=0;
+- std::array<uint16_t,16> usages{};unsigned un=0;uint32_t lo=0,hi=0;bool range=false,haveLo=false;
++ std::array<uint16_t,16> usages{};unsigned un=0;uint32_t lo=0,hi=0;bool range=false,haveLo=false,uncertain=false;
+  for(size_t p=0;p<n;){
+   uint8_t prefix=b[p++];if(prefix==0xfe)return false;
+   unsigned len=prefix&3;if(len==3)len=4;if(p+len>n)return false;
+   uint32_t v=0;for(unsigned j=0;j<len;++j)v|=uint32_t(b[p++])<<(j*8);
+   unsigned type=(prefix>>2)&3,tag=prefix>>4;
++  // Extended or mixed local usages cannot positively identify Consumer.
++  if((type==2 && (len==4 || tag>2 || !len)) || type==3 ||
++     (type==1 && (tag==0 || tag==10 || tag==11) && (un||haveLo))) uncertain=true;
+   if(type==1){switch(tag){case 0:g.page=v;break;case 7:g.size=v;break;case 8:if(v==0||v>255)return false;g.id=v;break;case 9:g.count=v;break;case 10:if(sp==4)return false;stack[sp++]=g;break;case 11:if(!sp)return false;g=stack[--sp];break;default:break;}}
+   else if(type==2){switch(tag){case 0:if(un==16)return false;usages[un++]=v&0xffff;break;case 1:lo=v;haveLo=true;break;case 2:hi=v;range=haveLo;break;default:break;}}
+   else if(type==0){
+@@ -18,6 +21,11 @@ bool Map::parse(const uint8_t* b,size_t n) noexcept {
+     Report* r=nullptr;for(unsigned j=0;j<count_;++j)if(reports_[j].id==g.id)r=&reports_[j];
+     if(!r){if(count_==8)return false;r=&reports_[count_++];r->id=g.id;}
+     if(g.size>32||g.count>256||g.size*g.count>4096||r->bits+g.size*g.count>4096)return false;
++    if(!(v&1)){
++     if(!uncertain && g.page==0x0c && g.size && g.count &&
++        ((un && !haveLo) || (!un && range && hi>=lo))) r->consumerData=true;
++     else r->unproven=true;
++    }
+     if(!(v&1)&&g.page==7){
+      if(!g.size||!g.count||r->fields==16||(range&&(hi<lo||hi>255))||(!range&&un==0))return false;
+      auto& f=r->field[r->fields++];f.offset=r->bits;f.size=g.size;f.count=g.count;f.variable=v&2;f.min=lo;f.max=hi;f.n=un;f.usages=usages;
+@@ -25,7 +33,7 @@ bool Map::parse(const uint8_t* b,size_t n) noexcept {
+     }
+     r->bits+=g.size*g.count;
+    }
+-   usages={};un=0;lo=hi=0;range=haveLo=false;
++   usages={};un=0;lo=hi=0;range=haveLo=uncertain=false;
+   }
+  }
+  if(sp) { return false; }
+diff --git a/integration/product/platform/hid_keyboard.hpp b/integration/product/platform/hid_keyboard.hpp
+index 4319594..e1344df 100644
+--- a/integration/product/platform/hid_keyboard.hpp
++++ b/integration/product/platform/hid_keyboard.hpp
+@@ -10,11 +10,21 @@ struct State { std::array<uint8_t,32> keys{}; uint8_t mods=0;
+ };
+ struct Event {uint32_t epoch=0,ms=0;uint8_t usage=0,mods=0;bool down=false;uint32_t route_epoch=0;uint32_t ime_frame=0;uint32_t ime_attempt=0;uint32_t event_id=0;uint64_t received_us=0;uint32_t ime_context=0;uint32_t resource_owner=1;};
+ struct Field {uint16_t offset=0,count=0,min=0,max=0;uint8_t size=0,n=0;bool variable=false;std::array<uint16_t,16> usages{};};
+-struct Report {uint8_t id=0,fields=0;uint16_t bits=0;std::array<Field,16> field{};};
++struct Report {uint8_t id=0,fields=0;uint16_t bits=0;std::array<Field,16> field{};
++ bool consumerData=false,unproven=false; // observation only
++};
+ class Map {
+  public:
+  bool parse(const uint8_t* bytes,size_t n) noexcept;
+  const Report* report(uint8_t id)const noexcept;
++ // Absence from the keyboard table does not prove a media endpoint.
++ char diagnosticKind(uint8_t id)const noexcept {
++  for(unsigned i=0;i<count_;++i){
++   const auto& r=reports_[i];
++   if(r.id==id)return r.fields?'K':r.consumerData && !r.unproven?'M':'?';
++  }
++  return '?';
++ }
+  static bool decode(const Report&,const uint8_t*,size_t,State&)noexcept;
+  private:std::array<Report,8> reports_{};uint8_t count_=0;
+ };
+diff --git a/integration/product/platform/ws_diag.hpp b/integration/product/platform/ws_diag.hpp
+new file mode 100644
+index 0000000..f0e023f
+--- /dev/null
++++ b/integration/product/platform/ws_diag.hpp
+@@ -0,0 +1,187 @@
++#pragma once
++// R2.2 TEST_ONLY. Passive, boot-local evidence only. No identity or HID payload.
++#include <Arduino.h>
++#include <DraftorHidIo.h>
++#include <atomic>
++#include <cstdio>
++#include <cstring>
++#include <cstdint>
++
++namespace keyboard::kd {
++constexpr int NA=DraftorHidIo::unknown;
++enum Step : unsigned { Scan, Pick, Client, Try, Dial, Gap, Link, Auth, Hid, Live, On, Input };
++inline const char* level(unsigned s) {
++    constexpr const char* names[]={"SCAN","PICK","NEW","TRY","DIAL","GAP","LINK","AUTH","HID","LIVE","ON","IN"};
++    return s<=Input?names[s]:"?";
++}
++struct Window {
++    uint32_t number=0;
++    unsigned packets=0, parse=0, cooling=0, disc=0, hint=0, both=0;
++    bool known=false, overflow=false, readyChecked=false, ready=false;
++    const char* result="START";
++    int rc=0;
++};
++struct Point {
++    const char* code=nullptr;
++    uint32_t ms=0;
++    int rc=NA;
++    char kind='?';
++    int id=-1, attr=-1, expected=-1, length=-1, b0=-1, b1=-1;
++    DraftorHidIo wr{},rd{};
++};
++struct Attempt {
++    uint32_t number=0, window=0, handle=65535;
++    unsigned stage=Scan;
++    bool selected=false, created=false, entered=false, dial=false, cleaning=false;
++    bool boot=false, sampleWait=false;
++    int connected=-1, connectRc=NA, prepared=-1, live=-1;
++    Point first{}, detail{}, dropped{}, result{}, recovery{}, lastIo{}, sample{};
++};
++struct State {
++    Window scan{};
++    Attempt current{},previous{};
++    unsigned peak=Scan, history=0, rounds=0;
++    bool everDial=false;
++    uint32_t lastNumber=0;
++};
++inline State state;
++inline portMUX_TYPE evidenceLock=portMUX_INITIALIZER_UNLOCKED;
++struct Lock {
++    Lock(){portENTER_CRITICAL(&evidenceLock);}
++    ~Lock(){portEXIT_CRITICAL(&evidenceLock);}
++};
++inline std::atomic<uint32_t> changes{0}, signals{0};
++enum Pulse : unsigned { Rx=1, Decoded=2, Bad=4, Wait=8, Passed=16, Armed=32, Queued=64, Early=128 };
++inline void pulse(unsigned bits) {
++    // The input lock already serialises notifications. Stop updating after admission.
++    const unsigned old=signals.load(std::memory_order_relaxed);
++    if(!(old&Passed) && (bits & ~old)) {
++        const auto was=signals.fetch_or(bits,std::memory_order_relaxed);
++        if(bits & ~was) ++changes;
++    }
++}
++inline uint32_t revision(){return changes.load(std::memory_order_relaxed);}
++inline State snapshot(){ Lock guard; return state; }
++inline void advanceLocked(unsigned stage){
++    if(stage>state.current.stage) state.current.stage=stage;
++    if(stage>state.peak) state.peak=stage;
++    ++changes;
++}
++inline void advance(Step s){ Lock guard; advanceLocked(s); }
++inline Point point(const char* code,int rc=NA) {
++    Point p; p.code=code; p.ms=millis(); p.rc=rc; return p;
++}
++inline void window(Window w) {
++    { Lock guard;
++      state.scan=w;
++      state.history=((state.history<<1)|unsigned(w.hint!=0 || w.both!=0))&255u;
++      if(state.rounds<8) ++state.rounds;
++      ++changes;
++    }
++    // Only the connection worker emits diagnostics.
++    Serial.printf("[K22] ms=%lu W=%lu result=%s rc=%d packets=%u bad=%u cool=%u D=%u H=%u B=%u known=%d overflow=%d ui=%d\n",
++      (unsigned long)millis(),(unsigned long)w.number,w.result,w.rc,w.packets,w.parse,w.cooling,
++      w.disc,w.hint,w.both,int(w.known),int(w.overflow),w.readyChecked?int(w.ready):-1);
++}
++inline void choose(){
++    Lock guard;
++    if(state.current.result.code) state.previous=state.current;
++    state.current={}; state.current.window=state.scan.number; state.current.selected=true;
++    signals.store(0);
++    advanceLocked(Pick);
++}
++inline void created(){ Lock guard; state.current.created=true; advanceLocked(Client); }
++inline void enter(uint32_t n) {
++    Lock guard;
++    state.lastNumber=state.current.number=n; state.current.entered=true; advanceLocked(Try);
++}
++inline void dialing(){ Lock guard; state.current.dial=state.everDial=true; advanceLocked(Dial); }
++inline void connectReturn(bool ok,int rc){
++    Lock guard;
++    state.current.connected=int(ok); state.current.connectRc=rc;
++    advanceLocked(ok?Link:Dial);
++}
++inline void prepared(bool ok){ Lock guard; state.current.prepared=ok; ++changes; }
++inline void live(bool ok){ Lock guard; state.current.live=ok; if(ok)advanceLocked(Live); else ++changes; }
++inline void endAttempt(bool admitted) {
++    Lock guard;
++    auto& a=state.current;
++    if(admitted)a.result=point("ENDED");
++    else if(!a.result.code) {
++        a.result=point(!a.dial?"NODIAL":a.connected==0?"CONNECT":
++            a.first.code?a.first.code:"EXIT",a.connected==0?a.connectRc:a.first.rc);
++    }
++    ++changes;
++}
++inline void cleanup(){ Lock guard; state.current.cleaning=true; }
++inline void traffic(const Point& p){
++    Lock guard;
++    state.current.lastIo=p;
++}
++inline void recovered(const Point& p){ Lock guard; state.current.recovery=p; }
++inline void boot(){ Lock guard; state.current.boot=true; }
++inline void sample(const Point& p,bool wait){
++    Lock guard; state.current.sample=p; state.current.sampleWait|=wait;
++}
++inline bool fail(Point p) {
++    Lock guard;
++    auto& a=state.current;
++    if(!a.detail.code) a.detail=p;
++    if(!a.first.code) a.first=p;
++    ++changes;
++    return false;
++}
++inline bool fail(const char* code,int rc=NA){return fail(point(code,rc));}
++inline void finish(const char* code,int rc=0){
++    Point p=point(code,rc);
++    Lock guard; auto& a=state.current;
++    if(!a.result.code) a.result=p;
++    ++changes;
++}
++inline void event(uint32_t serial,uint16_t handle,const char* stage,int rc,bool failure){
++    Lock guard; auto& a=state.current;
++    if(!serial || serial!=a.number)return;
++    if(handle!=65535)a.handle=handle;
++    if(!std::strcmp(stage,"gap_connect") && !rc){
++        advanceLocked(Gap);
++    } else if(!std::strcmp(stage,"disconnect")){
++        if(!a.dropped.code)a.dropped=point(a.cleaning?"CLEAN":"DROP",rc);
++        if(!a.cleaning && a.stage<On && !a.first.code) a.first=a.dropped;
++        ++changes;
++    } else if(!a.cleaning && failure && !a.first.code){
++        a.first=point(stage,rc); ++changes;
++    } else if(!std::strcmp(stage,"input")){
++        pulse(Passed); advanceLocked(Input);
++    }
++}
++inline const char* code(const Point& p){return p.code?p.code:"-";}
++inline void printPoint(const char* which,const Point& p){
++    if(!p.code)return;
++    Serial.printf("[K22] %s=%s t=%lu rc=%d type=%c id=%d attr=%d exp=%d wr=%d/%d/%d rd=%d/%d/%d low_n=%d n=%d c0=%d c1=%d\n",
++        which,p.code,(unsigned long)p.ms,p.rc,p.kind,p.id,p.attr,p.expected,
++        p.wr.submit,p.wr.complete,p.wr.local,p.rd.submit,p.rd.complete,p.rd.local,
++        p.rd.bytes,p.length,p.b0,p.b1);
++}
++inline void report(){
++    Attempt a;
++    { Lock guard; a=state.current; }
++    Serial.printf("[K22] W=%lu attempt=%lu ms=%lu handle=%lu pick=%d client=%d enter=%d dial=%d connect=%d rc=%d far=%s prep=%d live=%d boot=%d sampleWait=%d flags=%u\n",
++        (unsigned long)a.window,(unsigned long)a.number,(unsigned long)millis(),(unsigned long)a.handle,
++        int(a.selected),int(a.created),int(a.entered),int(a.dial),a.connected,a.connectRc,level(a.stage),
++        a.prepared,a.live,int(a.boot),int(a.sampleWait),unsigned(signals.load()));
++    printPoint("first",a.first); printPoint("fault",a.detail); printPoint("exit",a.result);
++    printPoint("disconnect",a.dropped); printPoint("fallback",a.recovery);
++    printPoint("cccd",a.lastIo); printPoint("sample",a.sample);
++}
++inline void reportInput(){
++    static unsigned last=0;
++    const auto bits=signals.load(std::memory_order_relaxed);
++    if(bits!=last){
++        last=bits;
++        uint32_t n;
++        { Lock guard; n=state.current.number; }
++        Serial.printf("[K22] attempt=%lu ms=%lu flags=%u\n",(unsigned long)n,
++                      (unsigned long)millis(),unsigned(bits));
++    }
++}
++} // namespace keyboard::kd
+diff --git a/integration/product/platform/ws_diag_panel.hpp b/integration/product/platform/ws_diag_panel.hpp
+new file mode 100644
+index 0000000..dfbb036
+--- /dev/null
++++ b/integration/product/platform/ws_diag_panel.hpp
+@@ -0,0 +1,153 @@
++#pragma once
++#include "ws_diag.hpp"
++#include "ble_keyboard_host.hpp"
++
++namespace keyboard::kd {
++struct Panel { char top[96]{}; char bottom[112]{}; };
++inline bool allowed(const Status& status,const PairingView& frame,
++                    bool blocked,bool storage,bool resource) {
++    if(blocked || storage || resource || status.local_confirmation ||
++       status.passkey<1000000 || frame.mode==PickerMode::Confirm ||
++       status.phase==Phase::Error || status.pairing_not_saved)return false;
++    if(status.phase==Phase::Ready && (signals.load()&Passed))return false;
++    return true;
++}
++inline const char* number(unsigned n,char (&value)[5]){
++    if(n>999)return "999+";
++    std::snprintf(value,sizeof(value),"%u",n);
++    return value;
++}
++inline const char* showId(uint32_t n,char (&value)[7]){
++    if(n>99999)return "99999+";
++    std::snprintf(value,sizeof(value),"%u",unsigned(n)); return value;
++}
++// A frame never needs the full pair of multi-point attempt records.
++struct Caption {
++    uint32_t number, window, lastNumber;
++    unsigned stage;
++    bool selected, dial, entered, boot, sampleWait;
++    Point first;
++    const char *fault, *fallback, *result;
++    int faultID;
++    char faultKind;
++};
++inline void summary(char (&dest)[112],unsigned peak,const Caption& a,
++                    unsigned flags, const char* timing) {
++    char id[7]{},round[7]{},why[48]{},slot[9]{};
++    const auto& p=a.first;
++    if(p.id>=0 && p.id<=255)std::snprintf(slot,sizeof(slot),"%c%u ",p.kind,unsigned(p.id)&255u);
++    const char* token=code(p);
++    if(p.code){
++        if(!std::strcmp(token,"DROP") && a.fault){
++            if(a.faultID>=0 && a.faultID<=255)
++                std::snprintf(slot,sizeof(slot),"%c%u ",a.faultKind,unsigned(a.faultID)&255u);
++            std::snprintf(why,sizeof(why),"DROP %s%.16s",slot,a.fault);
++        } else if(a.fallback && !a.boot && a.fault==p.code){
++            std::snprintf(why,sizeof(why),"%.10s/%.10s",a.fallback,token);
++        } else if(!std::strcmp(token,"RD1"))
++            std::snprintf(why,sizeof(why),"%sRD1 %02X",slot,unsigned(p.b0)&255);
++        else if(!std::strcmp(token,"VALUE") || !std::strcmp(token,"OFF"))
++            std::snprintf(why,sizeof(why),"%s%s %02X%02X",slot,token,unsigned(p.b0)&255,unsigned(p.b1)&255);
++        else {
++            char value[10]{};
++            if(p.rc!=NA && p.rc!=0 && p.rc!=14)
++                std::snprintf(value,sizeof(value)," %d",p.rc>=-9999 && p.rc<=99999?p.rc:NA);
++            std::snprintf(why,sizeof(why),"%s%.16s%s",slot,token,value);
++        }
++    } else if(a.result && !std::strcmp(a.result,"ENDED")){
++        std::snprintf(why,sizeof(why),"ENDED");
++    } else if(a.stage>=On){
++        const char* stateText=(flags&Passed)?"INPUT":(flags&Queued)?"QUEUED":
++          (flags&Bad) && !(flags&Decoded)?"BAD RX":
++          (flags&Wait) || a.sampleWait?((flags&Rx)?"RX WAIT UP":"NO RX WAIT UP"):!(flags&Rx)?"NO RX":
++          (flags&Decoded)?"DECODE":"RX";
++        std::snprintf(why,sizeof(why),"%s%s",a.boot?"BOOT ":"",stateText);
++    } else {
++        std::snprintf(why,sizeof(why),"%s",level(a.stage));
++    }
++    if(!a.dial){
++        if(a.entered)std::snprintf(dest,sizeof(dest),"MAX:%s W%s #%s NO DIAL %s",level(peak),showId(a.window,round),showId(a.number,id),why);
++        else if(a.lastNumber && a.result)
++            std::snprintf(dest,sizeof(dest),"MAX:%s W%s NO DIAL %s OLD#%s",level(peak),showId(a.window,round),why,showId(a.lastNumber,id));
++        else std::snprintf(dest,sizeof(dest),"MAX:%s W%s NO DIAL %s",level(peak),showId(a.window,round),why);
++    }else{
++        std::snprintf(dest,sizeof(dest),"MAX:%s %s #%s W%s %s",level(peak),timing,showId(a.number,id),showId(a.window,round),why);
++    }
++    if(std::strlen(dest)>48){
++        if(!a.dial && !a.entered)
++            std::snprintf(dest,sizeof(dest),"MAX:%s W%s NO DIAL %.18s",level(peak),round,why);
++        else if(!a.dial)
++            std::snprintf(dest,sizeof(dest),"MAX:%s #%s W%s NO DIAL %.12s",level(peak),id,round,why);
++        else
++            std::snprintf(dest,sizeof(dest),"MAX:%s %.4s #%s W%s %.17s",level(peak),timing,id,round,why);
++    }
++}
++[[gnu::noinline]] inline void format(Panel& out){
++    // Copy only the visible records under the evidence lock. No formatting under lock.
++    Window w;
++    Caption a;
++    unsigned peak,history,rounds,flags;
++    const char* timing;
++    { Lock guard;
++      w=state.scan; peak=state.peak; history=state.history; rounds=state.rounds;
++      const auto& x=state.current;
++      const bool prior=!x.result.code && !x.first.code && state.previous.first.code;
++      const auto& r=prior?state.previous:x;
++      a={r.number,r.window,state.lastNumber,r.stage,r.selected,r.dial,r.entered,r.boot,r.sampleWait,
++         r.first,r.detail.code,r.recovery.code,r.result.code,r.detail.id,r.detail.kind};
++      flags=prior?0:signals.load();
++      timing=prior?"PREV":r.result.code?"LAST":"NOW";
++    }
++    char n[7],packets[5],errors[5],cool[5];
++    std::snprintf(out.top,sizeof(out.top),"W%s %s P%s E%s D%u H%u B%u C%s +%u/%u",
++      showId(w.number,n),w.result,number(w.packets,packets),number(w.parse,errors),w.disc,w.hint,w.both,
++      number(w.cooling,cool),unsigned(__builtin_popcount(history)),rounds);
++    if(std::strlen(out.top)>48)
++        std::snprintf(out.top,sizeof(out.top),"W%s %s P%s E%s D%u H%u B%u C%s",n,w.result,
++            number(w.packets,packets),number(w.parse,errors),w.disc,w.hint,w.both,number(w.cooling,cool));
++    if(!a.selected){
++        std::snprintf(out.bottom,sizeof(out.bottom),"R2.2 MAX:SCAN NO DIAL");
++    } else {
++        summary(out.bottom,peak,a,flags,timing);
++    }
++    for(char& c:out.bottom){
++        if(c>='a' && c<='z')c+='A'-'a';
++        if(c=='_')c='-';
++    }
++}
++// Fixed 5x7 shapes, 6 px advance. Both lines are inside the existing 300x20 footer.
++inline const uint8_t* glyph(char c) {
++    static constexpr char ascii[]="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ #:+/-?.";
++    static constexpr uint8_t g[][7]={
++    {14,17,19,21,25,17,14},{4,12,4,4,4,4,14},{14,17,1,2,4,8,31},{30,1,1,14,1,1,30},
++    {2,6,10,18,31,2,2},{31,16,16,30,1,1,30},{14,16,16,30,17,17,14},{31,1,2,4,8,8,8},
++    {14,17,17,14,17,17,14},{14,17,17,15,1,1,14},
++    {14,17,17,31,17,17,17},{30,17,17,30,17,17,30},{15,16,16,16,16,16,15},
++    {30,17,17,17,17,17,30},{31,16,16,30,16,16,31},{31,16,16,30,16,16,16},
++    {15,16,16,23,17,17,15},{17,17,17,31,17,17,17},{14,4,4,4,4,4,14},
++    {7,2,2,2,2,18,12},{17,18,20,24,20,18,17},{16,16,16,16,16,16,31},
++    {17,27,21,21,17,17,17},{17,25,21,19,17,17,17},{14,17,17,17,17,17,14},
++    {30,17,17,30,16,16,16},{14,17,17,17,21,18,13},{30,17,17,30,20,18,17},
++    {15,16,16,14,1,1,30},{31,4,4,4,4,4,4},{17,17,17,17,17,17,14},
++    {17,17,17,17,17,10,4},{17,17,17,21,21,21,10},{17,17,10,4,10,17,17},
++    {17,17,10,4,4,4,4},{31,1,2,4,8,16,31},
++    {0,0,0,0,0,0,0},{10,10,31,10,31,10,10},{0,4,4,0,4,4,0},
++    {0,4,4,31,4,4,0},{1,1,2,4,8,16,16},{0,0,0,31,0,0,0},
++    {14,17,1,2,4,0,4},{0,0,0,0,0,6,6}};
++    static_assert(sizeof(ascii)-1==sizeof(g)/sizeof(g[0]));
++    auto at=std::strchr(ascii,c);
++    return g[at?size_t(at-ascii):sizeof(ascii)-3];
++}
++template<class Fill,class Pixel>
++[[gnu::noinline]] void paint(const Panel& panel,Fill clear,Pixel pixel){
++    clear(0,380,300,20);
++    for(int line=0;line<2;++line){
++        const char* s=line?panel.bottom:panel.top;
++        for(int k=0;k<48 && s[k];++k){
++            auto rows=glyph(s[k]);
++            for(int y=0;y<7;++y)for(int x=0;x<5;++x)
++                if(rows[y]&(16>>x))pixel(6+k*6+x,381+10*line+y);
++        }
++    }
++}
++} // namespace keyboard::kd
+diff --git a/integration/product/platform/ws_keyboard_central.cpp b/integration/product/platform/ws_keyboard_central.cpp
+index 9c2260a..a1d562b 100644
+--- a/integration/product/platform/ws_keyboard_central.cpp
++++ b/integration/product/platform/ws_keyboard_central.cpp
+@@ -5,6 +5,7 @@
+ #include "ws_keyboard_smp.hpp"
+ #include "ws_keyboard_privacy.hpp"
+ #include "ws_keyboard_input.hpp"
++#include "ws_diag.hpp"
+ #include <Arduino.h>
+ #include <BLEClient.h>
+ #include <BLEDevice.h>
+@@ -114,6 +115,7 @@ void traceEvent(uint32_t serial, const char* stage, int rc, uint16_t handle,
+     }
+   }
+   portEXIT_CRITICAL(&lock);
++  kd::event(serial,handle,stage,rc,failure);
+ }
+ void drainTrace() {
+   for (;;) {
+@@ -172,7 +174,17 @@ struct ScanWindow {
+   bool open = false, overflow = false, matched = false;
+   Target match{};
+   uint32_t generation = 0;
++  unsigned packets=0, parseErrors=0, cooling=0;
+ } scan;
++// Same generation and address rules as discovery. No shadow candidate list.
++void countSkipped(void* context,bool bad) {
++  portENTER_CRITICAL(&lock);
++  if (scan.open && scan.generation == reinterpret_cast<uintptr_t>(context)) {
++    ++scan.packets;
++    if(bad)++scan.parseErrors;
++  }
++  portEXIT_CRITICAL(&lock);
++}
+ 
+ bool keyboardHint(const ble_hs_adv_fields& fields) {
+   if (fields.appearance_is_present) {
+@@ -189,7 +201,7 @@ int advertisement(ble_gap_event* event, void* context) {
+   const auto& adv = event->disc;
+   const auto kind = adv.event_type;
+   if (kind != BLE_HCI_ADV_RPT_EVTYPE_ADV_IND && kind != BLE_HCI_ADV_RPT_EVTYPE_DIR_IND &&
+-      kind != BLE_HCI_ADV_RPT_EVTYPE_SCAN_RSP) return 0;
++      kind != BLE_HCI_ADV_RPT_EVTYPE_SCAN_RSP) { countSkipped(context,false); return 0; }
+   Target peer{};
+   peer.air = adv.addr;
+   peer.known = ws_bonds::resolve(peer.air, peer.identity);
+@@ -198,15 +210,17 @@ int advertisement(ble_gap_event* event, void* context) {
+   const bool hid = parsed && keyboardHint(fields);
+   const bool discoverable = kind == BLE_HCI_ADV_RPT_EVTYPE_ADV_IND && parsed &&
+                             (fields.flags & (BLE_HS_ADV_F_DISC_LTD | BLE_HS_ADV_F_DISC_GEN));
+-  if (!peer.known && !hid && !discoverable) return 0;
++  if (!peer.known && !hid && !discoverable) { countSkipped(context,!parsed); return 0; }
+   portENTER_CRITICAL(&lock);
+   if (scan.open && scan.generation == reinterpret_cast<uintptr_t>(context)) {
++    ++scan.packets;
+     bool cooling = false;
+     const auto now = millis();
+     for (auto& retry : retries) {
+       if (retry.valid && int32_t(now - retry.expires) >= 0) retry.valid = false;
+       if (retry.valid && same(retry.id, peer.known ? peer.identity : peer.air)) cooling = true;
+     }
++    if(cooling)++scan.cooling;
+     if (!cooling && peer.known && !scan.matched) {
+       scan.match = peer;
+       scan.matched = true;
+@@ -236,6 +250,7 @@ bool discover(Target& target) {
+   scan.open = true;
+   scan.matched = scan.overflow = false;
+   scan.count = 0;
++  scan.packets=scan.parseErrors=scan.cooling=0;
+   portEXIT_CRITICAL(&lock);
+   ble_gap_disc_params params{};
+   params.itvl = 64;     // 40 ms interval/window while unconnected.
+@@ -254,10 +269,13 @@ bool discover(Target& target) {
+       delay(10);
+     }
+   }
++  kd::Window obs{}; obs.number=generation;
+   unsigned strangers = 0;
+   portENTER_CRITICAL(&lock);
+   scan.open = false;
+   const bool known = scan.matched;
++  obs.known=known; obs.overflow=scan.overflow;
++  obs.packets=scan.packets; obs.parse=scan.parseErrors; obs.cooling=scan.cooling;
+   if (known) {
+     target = scan.match;
+   } else if (!scan.overflow) {
+@@ -270,29 +288,47 @@ bool discover(Target& target) {
+     }
+   }
+   portEXIT_CRITICAL(&lock);
++  // The worker is the only opener; callbacks cannot mutate this closed window.
++  for(unsigned i=0;i<scan.count;++i) {
++    const auto& c=scan.devices[i];
++    if(c.hid && c.discoverable)++obs.both;
++    else if(c.hid)++obs.hint;
++    else if(c.discoverable)++obs.disc;
++  }
++  const auto endWindow=[&](const char* why,bool selected=false,int rc=0) {
++    obs.result=why; obs.rc=rc; kd::window(obs);
++    if(selected)kd::choose();
++    return selected;
++  };
+   if (started != 0) {
+     noticeFailure("scan_start", started);
+     Serial.printf("[WS_BLE] scan=%lu own=%u rc=%d\n", (unsigned long)generation, ownType, started);
+-    return false;
++    return endWindow("STARTERR",false,started);
+   }
+   if (ble_gap_disc_active()) {
+     const int stopped = ble_gap_disc_cancel();
+     if (stopped != 0 && ble_gap_disc_active()) {
+       noticeFailure("scan_stop", stopped);
+       Serial.printf("[WS_BLE] scan=%lu cancel_rc=%d\n", (unsigned long)generation, stopped);
+-      return false;
++      return endWindow("STOPERR",false,stopped);
+     }
+   }
+-  if (!ws_privacy::current()) return false;
++  if (!ws_privacy::current()) return endWindow("PRIV");
+   if (known || strangers || generation % 10 == 1) {
+     Serial.printf("[WS_BLE] scan=%lu own=%u known=%u slot=%u strangers=%u rc=0\n",
+                   (unsigned long)generation, ownType, known, known ? ws_bonds::slot(target.identity) : 0u, strangers);
+   }
+-  if (known) return true;
+-  if (strangers == 1 && surfaceReady.load()) return true;
++  if (known) return endWindow("KNOWN",true);
++  if (strangers == 1) {
++    obs.readyChecked=true;
++    obs.ready=surfaceReady.load();
++    if(obs.ready)return endWindow("PICK",true);
++  }
+   if (strangers > 1) display(PickerMode::Ambiguous, "Multiple keyboards; waiting");
+   else display(PickerMode::Waiting, "Scan OK / no match");
+-  return false;
++  return endWindow(obs.overflow?"FULL":strangers>1?"MULTI":strangers==1?"UI":
++                   obs.cooling?"COOL":obs.hint?"HINT":obs.disc?"FLAG":
++                   obs.parse?"PARSE":obs.packets?"NONE":"EMPTY");
+ }
+ 
+ constexpr int NoEncryptionEvent = -1;
+@@ -400,9 +436,12 @@ class SecurityCallbacks final : public BLESecurityCallbacks {
+   }
+ } securityCallbacks;
+ 
+-bool live(BLEClient& client, ble_gap_conn_desc& desc) {
+-  return !interrupted.load() && client.isConnected() &&
+-         ble_gap_conn_find(client.getConnId(), &desc) == 0;
++bool live(BLEClient& client, ble_gap_conn_desc& desc,bool afterPreparation=false) {
++  if(interrupted.load())return afterPreparation?kd::fail("LIVE INT"):false;
++  if(!client.isConnected())return afterPreparation?kd::fail("LIVE OFF"):false;
++  const int rc=ble_gap_conn_find(client.getConnId(),&desc);
++  if(rc && afterPreparation)return kd::fail("LIVE GAP",rc);
++  return rc==0;
+ }
+ 
+ bool secure(BLEClient& client, const Target& target, ble_gap_conn_desc& desc) {
+@@ -465,6 +504,7 @@ bool approveOnDevice(BLEClient& client) {
+ 
+ bool establish(BLEClient& client, const Target& target, LinkCallbacks& callbacks) {
+   ++attemptSerial;
++  kd::enter(attemptSerial);
+   const AttemptInfo chosen{attemptSerial, millis(), peerAlias(target.air), peerAlias(target.identity),
+                            target.known ? ws_bonds::slot(target.identity) : 0, target.known};
+   portENTER_CRITICAL(&lock);
+@@ -487,19 +527,25 @@ bool establish(BLEClient& client, const Target& target, LinkCallbacks& callbacks
+   display(PickerMode::Busy, "Connecting keyboard");
+   client.setClientCallbacks(&callbacks);
+   client.useExternalSecurity();
+-  if (!ws_privacy::current() || interrupted.load()) return false;
++  if(!ws_privacy::current())return kd::fail("PRIV");
++  if(interrupted.load())return kd::fail("INT");
+   record("dial", 0);
+-  if (!client.connect(BLEAddress(target.air), target.air.type, 4000)) {
++  kd::dialing();
++  const bool connectedOk=client.connect(BLEAddress(target.air), target.air.type, 4000);
++  if (!connectedOk) {
++    kd::connectReturn(false,client.lastConnectionError());
+     const int observed = encryptionResult.load();
+     if (observed > 0) record("enc_event", observed);
+     else if (ws_smp::refused()) record("smp_guard", BLE_HS_EAUTHEN);
+     else record("connect", client.lastConnectionError());
+     return false;
+   }
++  kd::connectReturn(true,0);
+   record("connect", 0);
+   phase = Phase::Pairing;
+   ble_gap_conn_desc desc{};
+   if (!secure(client, target, desc)) return false;
++  kd::advance(kd::Auth);
+   pinAllowed = false;
+   const bool displayedPin = pin.exchange(NoPasskey) < NoPasskey;
+   if (displayedPin && !desc.sec_state.authenticated) {
+@@ -507,10 +553,17 @@ bool establish(BLEClient& client, const Target& target, LinkCallbacks& callbacks
+     return false;
+   }
+   ws_smp::close(); // Never negotiate fresh credentials from a subsequent ATT retry.
+-  if (!input::prepare(client) || !live(client, desc)) {
++  // K22_GATE_BEGIN
++  const bool readyHid=input::prepare(client);
++  kd::prepared(readyHid);
++  if (!readyHid || !live(client, desc, true)) {
++    if(readyHid)kd::live(false);
+     record("hid_prepare", BLE_HS_EREJECT);
++    kd::finish(readyHid?"LIVE":"PREP",BLE_HS_EREJECT);
+     return false;
+   }
++  kd::live(true);
++  // K22_GATE_END
+   bool local = false;
+   if (!target.known && !desc.sec_state.authenticated) {
+     if (!approveOnDevice(client)) {
+@@ -544,6 +597,7 @@ bool establish(BLEClient& client, const Target& target, LinkCallbacks& callbacks
+   portEXIT_CRITICAL(&lock);
+   drainTrace();
+   phase = Phase::Ready;
++  kd::finish("READY");
+   display(PickerMode::Closed, "");
+   return true;
+ }
+@@ -634,21 +688,34 @@ void receive(void*) {
+     }
+     phase = Phase::Scanning;
+     Target target{};
+-    if (!discover(target) || !ws_privacy::current()) { delay(60); continue; }
++    if(!discover(target)) { delay(60); continue; }
++    if(!ws_privacy::current()) {
++      kd::fail("PRIV"); kd::finish("NODIAL"); kd::report();
++      delay(60); continue;
++    }
+     LinkCallbacks callbacks(attemptSerial + 1);  // lives through host-queue retirement
+     BLEClient* client = nullptr;
+     bool admitted = false;
+     try {
+       client = BLEDevice::createClient();
+-      if (client) admitted = establish(*client, target, callbacks);
+-      while (admitted && !interrupted.load() && client->isConnected()) { drainTrace(); delay(40); }
++      if (client) {
++        kd::created();
++        admitted = establish(*client, target, callbacks);
++      } else kd::fail("NOCLIENT");
++      if(admitted)kd::report();
++      while (admitted && !interrupted.load() && client->isConnected()) {
++        drainTrace(); kd::reportInput(); delay(40);
++      }
+     } catch (const std::bad_alloc&) {
++      kd::fail("NOMEM",BLE_HS_ENOMEM);
+       phase = Phase::Error;
+     }
+-    if (client) retire(client);
++    kd::endAttempt(admitted);
++    if (client) { kd::cleanup(); retire(client); }
+     drainTrace();
+     if (!admitted) postpone(target, target.known ? 3000 : 15000);
+     display(PickerMode::Waiting, "Waiting for keyboard");
++    kd::report();
+   }
+ }
+ } // namespace
+diff --git a/integration/product/platform/ws_keyboard_input.cpp b/integration/product/platform/ws_keyboard_input.cpp
+index 34aa72c..a567a9e 100644
+--- a/integration/product/platform/ws_keyboard_input.cpp
++++ b/integration/product/platform/ws_keyboard_input.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include <Arduino.h>
+ #include <BLEClient.h>
++#include "ws_diag.hpp"
+ #include <esp_timer.h>
+ #include <host/ble_gap.h>
+ #include <cstring>
+@@ -89,9 +90,12 @@ void notify(BLERemoteCharacteristic* characteristic, uint8_t* data, size_t lengt
+ 
+     auto& source = keys[slot];
+     ++source.updates;
++    const bool watch=(kd::signals.load(std::memory_order_relaxed)&kd::Passed)==0;
++    if(watch) kd::pulse(admitted?kd::Rx:kd::Early);
+     s3hid::State next;
+     const uint32_t now = millis();
+     if (!decode(*source.report, data, length, next)) {
++        if(watch && admitted)kd::pulse(kd::Bad);
+         ++counters.bad;
+         discardEvents();
+         // Unknown/rollover state is not a release. Fence this report until a
+@@ -101,7 +105,9 @@ void notify(BLERemoteCharacteristic* characteristic, uint8_t* data, size_t lengt
+         counters.awaitRelease = true;
+         return;
+     }
++    if(watch && admitted) kd::pulse(kd::Decoded);
+     if (source.waitForBaseline) {
++        if(watch && admitted) kd::pulse(kd::Wait);
+         // An optional keyboard report may never be used. An unavailable
+         // initial read fences only that report until it delivers a release.
+         bool held = next.mods != 0;
+@@ -110,6 +116,7 @@ void notify(BLERemoteCharacteristic* characteristic, uint8_t* data, size_t lengt
+         source.waitForBaseline = false;
+     }
+     if (!admitted || counters.awaitRelease) {
++        if(watch && admitted)kd::pulse(kd::Wait);
+         tracker.update(slot, next, counters.epoch, now, [](s3hid::Event) {});
+         counters.awaitRelease = !tracker.allReleased();
+         return;
+@@ -117,7 +124,10 @@ void notify(BLERemoteCharacteristic* characteristic, uint8_t* data, size_t lengt
+     bool overflow = false;
+     s3hid::dispatchReport(tracker, slot, next, counters.epoch, now, ingress, [&](s3hid::Event event) {
+         if (queued == QueueSize) overflow = true;
+-        else enqueue(event);
++        else {
++            enqueue(event);
++            if(watch)kd::pulse(kd::Queued);
++        }
+     });
+     if (overflow) {
+         ++counters.overflow;
+@@ -131,19 +141,53 @@ struct Endpoint {
+     BLERemoteDescriptor* cccd;
+     const s3hid::Report* keyboard;
+     bool notifications;
++    int id;
++    char kind;
+ };
++kd::Point endpointPoint(const Endpoint& ep,const char* code){
++    auto p=kd::point(code);
++    p.kind=ep.kind; p.id=ep.id; p.attr=ep.cccd->getHandle();
++    p.expected=ep.notifications?1:2;
++    return p;
++}
++const char* ioCode(const DraftorHidIo& io,const char* normal,const char* error,
++                   const char* unknown) {
++    const int rc=io.status();
++    if(rc==kd::NA)return unknown;
++    if(rc==BLE_HS_ENOMEM)return "NOMEM";
++    if(rc==BLE_HS_ENOTCONN)return "LOST";
++    if(io.submit==0 && (rc==0 || rc==BLE_HS_EDONE))return normal;
++    return error;
++}
++kd::Point readPoint(const char* code, const DraftorHidIo& io, int attr, int length){
++    auto p=kd::point(code,io.status()); p.attr=attr; p.rd=io; p.length=length; return p;
++}
++bool protocol(BLERemoteCharacteristic* mode,uint8_t value){
++    const bool ok=mode->writeValue(value,false);
++    if(!ok){
++        auto p=kd::point(value?"PROTO":"BMODE",mode->diagnosticIo.status());
++        p.wr=mode->diagnosticIo; p.attr=mode->getHandle();
++        if(p.wr.submit!=kd::NA)p.rc=p.wr.submit;
++        return kd::fail(p);
++    }
++    return true;
++}
+ struct Plan {
+     std::array<Endpoint, MaxInputs> inputs{};
+     size_t count = 0;
+     size_t keyboards = 0;
+ 
+-    bool append(BLERemoteCharacteristic* characteristic, const s3hid::Report* report) {
+-        if (count == inputs.size() || (report && keyboards == MaxKeyboardReports)) return false;
++    bool append(BLERemoteCharacteristic* characteristic, const s3hid::Report* report, int id, char kind) {
++        const auto reject=[&](const char* reason){
++            auto p=kd::point(reason); p.id=id; p.kind=kind; p.attr=characteristic->getHandle();
++            return kd::fail(p);
++        };
++        if (count == inputs.size() || (report && keyboards == MaxKeyboardReports)) return reject("LIMIT");
+         const bool notifySupported = characteristic->canNotify();
+-        if (!notifySupported && !characteristic->canIndicate()) return false;
++        if (!notifySupported && !characteristic->canIndicate()) return reject("CAP");
+         auto cccd = characteristic->getDescriptor(BLEUUID(uint16_t(0x2902)));
+-        if (!cccd) return false;
+-        inputs[count++] = {characteristic, cccd, report, notifySupported};
++        if (!cccd) return reject("NOCCC");
++        inputs[count++] = {characteristic, cccd, report, notifySupported,id,kind};
+         if (report) ++keyboards;
+         return true;
+     }
+@@ -152,54 +196,96 @@ struct Plan {
+ bool discover(BLERemoteService& service, Plan& plan) {
+     auto mode = service.getCharacteristic(BLEUUID(uint16_t(0x2a4e)));
+     auto map = service.getCharacteristic(BLEUUID(uint16_t(0x2a4b)));
++    auto fallback=kd::point("NOMAP");
+     if (map) {
+         const String contents = map->readValue();
++        fallback=readPoint(ioCode(map->diagnosticIo,
++            contents.length()?"MAPBAD":"MAP0","MAPERR","MAPUNK"),
++            map->diagnosticIo,map->getHandle(),int(contents.length()));
+         if (descriptor.parse(reinterpret_cast<const uint8_t*>(contents.c_str()), contents.length())) {
+             auto characteristics = service.getCharacteristicsByHandle();
+-            if (!characteristics) return false;
++            if (!characteristics) return kd::fail("CHARS");
+             for (const auto& entry : *characteristics) {
+                 auto c = entry.second;
+                 if (!c->getUUID().equals(BLEUUID(uint16_t(0x2a4d)))) continue;
+                 auto ref = c->getDescriptor(BLEUUID(uint16_t(0x2908)));
+-                if (!ref) return false;
++                if (!ref) {
++                    auto p=kd::point("NOREF"); p.attr=c->getHandle(); return kd::fail(p);
++                }
+                 const String value = ref->readValue();
+-                if (value.length() != 2) return false;
++                if (value.length() != 2) {
++                    return kd::fail(readPoint(ioCode(ref->diagnosticIo,"REFLEN","REFERR","REFUNK"),
++                        ref->diagnosticIo,ref->getHandle(),int(value.length())));
++                }
+                 const uint8_t type = uint8_t(value[1]);
+                 if (type == 2 || type == 3) continue;  // Output / feature
+-                if (type != 1 || !plan.append(c, descriptor.report(uint8_t(value[0])))) return false;
++                const uint8_t id=uint8_t(value[0]);
++                if(type!=1){
++                    auto p=readPoint("REFTYPE",ref->diagnosticIo,ref->getHandle(),2);
++                    p.id=id; return kd::fail(p);
++                }
++                if(!plan.append(c,descriptor.report(id),id,descriptor.diagnosticKind(id)))return false;
+             }
+-            if (plan.keyboards) return !mode || mode->writeValue(uint8_t(1), false);
++            if (plan.keyboards) return !mode || protocol(mode,1);
++            fallback=kd::point("NOKEY");
+         }
+     }
+ 
+     // A boot input has a fixed eight-byte format. Switch the peripheral into
+     // Boot Protocol before using this characteristic.
++    kd::recovered(fallback);
+     auto boot = service.getCharacteristic(BLEUUID(uint16_t(0x2a22)));
+-    if (!boot || !mode || !mode->writeValue(uint8_t(0), false)) return false;
++    if(!boot)return kd::fail("NOBOOT");
++    if(!mode)return kd::fail("NOMODE");
++    if(!protocol(mode,0))return false;
++    kd::boot();
+     static constexpr uint8_t bootDescriptor[] = {
+         0x05,0x01,0x09,0x06,0xa1,0x01,0x05,0x07,0x19,0xe0,0x29,0xe7,0x75,0x01,0x95,0x08,0x81,0x02,
+         0x75,0x08,0x95,0x01,0x81,0x01,0x19,0x00,0x29,0xff,0x75,0x08,0x95,0x06,0x81,0x00,0xc0
+     };
+-    if (!descriptor.parse(bootDescriptor, sizeof(bootDescriptor))) return false;
++    if (!descriptor.parse(bootDescriptor, sizeof(bootDescriptor))) return kd::fail("BMAP");
+     plan = {};
+-    return plan.append(boot, descriptor.report(0));
++    return plan.append(boot, descriptor.report(0),0,'B');
+ }
+ 
+ bool subscribe(const Endpoint& endpoint) {
+     auto c = endpoint.characteristic;
+     // Subscribe all mapped Input characteristics, including consumer inputs.
+     // notify() routes only characteristics with keyboard fields to the editor.
+-    if (!c->subscribe(endpoint.notifications, notify, true)) return false;
++    auto p=endpointPoint(endpoint,"OK");
++    endpoint.cccd->diagnosticIo={};
++    const bool written=c->subscribe(endpoint.notifications, notify, true);
++    p.wr=endpoint.cccd->diagnosticIo;
++    if(!written){
++        p.ms=millis(); p.rc=p.wr.status();
++        p.code=ioCode(p.wr,"WRUNK","WRERR","WRUNK");
++        kd::traffic(p); return kd::fail(p);
++    }
+     const String bits = endpoint.cccd->readValue();
+     const uint8_t expected = endpoint.notifications ? 1 : 2;
+-    return bits.length() == 2 && uint8_t(bits[0]) == expected && uint8_t(bits[1]) == 0;
++    const bool good=bits.length()==2 && uint8_t(bits[0])==expected && uint8_t(bits[1])==0;
++    p.ms=millis(); p.rd=endpoint.cccd->diagnosticIo; p.rc=p.rd.status();
++    p.length=int(bits.length());
++    if(p.length>0)p.b0=uint8_t(bits[0]);
++    if(p.length>1)p.b1=uint8_t(bits[1]);
++    if(!good){
++        const char* mismatch=p.length==0?"RD0":p.length==1?"RD1":
++            p.length!=2?"RDLEN":!p.b0 && !p.b1?"OFF":"VALUE";
++        p.code=ioCode(p.rd,mismatch,"RDERR","RDUNK");
++        // Even successful lower-layer reads can lose bytes in the upper layer.
++        if((p.rc==0 || p.rc==BLE_HS_EDONE) && p.rd.bytes!=p.length)p.code="RDUNK";
++    }
++    kd::traffic(p);
++    return good || kd::fail(p);
+ }
+ 
+ bool sampleInitial(uint16_t handle, size_t slot, const Endpoint& endpoint) {
++    auto p=endpointPoint(endpoint,"NOREAD");
++    p.attr=endpoint.characteristic->getHandle();
+     uint32_t version;
+     {
+         Guard lock;
+-        if (handle != connection) return false;
++        if (handle != connection) { p.code="SAMPLOST"; return kd::fail(p); }
+         version = keys[slot].updates;
+     }
+     s3hid::State state;
+@@ -207,15 +293,19 @@ bool sampleInitial(uint16_t handle, size_t slot, const Endpoint& endpoint) {
+     if (endpoint.characteristic->canRead()) {
+         const String value = endpoint.characteristic->readValue();
+         valid = decode(*endpoint.keyboard, reinterpret_cast<const uint8_t*>(value.c_str()), value.length(), state);
++        p.rd=endpoint.characteristic->diagnosticIo; p.rc=p.rd.status();
++        p.length=int(value.length());
++        p.code=valid?"SAMPLE":ioCode(p.rd,"SAMPBAD","SAMPERR","SAMPUNK");
+     }
+     Guard lock;
+-    if (connection != handle) return false;
++    if (connection != handle) { p.code="SAMPLOST"; p.ms=millis(); return kd::fail(p); }
+     // A notification received since subscription is more reliable than a
+     // possibly stale read. A missing sample must not release held PIN keys.
+     if (version == 0 && keys[slot].updates == version) {
+         keys[slot].waitForBaseline = !valid;
+         if (valid) tracker.update(slot, state, counters.epoch, millis(), [](s3hid::Event) {});
+     }
++    p.ms=millis(); kd::sample(p,keys[slot].waitForBaseline);
+     return true;
+ }
+ }  // namespace
+@@ -233,19 +323,23 @@ void invalidate() {
+ }
+ 
+ bool prepare(BLEClient& client) {
++    kd::advance(kd::Hid);
+     const uint16_t handle = client.getConnId();
+     {
+         Guard lock;
+-        if (handle == NoConnection || connection != handle || prepared || keyCount) return false;
++        if (handle == NoConnection || connection != handle || prepared || keyCount) return kd::fail("STATE");
+     }
+     ble_gap_conn_desc link{};
+-    if (ble_gap_conn_find(handle, &link) || !link.sec_state.encrypted) return false;
++    const int gapRc=ble_gap_conn_find(handle,&link);
++    if(gapRc)return kd::fail("GAP",gapRc);
++    if(!link.sec_state.encrypted)return kd::fail("UNENC");
+     auto service = client.getService(BLEUUID(uint16_t(0x1812)));
+     Plan plan;
+-    if (!service || !discover(*service, plan)) return false;
++    if(!service)return kd::fail("SERVICE");
++    if(!discover(*service,plan))return false;
+     {
+         Guard lock;
+-        if (connection != handle) return false;
++        if (connection != handle) return kd::fail("DISCLOST");
+         for (size_t i = 0; i < plan.count; ++i) {
+             auto& input = plan.inputs[i];
+             if (input.keyboard) keys[keyCount++] = {input.characteristic, input.keyboard, 0, false};
+@@ -254,18 +348,21 @@ bool prepare(BLEClient& client) {
+     size_t slot = 0;
+     for (size_t i = 0; i < plan.count; ++i) {
+         const auto& input = plan.inputs[i];
+-        if (!client.isConnected() || !subscribe(input)) return false;
++        if(!client.isConnected())return kd::fail(endpointPoint(input,"SUBLOST"));
++        if(!subscribe(input))return false;
+         if (input.keyboard && !sampleInitial(handle, slot++, input)) return false;
+     }
+     Guard lock;
+     prepared = connection == handle;
+-    return prepared;
++    return prepared || kd::fail("ENDLOST");
+ }
+ 
+ bool activate(uint16_t handle) {
+     Guard lock;
+     if (!prepared || connection != handle || handle == NoConnection) return false;
+     counters.awaitRelease = !tracker.allReleased();
++    kd::pulse(kd::Armed | (counters.awaitRelease?unsigned(kd::Wait):0u));
++    kd::advance(kd::On);
+     admitted = true;
+     return true;
+ }
+diff --git a/integration/product/scripts/build_s3.py b/integration/product/scripts/build_s3.py
+index 6f21638..8b3fc80 100644
+--- a/integration/product/scripts/build_s3.py
++++ b/integration/product/scripts/build_s3.py
+@@ -163,7 +163,7 @@ flags+=' -DDRAFTOR_WS_ROTATION_DEG='+str(rotation)
+ flags+=' -DDRAFTOR_PERFORMANCE_COMMON=1 -DDRAFTOR_TEXT_RESIDENT=0 -DDRAFTOR_BLOCK_BACKEND=1 -DHANIME_TEXT_CHAIN=1 -DHANIME_STRUCTURAL_HOST_OBSERVE=0 -DDRAFTOR_INPUT_PRESENT_COORD=0 -DDRAFTOR_COORD_OBSERVE=0 -DDRAFTOR_SHARED_TEXT_VARIANT='+str(variant)
+ pin_sha=hashlib.sha256(pin.read_bytes()+block_pin.read_bytes()+wubi_pin.read_bytes()).hexdigest()
+ assert board_target=='WAVESHARE_RLCD42', 'This diagnostic candidate is Waveshare only'
+-label='WAVESHARE_A3_BLE_REWRITE_R3_ROT'+str(rotation)+'_TEST_ONLY'
++label='WAVESHARE_A3_KBD_DIAG_R2_2_ROT'+str(rotation)+'_TEST_ONLY'
+ 
+ (stage/'block_build_metadata.hpp').write_text('#pragma once\n#define DRAFTOR_B_FIRMWARE_LABEL "'+label+'"\n#define DRAFTOR_B_PIN_SHA "'+pin_sha+'"\n#define DRAFTOR_LAYOUT_ARM "'+a.arm+'"\n#define DRAFTOR_LAYOUT_RESOURCE_ROOT "'+resource_root+'"\n')
+ flags+=' -DDRAFTOR_DISPLAY_TRANSACTION='+str(display_tx)+' -DDRAFTOR_DISPLAY_TX_OBSERVE=0'

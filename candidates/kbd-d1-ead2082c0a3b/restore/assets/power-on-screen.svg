@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="640" viewBox="0 0 620 640" role="img" aria-labelledby="title desc">
+  <title id="title">草稿机开机画面线稿示意图</title>
+  <desc id="desc">屏幕上方显示文稿名称，中间是可以空白的写作区域，底部显示输入与状态提示。此图为示意图，不是实拍或验收截图。</desc>
+  <!-- Layout reference: integration/product/platform/editor_geometry.hpp and
+       editor_hud.hpp. User authorized a schematic instead of a runtime photo.
+       Illustrative title and status, not a claim about a captured boot frame. -->
+  <rect width="620" height="640" rx="16" fill="#fff"/>
+  <g font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif" fill="#273d4d">
+    <text x="310" y="41" text-anchor="middle" font-size="23" font-weight="700">开机画面示意图</text>
+    <rect x="58" y="70" width="346" height="482" rx="14" fill="#f4f6f8" stroke="#41576b" stroke-width="3"/>
+    <rect x="77" y="91" width="308" height="440" rx="2" fill="#fff" stroke="#41576b" stroke-width="2"/>
+    <g transform="translate(81 95) scale(1 1.08)">
+      <text x="8" y="20" font-size="14" font-family="ui-monospace,monospace">Draft 001</text>
+      <path d="M0 29h300" stroke="#b2bdc6"/>
+      <path d="M8 43v28" stroke="#273d4d" stroke-width="2"/>
+      <path d="M0 306h300M0 380h300" stroke="#b2bdc6"/>
+      <text x="8" y="395" font-size="14">全</text>
+      <text x="176" y="395" font-size="14">已保存</text>
+      <text x="246" y="395" font-size="14">未连接</text>
+    </g>
+    <g fill="none" stroke="#738699" stroke-width="2" stroke-linecap="round"><path d="M240 115h190"/><path d="M310 275h120"/><path d="M359 516h71"/></g>
+    <g font-size="21"><text x="442" y="122">文稿名称</text><text x="442" y="282">写作区域</text><text x="442" y="523">状态提示</text></g>
+    <text x="310" y="590" text-anchor="middle" font-size="20">第一次使用时，正文可以是空白。</text>
+    <text x="310" y="620" text-anchor="middle" font-size="17" fill="#607282">文稿名称和提示文字以实际显示为准。</text>
+  </g>
+</svg>

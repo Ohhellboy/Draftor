@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" data-trial="D1"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>草稿机 · K1002 键盘兼容试验 D1</title>
+<link rel="stylesheet" href="./style.css"><script type="module" src="./main.js"></script></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 44 34" width="32" height="28" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="2" y="2" width="40" height="30" rx="5"/><path d="M9 10h26M9 17h18M9 24h13M33 16v11"/></svg>草稿机 <span>Draftor</span></div><div class="note">微雪 4.2 英寸 <i></i> 16 MiB</div></header>
+<main>
+<div class="title"><div class="eyebrow">GLITTECH K1002 <i></i> 键盘兼容试验</div>
+<h1>蓝牙键盘试验版 <span id="tag">D1</span></h1>
+<p id="intro">仅供已安装正式 Alpha 3 的微雪草稿机试用。请在电脑上用 Chrome 或 Edge 操作。</p></div>
+<section class="install" aria-labelledby="connect">
+<div class="steps"><h2 id="connect">连接草稿机</h2>
+<ol><li><b>先保存文稿。</b>关机，拔掉 USB 线，取下电池。安装期间请勿装回电池。</li>
+<li>屏幕朝前，按住左侧最上方的 <b>1 号键（BOOT）</b>，插入 USB 数据线后松开。</li>
+<li>点击下方按钮，选择微雪设备的串口。写入和校验期间不要拔线、关页或断电。</li>
+</ol>
+<button id="go" disabled>安装 D1 试验版</button></div>
+<figure><img src="./assets/hardware-front.svg" width="620" height="540" alt="屏幕朝前，左侧最上方是 BOOT 1 号键，上沿右侧为 USB 接口。"></figure>
+<div id="result" role="status" aria-live="polite" tabindex="-1"><p id="message">正在核对 D1 版本。若按钮未启用，请检查浏览器和测试链接。</p><progress aria-label="写入进度" max="100" value="0" hidden></progress></div></section>
+<section class="test"><h2>安装后试打</h2>
+<ol><li>看到安装完成后，拔线并按平常方式开机。保留原来的 TF 卡，只开 K1002，暂时关闭原先连接过的手机和电脑的蓝牙。</li>
+<li>让键盘进入新配对。草稿机显示数字或 BOOT 提示时再照做，随后松开所有键。</li>
+<li>在空白文稿里依次按下并松开 <kbd>a</kbd> <kbd>b</kbd> <kbd>c</kbd>，回报键盘型号和实际出现的字母，或说明“没连上”“连上没字”。</li></ol>
+<p id="photo"><b>出现异常时</b>，请拍清两行底栏，避开配对码和私人文稿。看到 <strong>MS</strong> 代表这次跳过了纯媒体通道的回读，媒体键仍可能无效。</p></section>
+<section class="back"><h2>返回正式版</h2><p>仅支持完整的 D1 退回正式 Alpha 3。请先保存文稿。下方按钮会打开专用恢复页，不会立即写入。按上方步骤重新连接设备，在恢复页点击“恢复 Alpha 3”。</p><button id="back" disabled>恢复 Alpha 3 正式版</button>
+<p class="stop"><b>写入异常请立即停止，保留错误画面和错误码。</b>中断可能导致设备无法开机。若镜像损坏到无法识别，本页无法保证救回，请勿从正式首页重装。</p></section>
+<footer><p>ESP32-S3-RLCD-4.2 · TEST_ONLY</p><p>本页只写 app0。设备正常运行时仍可能更新配对记录或保存文稿。</p><a href="./source/TEST_ONLY.json">镜像清单</a><a href="./NOTICE.txt">版本和许可</a></footer>
+</main></body></html>
