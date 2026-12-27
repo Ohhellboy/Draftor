@@ -131,10 +131,14 @@ struct LoadResult {
   Snapshot snapshot{};
   RestoreSource source = RestoreSource::None;
   bool used_older_slot = false;
+  // Two complete, equally numbered but different bodies need a decision.
+  bool manual_auto_tie = false;
   // Highest authenticated AUTO/MANUAL record-header generation observed by
   // loadLatest(). It can exceed snapshot.generation when payload recovery
   // falls back to an older valid slot.
   std::uint64_t latest_body_generation = 0U;
+  std::uint64_t reopen_generation = 0U;
+  std::size_t divergence_byte = 0U;
 };
 
 struct OperationResult {

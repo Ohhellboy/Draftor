@@ -1,3 +1,4 @@
+// Modified 2026-12-25: Waveshare ON learning inheritance candidate R1.
 #include "r2_storage.hpp"
 #include "tf_resources.hpp"
 #include <fcntl.h>
@@ -14,7 +15,11 @@ static bool inject(FaultOp op){if(fault.op!=op||fault.fired)return false;if(faul
 #endif
 bool allowedStatePath(const std::string& p){
  if(p.find("..")!=std::string::npos)return false;
-#if R2_HOST_TEST
+#if BGIME_L2_R1_TEST_ONLY
+ const std::string root=StateRoot;
+ return p==root+"/a.hns"||p==root+"/b.hns"||p==root+"/a.hns.relations"||
+        p==root+"/a.hns.relations.pending";
+#elif R2_HOST_TEST
  // Host rigs use only the task-owned temporary fixture tree.
  return p.rfind("/private/tmp/bgime-r2-",0)==0||p.rfind("/tmp/bgime-r2-",0)==0;
 #else
@@ -22,7 +27,10 @@ bool allowedStatePath(const std::string& p){
 #endif
 }
 bool prepareDailyRoot(std::shared_ptr<const ime_device::Mount> mount){
-#if BGIME_A_REV1_DAILY && !R2_HOST_TEST
+#if DRAFTOR_INHERIT_R1
+ // Defer creation and inspection to the scheduled boot gate, also on Host.
+ return FileOps(mount).current();
+#elif BGIME_A_REV1_DAILY && !R2_HOST_TEST
  if(!mount||!mount->available||!mount->epoch){errno=ENODEV;return false;}
 #if WAVESHARE_R7_L1_AREV1_TEST_ONLY
  const std::string root=StateRoot,prefix="/sd/";
@@ -48,14 +56,65 @@ bool prepareDailyRoot(std::shared_ptr<const ime_device::Mount> mount){
  (void)mount;errno=EPERM;return false; // Host fixtures provision their own /tmp root.
 #endif
 }
+static bool allowedFile(const std::string& p){
+#if BGIME_L2_R1_TEST_ONLY
+ if(p==std::string(StateRoot)+"/LOCAL.J01")return true;
+ if(p==std::string(WordRoot)+"/A.BGU"||p==std::string(WordRoot)+"/B.BGU")return true;
+#endif
+ return allowedStatePath(p);
+}
 FileOps::FileOps(std::shared_ptr<const ime_device::Mount> m):mount_(std::move(m)),epoch_(mount_?mount_->epoch:0){}
 bool FileOps::current()const {if(mount_&&mount_->available&&epoch_&&mount_->epoch==epoch_)return true;errno=ENODEV;return false;}
-int FileOps::open(const std::string& p,int flags,int mode)const {if(!current()||!allowedStatePath(p)){errno=EPERM;return -1;}if(INJECT(Open))return -1;return ::open(p.c_str(),flags,mode);}
-int FileOps::stat(const std::string& p,struct stat* s)const {if(!current()||!allowedStatePath(p)){errno=EPERM;return -1;}return ::stat(p.c_str(),s);}
+#if DRAFTOR_INHERIT_R1
+#if R2_HOST_TEST
+TransferTest transferTest;
+#endif
+int FileOps::legacy(unsigned f)const{
+ if(!current()||f>=3||INJECT(Open))return -1;
+ const char* names[]={"/a.hns","/b.hns","/a.hns.relations"};
+#if R2_HOST_TEST
+ ++transferTest.old_opens;
+ return ::open((std::string(LegacyRoot)+names[f]).c_str(),O_RDONLY|O_NOFOLLOW);
+#else
+ return ::open((std::string(LegacyRoot)+names[f]).c_str(),O_RDONLY);
+#endif
+}
+int FileOps::stage(unsigned f,bool create)const{
+ if(!current()||f>=4||INJECT(Open))return -1;
+ const char* names[]={"/I31A.TMP","/I31B.TMP","/I31X.TMP","/I31R1.TAG"};
+ int flags=create?O_WRONLY|O_CREAT|O_EXCL:O_RDONLY;
+#if R2_HOST_TEST
+ flags|=O_NOFOLLOW;
+#endif
+ return ::open((std::string(StateRoot)+names[f]).c_str(),flags,0600);
+}
+#endif
+int FileOps::open(const std::string& p,int flags,int mode)const {
+#if DRAFTOR_INHERIT_R1
+ if(flags==O_RDONLY&&p==std::string(StateRoot)+"/I31X.TMP")return stage(2,false);
+#endif
+ if(!current()||!allowedFile(p)){errno=EPERM;return -1;}if(INJECT(Open))return -1;return ::open(p.c_str(),flags,mode);}
+int FileOps::stat(const std::string& p,struct stat* s)const {if(!current()||!allowedFile(p)){errno=EPERM;return -1;}return ::stat(p.c_str(),s);}
 int FileOps::size(int fd,struct stat* s)const {return current()?::fstat(fd,s):-1;}
 static bool offset(off_t off,size_t n){return off>=0&&n<=uint64_t(std::numeric_limits<off_t>::max())-uint64_t(off);}
-ssize_t FileOps::read(int fd,void* p,size_t n,off_t off)const {if(!current()||!offset(off,n))return -1;if(::lseek(fd,off,SEEK_SET)!=off)return -1;if(INJECT(Read))return n?::read(fd,p,n-1):-1;return ::read(fd,p,n);}
-ssize_t FileOps::write(int fd,const void* p,size_t n,off_t off)const {if(!current()||!offset(off,n))return -1;if(::lseek(fd,off,SEEK_SET)!=off)return -1;if(INJECT(Write))return n?::write(fd,p,n-1):-1;return ::write(fd,p,n);}
+ssize_t FileOps::read(int fd,void* p,size_t n,off_t off)const {if(!current()||!offset(off,n))return -1;if(::lseek(fd,off,SEEK_SET)!=off)return -1;if(INJECT(Read))return n?::read(fd,p,n-1):-1;const auto got=::read(fd,p,n);
+#if R2_HOST_TEST && DRAFTOR_INHERIT_R1
+if(got>0)transferTest.reads+=size_t(got);
+#endif
+return got;}
+ssize_t FileOps::write(int fd,const void* p,size_t n,off_t off)const {if(!current()||!offset(off,n))return -1;if(::lseek(fd,off,SEEK_SET)!=off)return -1;
+#if R2_HOST_TEST
+if(INJECT(Full)){errno=ENOSPC;return -1;}
+if((!fault.transfer||fault.transfer==n)&&INJECT(Write))
+#else
+if(INJECT(Write))
+#endif
+return n?::write(fd,p,n-1):-1;
+const auto put=::write(fd,p,n);
+#if R2_HOST_TEST && DRAFTOR_INHERIT_R1
+if(put>0)transferTest.writes+=size_t(put);
+#endif
+return put;}
 int FileOps::sync(int fd)const {if(!current()||INJECT(Sync))return -1;return ::fsync(fd);}
 int FileOps::truncate(int fd,off_t n)const {return current()?::ftruncate(fd,n):-1;}
 int FileOps::close(int fd)const {

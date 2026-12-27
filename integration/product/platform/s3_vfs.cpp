@@ -39,6 +39,7 @@ File::File(const std::string& path,const char* mode, OpenKind kind){
  }else{
   int flags=O_RDONLY;
   if(!std::strcmp(mode,Write)){flags=O_WRONLY|O_CREAT|O_TRUNC;h->writing=true;}
+  else if(!std::strcmp(mode,RewriteSame)){flags=O_WRONLY;h->writing=true;}
   else if(!std::strcmp(mode,Append)){flags=O_WRONLY|O_CREAT|O_APPEND;h->writing=true;}
   else if(std::strcmp(mode,Read))return;
   h->fd=s3profile::call(s3profile::Open, [&] { return ::open(path.c_str(),flags,0666); });

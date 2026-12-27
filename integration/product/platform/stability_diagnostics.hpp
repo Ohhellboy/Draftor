@@ -1,7 +1,8 @@
 #pragma once
 #include <cstdint>
 namespace s3app::stability {
-enum class Kind:std::uint32_t {Boot=1,Ready,BleBoundary,UsbBefore,UsbReady,UsbDenied,UsbPhase,HeapFailure,BleRead,Save,HeapCorrupt,FailureMailboxLoss,Memory,BlePhase,ImeMode,ImeReady};
+enum class Kind:std::uint32_t {Boot=1,Ready,BleBoundary,UsbBefore,UsbReady,UsbDenied,UsbPhase,HeapFailure,BleRead,Save,HeapCorrupt,FailureMailboxLoss,Memory,BlePhase,ImeMode,ImeReady,
+ PowerSample=17,PowerFailure=18,PowerDisplay=19};
 void setup() noexcept;
 // No allocation, no serial, bounded best effort. Safe in ordinary task context;
 // the heap-failure hook uses a separate internal-only atomic mailbox.

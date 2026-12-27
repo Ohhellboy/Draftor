@@ -73,6 +73,7 @@ struct Composition::Impl {
   PagedSharedResource& shared;
   SchemeRules rules;
   Config cfg;
+  const std::shared_ptr<const void> user_epoch=cfg.users?cfg.users->identity:nullptr;
   DisabledCountSource counts;
   std::shared_ptr<const OwnerIdentity> owner{std::make_shared<OwnerIdentity>()};
   SharedActivationHandle activation;
@@ -123,7 +124,7 @@ struct Composition::Impl {
       names(c.name_bytes), output(c.word_bytes), request(c.name_bytes) {}
   ~Impl() { cleanup(); }
   bool current() const {
-    return shared.activation_is_current(activation) && scheme.ready() &&
+    return (!cfg.users || (user_epoch==cfg.users->identity && cfg.users->current(shared))) && shared.activation_is_current(activation) && scheme.ready() &&
       scheme.index_epoch() == scheme_epoch && scheme.info().registry_namespace == activation.registry_namespace() &&
       scheme.info().required_shared_bundle_id == activation.shared_bundle_id();
   }
@@ -191,7 +192,7 @@ struct Composition::Impl {
   }
   Status begin_rank(std::size_t begin, std::size_t end, Task next) {
     cleanup(); qbegin = begin; qend = end; count_restarts=0;
-    ranker = std::make_unique<ExactRanker>(scheme, shared, cfg.apply_learning ? *cfg.learning_counts : counts, work.data(), work.size(), cfg.raw_batch, cfg.raw_bytes, cfg.rank_replay_capacity, cfg.exact_from_base_order, cfg.sparse_corrections);
+    ranker = std::make_unique<ExactRanker>(scheme, shared, cfg.apply_learning ? *cfg.learning_counts : counts, work.data(), work.size(), cfg.raw_batch, cfg.raw_bytes, cfg.rank_replay_capacity, cfg.exact_from_base_order, cfg.sparse_corrections, cfg.users);
     auto s = ranker->begin_input(std::string(live->raw.data()+begin, end-begin), activation.mount_epoch(), cfg.rank_rule,
       cfg.apply_learning && !state_fallback ? ScoringMode::Exact : ScoringMode::BaseOnly);
     if (s != RankStatus::InProgress) return finish(rank_status(s));
@@ -218,7 +219,12 @@ struct Composition::Impl {
     first={}; last={}; copy_index=0; task=Task::Rank;
     return true;
   }
-  Status begin_probe() {
+  UserRange extras(std::size_t begin,std::size_t end) const {
+    return cfg.users && end>begin ? cfg.users->lookup(scheme.info().scheme_id,
+        {live->raw.data()+begin,end-begin}) : UserRange{};
+  }
+  Status begin_probe(bool longest=true) {
+    if (longest && extras(qbegin,qend).size) return begin_rank(qbegin,qend,Task::Rank);
     cleanup();
     probe = std::make_unique<ExactQueryCursor>();
     std::string error;
@@ -234,7 +240,7 @@ struct Composition::Impl {
   Status start_output(Task next) {
     reader.cancel(); output_size = 0;
     output_status = reader.begin(shared, activation, pending.ref, pending.key,
-      {std::string_view(request.data(), request_size), invocation}, names.data(), names.size(), output.data(), output.size());
+      {std::string_view(request.data(), request_size), invocation}, names.data(), names.size(), output.data(), output.size(), cfg.users);
     task = next;
     if (output_status != OutputStatus::Pending)
       return fail_output(output_status==OutputStatus::Stale?Status::Stale:Status::InvalidRequest);
@@ -251,7 +257,8 @@ struct Composition::Impl {
     // Membership does not require a ranked position. Every member is checked,
     // including those marked valid; an old ref is only a lookup hint.
     cleanup(); qbegin=pending.begin; qend=pending.end; member_hint_matches=false;
-    auto status=begin_probe();
+    if (extras(qbegin,qend).contains(pending.ref,pending.key)) return start_output(Task::RecheckOutput);
+    auto status=begin_probe(false);
     if (status!=Status::Working) return status;
     task=Task::RecheckMap;
     if (pending.ref && pending.ref<=shared.info().sections[0].count) {
@@ -357,6 +364,10 @@ Page Composition::page() const {
   if (!p_->page_valid || !p_->current()) return {};
   return {p_->page_items.data(),p_->page_size,p_->qbegin,p_->qend,p_->page_more,p_->page_sequence,p_->page_mode,p_->page_reason};
 }
+// R2.2 TEST_ONLY. No transition, I/O, plan construction or budget change here.
+bool Composition::is_rank_step(const Operation& o) const noexcept {
+  return o.owner_==p_->owner && o.sequence_==p_->op_sequence && p_->task==Impl::Task::Rank;
+}
 bool Composition::ranking_is_current() const {
   return p_->page_valid && p_->current() && p_->ranker && p_->ranker->boundary_is_current(p_->first);
 }
@@ -450,6 +461,8 @@ Status Composition::query_next(OutputRequest request,std::uint64_t context) {
   if (request.form.size()>p.cfg.name_bytes) return Status::CapacityExceeded;
   if (request.invocation!=OutputInvocation::Profile&&request.invocation!=OutputInvocation::Explicit)
     return Status::InvalidRequest;
+  // Explicit whole-code membership takes precedence over inferred segmentation.
+  if (p.extras(p.focus(),p.live->n).size) return choose_prefix(p.live->n);
   p.cleanup();p.clear_page();
   if (!p.begin_operation()) return Status::CapacityExceeded;
   try {
@@ -531,6 +544,7 @@ Status Composition::select_impl(const Selection& h, OutputRequest r, bool explic
   if (explicit_nonfirst) {
     chosen.learning_source.owner_=p.owner; chosen.learning_source.action_=++p.selection_action;
     chosen.learning_source.ref_=chosen.ref;
+    if(p.cfg.users)chosen.learning_source.view_=p.cfg.users->identity;
   }
   for (std::size_t i=0;i<p.live->count;++i) {
     auto m=p.live->members[i];

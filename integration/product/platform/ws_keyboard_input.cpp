@@ -131,19 +131,20 @@ struct Endpoint {
     BLERemoteDescriptor* cccd;
     const s3hid::Report* keyboard;
     bool notifications;
+    bool consumerOnly;
 };
 struct Plan {
     std::array<Endpoint, MaxInputs> inputs{};
     size_t count = 0;
     size_t keyboards = 0;
 
-    bool append(BLERemoteCharacteristic* characteristic, const s3hid::Report* report) {
+    bool append(BLERemoteCharacteristic* characteristic, const s3hid::Report* report, bool consumerOnly = false) {
         if (count == inputs.size() || (report && keyboards == MaxKeyboardReports)) return false;
         const bool notifySupported = characteristic->canNotify();
         if (!notifySupported && !characteristic->canIndicate()) return false;
         auto cccd = characteristic->getDescriptor(BLEUUID(uint16_t(0x2902)));
         if (!cccd) return false;
-        inputs[count++] = {characteristic, cccd, report, notifySupported};
+        inputs[count++] = {characteristic, cccd, report, notifySupported, consumerOnly};
         if (report) ++keyboards;
         return true;
     }
@@ -166,7 +167,9 @@ bool discover(BLERemoteService& service, Plan& plan) {
                 if (value.length() != 2) return false;
                 const uint8_t type = uint8_t(value[1]);
                 if (type == 2 || type == 3) continue;  // Output / feature
-                if (type != 1 || !plan.append(c, descriptor.report(uint8_t(value[0])))) return false;
+                if (type != 1) return false;
+                const uint8_t id = uint8_t(value[0]);
+                if (!plan.append(c, descriptor.report(id), descriptor.consumerOnly(id))) return false;
             }
             if (plan.keyboards) return !mode || mode->writeValue(uint8_t(1), false);
         }
@@ -189,7 +192,15 @@ bool subscribe(const Endpoint& endpoint) {
     auto c = endpoint.characteristic;
     // Subscribe all mapped Input characteristics, including consumer inputs.
     // notify() routes only characteristics with keyboard fields to the editor.
-    if (!c->subscribe(endpoint.notifications, notify, true)) return false;
+    // D1: Boot never opts in. A callback alone is not a CCCD write.
+    const bool mediaNotify = endpoint.consumerOnly && !endpoint.keyboard && endpoint.notifications;
+    endpoint.cccd->diagnosticIo = {};
+    const bool written = c->subscribe(endpoint.notifications, notify, true);
+    const auto& wr = endpoint.cccd->diagnosticIo;
+    const bool acknowledged = wr.submit == 0 && wr.local == DraftorHidIo::unknown &&
+                              (wr.complete == 0 || wr.complete == BLE_HS_EDONE);
+    if (!written || (mediaNotify && !acknowledged)) return false;
+    if (mediaNotify) return true;  // Only this read. The caller continues the plan.
     const String bits = endpoint.cccd->readValue();
     const uint8_t expected = endpoint.notifications ? 1 : 2;
     return bits.length() == 2 && uint8_t(bits[0]) == expected && uint8_t(bits[1]) == 0;

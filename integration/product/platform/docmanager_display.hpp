@@ -106,7 +106,7 @@ inline const char* menuProgress(const char* text) noexcept {
  return text; // Preserve an unknown real status, never invent success.
 }
 inline bool menuSurface(const App& app) noexcept {
- return app.renameOpen()||app.filesOpen()||app.statsOpen()||!app.session.hasCurrent()||
+ return app.leaveQuestion()||app.previewPanel()||app.renameOpen()||app.filesOpen()||app.statsOpen()||!app.session.hasCurrent()||
   app.manager.state().pending!=ds::PendingAction::None;
 }
 inline const char* renameError(const App& app) noexcept {
@@ -171,6 +171,46 @@ template<class Fill,class Aux,class Content>
 bool documentMenu(const App& app,const s3host::FontPort& font,Fill fill,Aux aux,Content content,
                   int renameBottom=328){
  const auto& s=app.manager.state();
+ if(app.leaveQuestion()){
+  secondary::header("保留手动稿",fill,aux);
+  content("离开前，保留刚恢复的手动稿吗？",8,48,false);
+  content("放弃后重开最近已存稿。",8,84,false);
+  content("按 F8 可找回保护稿。",8,116,false);
+  static constexpr const char* options[]={"保留为当前版本","放弃这次恢复","返回编辑"};
+  for(unsigned i=0;i<3;i++){
+   int y=158+int(i)*46;
+   if(app.leaveChoice()==i)secondary::triangle(y,fill);
+   content(options[i],30,y,false);
+  }
+  aux("上下选择  Enter 确认  Esc 返回",8,370,false);
+  return true;
+ }
+ if(app.previewPanel()){
+  const bool manual=app.session.showingManual();
+  secondary::header("版本冲突",fill,aux);
+  content("自动稿和手动稿内容不同",8,44,false);
+  content(manual?"正在查看手动稿":"正在查看自动稿",8,90,false);
+  const std::string_view text=app.document.text();
+  const auto at=std::min(text.size(),app.session.difference());
+  auto first=at;
+  for(int i=0;i<5&&first;++i)first=editor::previousUtf8Boundary(text,first);
+  char sample[100]{};
+  auto n=std::min<std::size_t>(sizeof(sample)-1,fit(text.substr(first),font,268));
+  while(n&&!ds::isUtf8Boundary(text,first+n))--n;
+  for(std::size_t i=0;i<n;++i)sample[i]=static_cast<unsigned char>(text[first+i])<32?' ':text[first+i];
+  fill(8,128,284,32,true);
+  content(n?sample:"（空稿）",15,130,true);
+  content("Tab 切换预览，Esc 查看全文",8,193,false);
+  content("F7 选择手动稿，F2 暂时离开",8,227,false);
+  content("按 F6 保留此稿后再编辑",8,270,false);
+  content("保留后，按 F8 可找回另一稿",8,304,false);
+  const auto* warning=app.saveWarning();
+  content(app.manualSavePending()?"正在保存…":warning?warning:
+          app.documentWriteFailed()?"保存失败，按 F6 重试":
+          !app.lastOperation&&app.lastOperation.status!=ds::Status::ConfirmationRequired?
+          menuStatus(app.lastOperation.status):"只读预览，尚未保存选择",8,364,false);
+  return true;
+ }
  if(app.menuHelpOpen()){menuHelp(app,fill,aux);return true;}
  if(app.renameOpen()){
   secondary::header("重命名",fill,aux);aux("文档名称",8,36,false);
@@ -199,6 +239,47 @@ bool documentMenu(const App& app,const s3host::FontPort& font,Fill fill,Aux aux,
  if(s.pending!=ds::PendingAction::None){
   const bool trash=s.pending==ds::PendingAction::TrashSelected;
   secondary::header(trash?"移入回收站":"读取保存版本",fill,aux);
+  const auto& q=s.restore_token;
+  const bool replace=s.pending==ds::PendingAction::Replace;
+  if(replace || (!trash&&!q.manual_auto_tie&&q.command==ds::RestoreCommand::Manual)){
+   const auto text=std::string_view(q.target.text);
+   const auto n=std::min<std::size_t>(fit(text,font,260),80);
+   char sample[81]{};
+   auto end=n;
+   while(end&&!ds::isUtf8Boundary(text,end))--end;
+   for(unsigned i=0;i<end;++i)sample[i]=static_cast<unsigned char>(text[i])<32?' ':text[i];
+   char label[60]{};
+   std::snprintf(label,sizeof(label),"%s",replace?(q.replace_protection?"原 F8 保护稿":"待确认手动稿"):
+       q.previous?"较早手动稿":"手动稿");
+   char serial[32]{};
+   std::snprintf(serial,sizeof(serial),"#%llu",(unsigned long long)q.target.generation);
+   aux(serial,8,68,false);
+   content(label,8,92,false);
+   content(end?sample:"（空稿）",8,126,false);
+  }
+  if(replace){
+   content(q.replace_protection?"替换原 F8 保护稿？":"替换待确认的手动稿？",8,44,false);
+   content(q.replace_protection?"F8 将改为未选的稿件。":"保留较早的手动稿。",8,184,false);
+   content(q.replace_protection?"取消可保留原保护稿。":"取消后可按 F7 找回。",8,222,false);
+   aux("Enter：确认  Esc：取消",8,372,false);
+   return true;
+  }
+  if(!trash&&q.manual_auto_tie){
+   content(s.restore_token.command==ds::RestoreCommand::Manual?"查看手动稿？":"查看自动稿？",8,108,false);
+   content("选择后仍需按 F6 保留",8,152,false);
+  }
+  if(!trash&&!q.manual_auto_tie){
+   if(q.command==ds::RestoreCommand::Manual)
+    content(q.previous?"Tab 返回最新手动稿":"Tab 查看较早手动稿（如有）",8,180,false);
+   if(q.replace_protection){
+    char warning[60]{};
+    std::snprintf(warning,sizeof(warning),"#%llu",(unsigned long long)q.protection_generation);
+    content("将替换原 F8 保护稿",8,222,false);
+    aux(warning,8,244,false);
+    content("用当前稿替换，取消可先找回。",8,278,false);
+   }else if(q.keep_protection)content("保留原 F8 保护稿",8,222,false);
+   else if(q.command==ds::RestoreCommand::BeforeRollback)content("找回保护稿后请保存",8,128,false);
+  }
   aux(trash?"确认移入回收站？之后可移回。":"确认读取所选保存版本？",8,40,false);
   if(trash&&s.selected<s.page.items.size()){
    const std::string_view name=s.page.items[s.selected].name;nameLines(name,wrapMenuName(name,font,280),8,64,content);
@@ -236,6 +317,7 @@ bool documentMenu(const App& app,const s3host::FontPort& font,Fill fill,Aux aux,
   else if(app.lastOperation.status!=ds::Status::Ok&&app.lastOperation.status!=ds::Status::OkDegraded&&
           app.lastOperation.status!=ds::Status::FirstPage&&app.lastOperation.status!=ds::Status::LastPage)
    footer=menuStatus(app.lastOperation.status);
+  if(app.session.currentPending()&&!app.session.hasCurrent())footer="当前文档未更新，按 F6 重试";
   aux(footer,8,372,false);return true;
  }
  if(!app.session.hasCurrent()){

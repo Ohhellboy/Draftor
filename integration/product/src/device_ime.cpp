@@ -1,3 +1,4 @@
+// Modified 2026-12-25: Waveshare ON learning inheritance candidate R1.
 #include "cp_observe.hpp"
 #include "behavior_bench.hpp"
 #include "device_ime.hpp"
@@ -59,6 +60,14 @@ bool DeviceIme::recordForTarget()const{
  if(close){L3OBS(l3diag::close_start=clockUs();l3diag::close_ready=0);return learning_->beginClose();}
  return learning_->configure(lambda,record,apply);
 }
+#if BGIME_L2_R1_TEST_ONLY
+void DeviceIme::retireScope(){
+ if(!composition_||quarantined_||bound_scope_==targetScope())return;
+ interrupt();
+ retireLearningConsumers();
+ resource_owner_=resource_owner_==UINT32_MAX?1:resource_owner_+1;
+}
+#endif
 void DeviceIme::retireLearningConsumers(){
  discard();submission_.reset();window_.reset();navigator_.reset();composition_.reset();
  attempts_={};attempt_={};requested_attempt_={};receipt_={};
@@ -86,6 +95,9 @@ bool DeviceIme::fresh(const s3hid::Event& e){
 }
 void DeviceIme::boundary(BoundaryEdge edge){boundary_edge_=edge;boundary_until_=uint32_t(clockUs()/1000)+250;boundary_active_=true;mark("Boundary");}
 void DeviceIme::serviceVisuals(uint32_t now){
+#if BGIME_L2_R1_TEST_ONLY
+ page_.advance(now,app_.dirtyDisplay);
+#endif
  if(boundary_active_&&int32_t(now-boundary_until_)>=0){
   boundary_active_=false;app_.dirtyDisplay=true;
  }
@@ -123,6 +135,10 @@ void DeviceIme::discard(){
  sink_.invalidate();has_target_=false;raw_edit_=false;initial_=true;entering_=false;cursor_=0;mark(chinese_?"CN":"EN");
 }
 void DeviceIme::interrupt(){
+#if BGIME_L2_R1_TEST_ONLY
+ if(page_.open())page_.cancelledUs=clockUs();
+ page_.invalidate();page_.mode=ManualPage::Closed;fresh_span_=0;removal_={};
+#endif
  stopFlow(InvalidContext);clearArrows(InvalidContext);
  if(quarantined_){chinese_=false;mark("Unknown retained; EN available");return;}
  discard();
@@ -372,7 +388,8 @@ uint8_t DeviceIme::edit(size_t begin, size_t end, std::string_view text, uint32_
  }
  app_.beginCompositionPresentation(resources_.rules()==hanime_extension::SchemeRules::FullPinyin);
  if (composition_) {
-  window_->query(0, current_action_);
+  // R2.2 TEST_ONLY. Bind eligibility to the accepted edit and current text target.
+  window_->query(0, current_action_,has_target_&&sink_.target().kind==TextTarget::Body);
   mark("Query pending");
  } else {
   mark("Raw buffered");
@@ -758,7 +775,13 @@ bool DeviceIme::resetIntent(const s3hid::Event& e){
  if(!targetMatches(item)||item.input!=snap.input_id||item.revision!=snap.revision||item.scheme!=snap.scheme_epoch||
     item.activation.mount_epoch()!=snap.activation.mount_epoch()||item.activation.shared_bundle_id()!=snap.activation.shared_bundle_id()||
     item.begin!=page.begin||item.end!=page.end){mark("Candidate expired; reset not applied");return true;}
+#if BGIME_A_REV1_DAILY
+ if(daily_phase_==DailyLearningPhase::Paused){mark("学习已暂停");return true;}
+#endif
  if(!learning_||!learning_->ready()){mark("Learning unavailable: open Count first");return true;}
+#if BGIME_L2_R1_TEST_ONLY
+ if(e.mods&0x44){removePrompt(item);return true;}
+#endif
  const auto result=learning_->beginReset(item.key);
  if(result!=hanime::CountResetStatus::Pending){mark("Learning busy or unavailable; reset not applied");return true;}
  reset_stamp_=composition_->raw_input().stamp;reset_active_=true;reset_row_=v->row;reset_end_=item.end;reset_expanded_=v->expanded;
@@ -785,6 +808,16 @@ bool DeviceIme::event(const s3hid::Event& e,ImeAction action){
  const bool owns=chinese_&&active();const bool first=fresh(e);
  if(first){current_action_=next_action_<UINT32_MAX?++next_action_:0;L3OBS(l3diag::input(e,current_action_));held_[e.usage].action=current_action_;BT_OBSERVE(input(e,current_action_));BT_MEASURE(input(e,current_action_));}
  if(e.usage<4||e.usage>29)traceUi(!e.down?UiTraceKind::KeyUp:first?UiTraceKind::KeyDown:UiTraceKind::Duplicate,composition_.get(),window_.get(),&e,nullptr,0,held_[e.usage].action);
+#if BGIME_L2_R1_TEST_ONLY
+ // BLE can have stamped the remaining letters in this batch before the
+ // owner change. Only timestamped raw edits may cross this one fence.
+ // A pre-cancel Enter cannot become a body newline after closing the modal.
+ if(first&&e.usage==40&&page_.cancelledUs&&e.received_us<=page_.cancelledUs){
+  held_[e.usage].ime=true;noteIntent(InvalidContext,e,current_action_);return true;
+ }
+ if(first&&words_.recovering()&&e.resource_owner!=resource_owner_&&e.resource_owner==removal_.previous&&
+    e.resource_owner&&continueRemoval(e)){held_[e.usage].ime=true;return true;}
+#endif
  if(!e.resource_owner||e.resource_owner!=resource_owner_){
   // fresh() has already processed releases/watermarks. Consume stale presses
   // before every shortcut/EN branch; the main-loop handled path clears repeat.
@@ -792,6 +825,12 @@ bool DeviceIme::event(const s3hid::Event& e,ImeAction action){
   if(e.down&&first)noteIntent(ResourceOwnerRetired,e,current_action_);
   return true;
  }
+#if BGIME_L2_R1_TEST_ONLY
+ if(composition_&&bound_scope_!=targetScope()&&!quarantined_){
+  retireScope();
+  if(owns||candidateNumber(e.usage))return true;
+ }
+#endif
  if(!e.down)return owns||held_[e.usage].ime;
  if(!first)return true;
  noteIntent(Received,e,current_action_);
@@ -810,8 +849,20 @@ bool DeviceIme::event(const s3hid::Event& e,ImeAction action){
 }
 bool DeviceIme::dispatch(const s3hid::Event& e,bool successor){
  current_event_ms_=e.ms;
+#if BGIME_L2_R1_TEST_ONLY
+ if(words_.recovering()){
+  held_[e.usage].ime=true;
+  if(!successor&&!page_.open()&&continueRemoval(e))return true;
+  // A management command stays modal until completion. No key may be
+  // interpreted as a body action or a future candidate authorization.
+  if(page_.open()&&e.usage==41&&!e.mods){page_.cancelledUs=e.received_us;page_.invalidate();page_.mode=ManualPage::Closed;app_.dirtyDisplay=true;}
+  else if(page_.open()){page_.flash("正在清票");app_.dirtyDisplay=true;}
+  return true;
+ }
+ if(!successor&&manualKey(e)){held_[e.usage].ime=true;return true;}
+#endif
 #if BGIME_A_REV1_DAILY
- if(!successor&&dailyKey(e))return true;
+ if(!successor&&dailyKey(e)){held_[e.usage].ime=true;return true;}
 #endif
 #if BGIME_L1_A_REV1_TEST_ONLY
  if(reset_active_){mark("Learning reset pending");return true;}
@@ -858,13 +909,14 @@ bool DeviceIme::dispatch(const s3hid::Event& e,bool successor){
  // Slot six is an ordinary number key only. Preserve Shift+6 punctuation in
  // body text; an active composition blocks it like other modified punctuation.
  if(!successor&&(e.usage==35||(e.usage==36&&candidateNumber(e.usage)))&&e.mods&&active()){noteIntent(AppBlocked,e,current_action_);return true;}
- // Group shortcuts are owned here, after physical freshness and before
- // punctuation/selection chaining. Pending navigation is consumed, never queued
- // as a future body punctuation or a choice on a replacement query.
- if(!successor&&!e.mods&&(e.usage==54||e.usage==55)&&!raw_edit_&&window_&&composition_&&
+ // Browsing owns these keys only outside a selection chain. The existing
+ // successor queue preserves key order and requires an Accepted receipt
+ // before routing punctuation to the original editor target.
+ if(!successor&&flow_.stage==FlowStage::Idle&&!following_count_&&
+    !e.mods&&(e.usage==54||e.usage==55)&&!raw_edit_&&window_&&composition_&&
     !raw().empty()&&(window_->busy()||window_->state()==WindowState::Ready||window_->state()==WindowState::Boundary)){
   if((e.ime_context&&!earlyContext(e))||int32_t(e.ms-raw_event_ms_)<0){noteIntent(QueryContextChanged,e,current_action_);return true;}
-  if(preparing_||flow_.stage!=FlowStage::Idle||following_count_||window_->busy()||arrow_count_||nav_request_action_){noteIntent(InvalidContext,e,current_action_);return true;}
+  if(preparing_||window_->busy()||arrow_count_||nav_request_action_){noteIntent(InvalidContext,e,current_action_);return true;}
   if(!window_->setPacking(!app_.horizontalImeSurface(),app_.findOpen()))return true;
   if(app_.horizontalImeSurface())navigate(e.usage==54?0x52:0x51,e.ime_frame);
   // V follows the author's spatial-key decision: comma like '-' (left/next),
@@ -893,7 +945,7 @@ bool DeviceIme::dispatch(const s3hid::Event& e,bool successor){
    stopFlow(CancelledByUser);clearSelectionCommit();if(window_){window_->cancel();window_->query(0,current_action_);}
   }else if(((e.usage>=4&&e.usage<=29)||candidateNumber(e.usage))||e.usage==0x2c||e.usage==0x28){return enqueue(e);}
   else if((e.usage==54||e.usage==55)&&!e.mods){
-   if(!earlyContext(e)){noteIntent(InvalidContext,e,current_action_);mark("Punctuation input expired");return true;}
+   if(!earlyContext(e)||int32_t(e.ms-raw_event_ms_)<0){noteIntent(InvalidContext,e,current_action_);mark("Punctuation input expired");return true;}
    return enqueue(e);
   }
   else {noteIntent(InvalidContext,e,current_action_);mark("Action unavailable during input chain");return true;}
@@ -964,8 +1016,19 @@ bool DeviceIme::dispatch(const s3hid::Event& e,bool successor){
 void DeviceIme::service(bool allow_prefetch){
  CPATTR_TIMER(cp_ime,Ime);CPATTR(cpattr::call());
  IngressScope ingress_scope(*this);
+#if DRAFTOR_INHERIT_R1
+ if(inheritance_){inheritStep();return;}
+#endif
  serviceDailyLearning();
  serviceVisuals(uint32_t(clockUs()/1000));
+#if BGIME_L2_R1_TEST_ONLY
+ if(word_notice_until_&&clockUs()>=word_notice_until_){word_notice_until_=0;app_.dirtyDisplay=true;}
+ retireScope();
+ if(page_.mode==ManualPage::Search&&page_.remaining){
+  page_.step(words_);if(!page_.remaining)app_.dirtyDisplay=true;
+  return;
+ }
+#endif
  if(flow_.guarded&&!flowCurrent()){
   const bool owns_query=window_&&window_->querySerial()==flow_.query&&window_->layoutSerial()==flow_.layout;
   stopFlow(sink_.matches(flow_.target)?ExpiredInput:ExpiredTarget);clearSelectionCommit();if(owns_query&&!preparing_)window_->cancel();
@@ -984,11 +1047,41 @@ void DeviceIme::service(bool allow_prefetch){
   if(before!=resources_.state())mark("CN resource initialization");
   return;
  }
+#if BGIME_L2_R1_TEST_ONLY
+ if(words_.pending()){
+  if(words_.recovering()){
+   words_.serviceRemoval(learning_);
+   if(!words_.pending()){
+    removal_={};page_.flash(words_.message());app_.dirtyDisplay=true;
+    if(page_.mode==ManualPage::Library)page_.load(words_);
+   }
+  }else words_.step(resources_,font_);
+#if DRAFTOR_INHERIT_R1
+  // The last words step can also end the service loop. Arm the short
+  // counts-only notice now, before the first ready frame is composed.
+  if(counts_only_&&!words_.pending())serviceDailyLearning();
+#endif
+  if(!words_.pending()&&*words_.message()){
+   word_notice_until_=clockUs()+4000000ULL;app_.dirtyDisplay=true;
+  }
+  return;
+ }
+#endif
  if(!composition_){
   if(!chinese_||initialization_failed_)return;
+#if BGIME_L2_R1_TEST_ONLY
+  if(targetScope()==0&&!wubi()&&words_.uncertain()&&!words_.usable()){
+   initialization_failed_=true;mark("Personal data unavailable");return;
+  }
+#endif
   try{
    auto config=compositionConfig(resources_.rules());
    auto commit_config=submissionConfig(config);
+#if BGIME_L2_R1_TEST_ONLY
+   bound_scope_=targetScope();
+   if(bound_scope_==0&&resources_.rules()!=hanime_extension::SchemeRules::DirectExact)
+     config.users=commit_config.users=words_.view();
+#endif
    if(!compatibleCapacity(config,commit_config)){
     initialization_failed_=true;stopFlow(InvalidContext);mark("IME configuration invalid; input retained");return;
    }
@@ -1001,7 +1094,7 @@ void DeviceIme::service(bool allow_prefetch){
    if(!submission->valid())throw std::bad_alloc();
    window->setPacking(!app_.horizontalImeSurface(),app_.findOpen());
    composition_=std::move(composition);navigator_=std::move(navigator);window_=std::move(window);submission_=std::move(submission);
-   if(waiting_size_){auto s=composition_->edit_raw(0,0,{waiting_raw_.data(),waiting_size_});if(s==S::Ready){waiting_size_=0;navigationReady();window_->query(0,current_action_);}else mark(hanime_extension::name(s));}
+   if(waiting_size_){auto s=composition_->edit_raw(0,0,{waiting_raw_.data(),waiting_size_});if(s==S::Ready){waiting_size_=0;navigationReady();window_->query(0,current_action_,has_target_&&sink_.target().kind==TextTarget::Body);}else mark(hanime_extension::name(s));}
    if(flow_.stage==FlowStage::Query){
     flow_.guarded=true;flow_.stamp=composition_->raw_input().stamp;flow_.query=window_->querySerial();flow_.layout=window_->layoutSerial();
     const auto status=flow_.numbered?window_->chooseInitialNumber(flow_.column,flow_.action):window_->chooseDefault(flow_.action);
@@ -1038,6 +1131,9 @@ void DeviceIme::service(bool allow_prefetch){
   if(receipt_.status!=CS::Preparing&&receipt_.status!=CS::Ready){
    preparing_=false;quarantined_=receipt_.status==CS::UnknownOutcome;
    if(receipt_.status==CS::Accepted){
+#if BGIME_L2_R1_TEST_ONLY
+    rememberInsertion();
+#endif
     if(learning_)learning_->accepted(receipt_,sink_.target().kind==TextTarget::Body);
     app_.endCompositionPresentation();if(window_)window_->endSession();
     accepted_action_=confirm_action_;accepted_target_=sink_.target();
@@ -1050,7 +1146,7 @@ void DeviceIme::service(bool allow_prefetch){
   }return;
  }
  if(flow_.stage==FlowStage::Idle&&!preparing_)window_->setPacking(!app_.horizontalImeSurface(),app_.findOpen());
- window_->service(allow_prefetch&&!raw_edit_);
+ window_->service(allow_prefetch&&!raw_edit_,flow_.stage==FlowStage::Idle&&!preparing_&&!selection_commit_.active&&!reset_refresh_);
  serviceAuto();
  if(reselection_.pending&&!window_->busy()){
   const auto pending=reselection_;
@@ -1150,3 +1246,7 @@ void DeviceIme::service(bool allow_prefetch){
  serviceArrows();
 }
 }
+
+#if BGIME_L2_R1_TEST_ONLY
+#include "manual_keys.hpp"
+#endif

@@ -450,13 +450,13 @@ CooperativeIoResult ArduinoSdStoragePort::cooperativeOpen(
   const MediumSession before = mediumSession();
   if (!before.available) return {Status::MediaUnavailable};
   const draftor::memory::String owned(path);
-  const auto diagnostic_op = mode == CooperativeOpenMode::Write
+  const auto diagnostic_op = mode != CooperativeOpenMode::Read
       ? save_diag::Op::WriteOpen : save_diag::Op::ReadOpen;
   cooperative_file_ = save_diag::measured(
       diagnostic_op, 0,
       [&] { return sd_->openFile(owned.c_str(),
                              mode == CooperativeOpenMode::Write
-                                 ? s3fs::Write : s3fs::Read); },
+                                 ? s3fs::Write : (mode == CooperativeOpenMode::RewriteSame ? s3fs::RewriteSame : s3fs::Read)); },
       [](const auto& r) { return static_cast<bool>(r) ? 1 : 0; });
   const Status current = sessionStatus(before.mount_epoch);
   if (current != Status::Ok || !cooperative_file_) {
@@ -490,6 +490,7 @@ CooperativeIoResult ArduinoSdStoragePort::cooperativeSize() {
   const std::size_t size = static_cast<std::size_t>(save_diag::measured(
       save_diag::Op::Size, 0, [&] { return cooperative_file_.size(); },
       [](const auto&) { return -1; }));
+  if (size == std::size_t(-1)) return {Status::IoError};
   return {sessionStatus(cooperative_file_epoch_), 0U, size, false};
 }
 
@@ -517,7 +518,7 @@ CooperativeIoResult ArduinoSdStoragePort::cooperativeRead(
 CooperativeIoResult ArduinoSdStoragePort::cooperativeWrite(
     const std::uint8_t* bytes, const std::size_t count) {
   const Status current = sessionStatus(cooperative_file_epoch_);
-  if (!cooperative_file_ || cooperative_mode_ != CooperativeOpenMode::Write ||
+  if (!cooperative_file_ || cooperative_mode_ == CooperativeOpenMode::Read ||
       current != Status::Ok || (bytes == nullptr && count != 0U)) {
     return {current == Status::Ok ? Status::Conflict : current};
   }
@@ -532,7 +533,7 @@ CooperativeIoResult ArduinoSdStoragePort::cooperativeWrite(
 
 CooperativeIoResult ArduinoSdStoragePort::cooperativeFlush() {
   const Status current = sessionStatus(cooperative_file_epoch_);
-  if (!cooperative_file_ || cooperative_mode_ != CooperativeOpenMode::Write ||
+  if (!cooperative_file_ || cooperative_mode_ == CooperativeOpenMode::Read ||
       current != Status::Ok) {
     return {current == Status::Ok ? Status::Conflict : current};
   }
@@ -545,7 +546,7 @@ CooperativeIoResult ArduinoSdStoragePort::cooperativeClose() {
   if (!cooperative_file_) {
     return {current == Status::Ok ? Status::Conflict : current};
   }
-  const auto diagnostic_op = cooperative_mode_ == CooperativeOpenMode::Write
+  const auto diagnostic_op = cooperative_mode_ != CooperativeOpenMode::Read
       ? save_diag::Op::WriteClose : save_diag::Op::ReadClose;
   (void)diagnostic_op;
   const bool closed = cooperative_file_.close();

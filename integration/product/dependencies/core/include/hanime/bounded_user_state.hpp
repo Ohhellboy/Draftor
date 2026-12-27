@@ -51,7 +51,7 @@ class BoundedUserState final : public CommitCountSource, public CompositionCount
   // Requires this owner's completed scalar read and unchanged logical view.
   // Zero is a dirty absolute value, never an empty slot; no I/O here.
   CountResetStatus reset_count(const CountTicket&);
-  CountTicket begin_counts(const StateView&,const void* first_key,std::size_t stride,std::size_t count,CountBatchAllocator={});
+  CountTicket begin_counts(const StateView&,const void* first_key,std::size_t stride,std::size_t count,CountBatchAllocator={},CountKeyMode=CountKeyMode::Copy);
   CountResult advance_counts(const CountTicket&,const WorkBudget&);
   CountResult counts_result(const CountTicket&,std::size_t) const;
   std::size_t counts_memory() const;

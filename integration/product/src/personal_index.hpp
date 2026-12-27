@@ -1,8 +1,10 @@
+// Modified 2026-12-25: Waveshare ON learning inheritance candidate R1.
 #pragma once
 #include "hanime/sparse_corrections.hpp"
 #include "hanime/base_order.hpp"
 #include <memory>
 #include "r2_memory.hpp"
+#include "r2_storage.hpp"
 #include <string>
 namespace ime_device {class Resources;}
 namespace r1 {
@@ -14,6 +16,7 @@ struct IndexCost {
  uint64_t checkpoints=0,journal_commits=0,snapshot_copy_bytes=0,anchor_steps=0,load_words=0;
  uint64_t certificate_rewrites=0;
  size_t refs=0,relations=0,memory=0,peak=0;
+ const char* last_fallback="NONE";
 };
 struct PersistenceView {
  bool loaded=false,coverage_complete=false,saving=false,checkpoint=false;
@@ -29,15 +32,21 @@ class PersonalIndex final:public hanime::SparseCorrections, public r2::ExternalO
  void accepted(const hanime::CompositionLearningTicket&);
  void releaseClosed();
  bool service(); bool pending()const;
+#if DRAFTOR_INHERIT_R1
+ bool verifyLoad(); // Read-only. Never authorize a save while checking a staged index.
+#endif
+ bool writePending()const;bool writeFailed()const;void retryWrite();
  bool healthy()const;const char* error()const;
  // Explicit offline fixture import; never invoked by runtime open/query.
  void start_import();void import_identity(hanime::RuntimeLexemeRef,const hanime::StableLexemeKey&);
  void finish_import();
  bool direct_enabled()const override{return true;}
+ bool mixed_enabled()const override{return true;}
  bool accepts(const hanime::CountSource&)const override;
  hanime::SparseStatistics statistics()const override;
  void begin_direct(const hanime::StateView&,std::string_view,hanime::BaseOrderIndex&,hanime::BaseOrderCursor&,
-                   hanime::RankRule,hanime::RangeDirection,const hanime::StableLexemeKey&,int64_t,size_t) override;
+                   hanime::RankRule,hanime::RangeDirection,const hanime::StableLexemeKey&,int64_t,size_t,
+                   hanime::UserRange,std::shared_ptr<const void>) override;
  hanime::SparseStep direct_next(const hanime::WorkBudget&) override;
  uint32_t direct_start()const override;
  uint32_t direct_eligible()const override;

@@ -1,9 +1,10 @@
 #pragma once
 #include "hanime/bounded_user_state.hpp"
 #include "hanime/verified_resource.hpp"
+#include "hanime/user_lexicon.hpp"
 namespace hanime {
 class BaseOrderIndex;class BaseOrderCursor;
-enum class SparseStatus { Pending, Ready, Item, End, Fallback, Stale };
+enum class SparseStatus { Pending, Ready, Item, End, Fallback, Stale, InvalidFact, Unavailable };
 struct SparseStep { SparseStatus status{SparseStatus::Pending}; WorkCost cost; RankItem item; };
 struct SparseOpenStep { SparseStatus status{SparseStatus::Pending}; WorkCost cost; std::shared_ptr<VerifiedResourceReader> reader; };
 // Lifetime owned by the same resource adapter as the authoritative scheme.
@@ -38,7 +39,8 @@ class SparseCorrections {
  virtual SparseStep member(const StableLexemeKey&,const WorkBudget&); // Item iff in D.
  // R1 complete range source. Default preserves the independent exact reference.
  virtual bool direct_enabled()const{return false;}
- virtual void begin_direct(const StateView&,std::string_view,BaseOrderIndex&,BaseOrderCursor&,RankRule,RangeDirection,const StableLexemeKey&,std::int64_t,std::size_t){}
+ virtual bool mixed_enabled()const{return false;}
+ virtual void begin_direct(const StateView&,std::string_view,BaseOrderIndex&,BaseOrderCursor&,RankRule,RangeDirection,const StableLexemeKey&,std::int64_t,std::size_t,UserRange,std::shared_ptr<const void>){}
  virtual SparseStep direct_next(const WorkBudget&){return {SparseStatus::Fallback,{},{}};}
  virtual std::uint32_t direct_start()const{return 0;}
  virtual std::uint32_t direct_eligible()const{return 0;}

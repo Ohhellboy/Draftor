@@ -5,12 +5,16 @@ const Report* Map::report(uint8_t id)const noexcept{for(unsigned i=0;i<count_;++
 bool Map::parse(const uint8_t* b,size_t n) noexcept {
  reports_={};count_=0;if(!b||n>4096)return false;
  struct Global{uint32_t page=0,size=0,count=0,id=0;};Global g;std::array<Global,4> stack{};unsigned sp=0;
- std::array<uint16_t,16> usages{};unsigned un=0;uint32_t lo=0,hi=0;bool range=false,haveLo=false;
+ std::array<uint16_t,16> usages{};unsigned un=0;uint32_t lo=0,hi=0;bool range=false,haveLo=false,uncertain=false;
  for(size_t p=0;p<n;){
   uint8_t prefix=b[p++];if(prefix==0xfe)return false;
   unsigned len=prefix&3;if(len==3)len=4;if(p+len>n)return false;
   uint32_t v=0;for(unsigned j=0;j<len;++j)v|=uint32_t(b[p++])<<(j*8);
   unsigned type=(prefix>>2)&3,tag=prefix>>4;
+  // D1: ambiguous ranges, extended or mixed local usages cannot prove Consumer.
+  if((type==2 && (len==4 || tag>2 || !len ||
+       (tag==1 && haveLo) || (tag==2 && (!haveLo || range)))) || type==3 ||
+     (type==1 && (tag==0 || tag==10 || tag==11) && (un||haveLo))) uncertain=true;
   if(type==1){switch(tag){case 0:g.page=v;break;case 7:g.size=v;break;case 8:if(v==0||v>255)return false;g.id=v;break;case 9:g.count=v;break;case 10:if(sp==4)return false;stack[sp++]=g;break;case 11:if(!sp)return false;g=stack[--sp];break;default:break;}}
   else if(type==2){switch(tag){case 0:if(un==16)return false;usages[un++]=v&0xffff;break;case 1:lo=v;haveLo=true;break;case 2:hi=v;range=haveLo;break;default:break;}}
   else if(type==0){
@@ -18,6 +22,11 @@ bool Map::parse(const uint8_t* b,size_t n) noexcept {
     Report* r=nullptr;for(unsigned j=0;j<count_;++j)if(reports_[j].id==g.id)r=&reports_[j];
     if(!r){if(count_==8)return false;r=&reports_[count_++];r->id=g.id;}
     if(g.size>32||g.count>256||g.size*g.count>4096||r->bits+g.size*g.count>4096)return false;
+    if(!(v&1)){
+     if(!uncertain && g.page==0x0c && g.size && g.count &&
+        ((un && !haveLo) || (!un && range && hi>=lo))) r->consumerData=true;
+     else r->unproven=true;
+    }
     if(!(v&1)&&g.page==7){
      if(!g.size||!g.count||r->fields==16||(range&&(hi<lo||hi>255))||(!range&&un==0))return false;
      auto& f=r->field[r->fields++];f.offset=r->bits;f.size=g.size;f.count=g.count;f.variable=v&2;f.min=lo;f.max=hi;f.n=un;f.usages=usages;
@@ -25,7 +34,7 @@ bool Map::parse(const uint8_t* b,size_t n) noexcept {
     }
     r->bits+=g.size*g.count;
    }
-   usages={};un=0;lo=hi=0;range=haveLo=false;
+   usages={};un=0;lo=hi=0;range=haveLo=uncertain=false;
   }
  }
  if(sp) { return false; }

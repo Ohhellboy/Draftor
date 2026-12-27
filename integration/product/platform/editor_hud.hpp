@@ -1,4 +1,9 @@
+// Modified 2026-12-25: preserve inheritance notice during resource errors.
 #pragma once
+#if DRAFTOR_POWER_L1
+#include "board_config.hpp"
+#include "power_icon.hpp"
+#endif
 #include "metadata_font.hpp"
 #include "editor_geometry.hpp"
 #include "vertical_hud.hpp"
@@ -9,7 +14,11 @@
 
 namespace s3app::editor_hud {
 // UI-only, borrowed snapshot. No storage calls, ownership or state transitions.
+using Save=ime_device::DailySaveState;
 struct State {
+ Save combined=Save::Inactive;
+ const char* warning=nullptr;
+ const char* preview=nullptr;
  bool chinese=false,dirty=false,saving=false,savePending=false,imeActive=false,rawEdit=false,vertical=false;
  hanime_extension::SchemeRules scheme=hanime_extension::SchemeRules::R1Xiaohe;
  keyboard::Status keyboard{};
@@ -22,12 +31,20 @@ struct State {
 inline State state(const App& app,const ime_device::DeviceIme* ime,
                   hanime_extension::SchemeRules scheme,keyboard::Status ble,
                   const ime_device::LoadSnapshot& load,const keyboard::PairingView& pairing={}) noexcept {
- State s;s.chinese=ime&&ime->chinese();s.dirty=app.sharedState().document.dirty();
+ State s;s.warning=app.saveWarning();
+ if(app.session.conflict())s.preview=app.session.showingManual()?
+    "手动稿 · Tab 切换  F6 保留  Esc 说明":
+    "自动稿 · Tab 切换  F6 保留  Esc 说明";
+ s.chinese=ime&&ime->chinese();s.dirty=app.sharedState().document.dirty();
  s.saving=app.persistence.backgroundSaveActive();s.savePending=app.manualSavePending();
  s.imeActive=ime&&ime->active();s.rawEdit=ime&&ime->rawEditing();s.scheme=scheme;
  s.vertical=!app.horizontalActive();
  s.keyboard=ble;s.readySlot=pairing.readySlot;s.readyAttempt=pairing.readyAttempt;s.load=load.stage;s.notice=app.notice;s.pairingNotice=pairing.message;
- if(ime){s.imeNotice=ime->notice();s.submission=ime->receipt().status;s.dailyNotice=ime->dailyLearningNotice();}
+ if(ime){s.combined=ime->dailySaveState();s.imeNotice=ime->notice();s.submission=ime->receipt().status;s.dailyNotice=ime->dailyLearningNotice();}
+#if BGIME_A_REV1_DAILY
+ // During boot, an absent or not-yet-started owner cannot certify learning.
+ if(s.combined==Save::Inactive)s.combined=ime?Save::Waiting:Save::LearningError;
+#endif
  return s;
 }
 inline const char* mode(bool chinese,hanime_extension::SchemeRules scheme) noexcept {
@@ -75,11 +92,19 @@ void text(const MetadataFont& face,std::string_view value,int x,int y,Pixel pixe
  }
 }
 template<class Pixel>
+#if DRAFTOR_POWER_L1
+void title(std::string_view name,bool vertical,const MetadataFont& face,Pixel pixel,
+           draftor::power::Level level=draftor::power::Level::Unknown){
+ constexpr int textRight=draftor::power::TitleRight,verticalEdge=textRight;
+ draftor::power::icon(level,pixel);
+#else
 void title(std::string_view name,bool vertical,const MetadataFont& face,Pixel pixel){
- if(!vertical){text(face,name,8,editor_geometry::horizontalTitleY,pixel);return;}
- // Keep the original vertical bounded ellipsis/alignment, now name-only.
- const Metrics metrics;VerticalHudLine line;hudAppend(line,name,metrics);
- text(face,line.text,292-int(line.width),4,pixel);
+ // The original vertical anchor and text clipping edge differ by two pixels.
+ constexpr int textRight=294,verticalEdge=292;
+#endif
+ if(!vertical){text(face,name,8,editor_geometry::horizontalTitleY,pixel,textRight);return;}
+ const Metrics metrics;VerticalHudLine line;hudAppend(line,name,metrics,verticalEdge-8);
+ text(face,line.text,verticalEdge-int(line.width),4,pixel,textRight);
 }
 inline const char* storageWarning(std::string_view value) noexcept {
  if(value=="Save failed; command cancelled")return "保存失败，命令取消";
@@ -102,6 +127,9 @@ inline bool ordinaryCandidate(std::string_view value) noexcept {
   value=="Full code candidates ready"||value=="Raw buffered"||value=="Boundary";
 }
 inline std::string_view feedback(const State& s) noexcept {
+#if DRAFTOR_INHERIT_R1
+ if(s.load==ime_device::LoadStage::ResourceError&&s.dailyNotice=="学习未继承，原记录保留")return s.dailyNotice;
+#endif
  if(s.load==ime_device::LoadStage::FontError||s.load==ime_device::LoadStage::ResourceError)
   return "资源错误，请查看日志";
  if(s.keyboard.phase==keyboard::Phase::Error)return s.pairingNotice.empty()?std::string_view("蓝牙故障，请查看日志"):s.pairingNotice;
@@ -120,10 +148,34 @@ inline std::string_view feedback(const State& s) noexcept {
   if(s.imeNotice=="All selected; Space/Enter to commit")return "空格或回车提交";
   if(!ordinaryCandidate(s.imeNotice))return s.imeNotice;
  }
+ if(s.preview)return s.preview;
  if(!routine(s.notice)&&!storageWarning(s.notice))return s.notice;
  return {};
 }
+inline const char* saveError(const State& s) noexcept {
+ switch(s.combined){
+ case Save::HistoryBlocked:return "学习未继承，原记录保留";
+ case Save::HistoryAndBodyError:return "文稿保存失败，未继承";
+ case Save::DocumentError:if(const auto* warning=storageWarning(s.notice))return warning;
+  return "文稿保存失败";
+ case Save::OnlyBodySaved:return "文稿已存，学习保存失败";
+ case Save::LearningError:return "学习保存失败";
+ case Save::WordsError:return "词库保存待确认";
+ case Save::BothError:return "文稿和学习保存异常";
+ default:return nullptr;
+ }
+}
 inline const char* saveText(const State& s) noexcept {
+ if(s.warning)return s.warning;
+ if(const auto* error=saveError(s))return error;
+ switch(s.combined){
+ case Save::CheckingHistory:return "检查学习记录";
+ case Save::Unsaved:return "未保存";
+ case Save::Waiting:return "等待保存";
+ case Save::Writing:return "保存中…";
+ case Save::Saved:return "已保存";
+ default:break;
+ }
  if(const auto* warning=storageWarning(s.notice))return warning;
  if(s.saving)return "保存中…";
  if(s.savePending)return "等待保存";
@@ -140,8 +192,9 @@ template<class Fill,class Pixel>
   else std::snprintf(pin,sizeof(pin),"输入 %06lu 后回车",(unsigned long)s.keyboard.passkey);
   text(face,pin,8,383,pixel);return;
  }
+ if(s.warning){text(face,s.warning,8,383,pixel);return;}
  const auto message=feedback(s);
- if(!message.empty()&&!storageWarning(s.notice)){
+ if(!message.empty()&&!storageWarning(s.notice)&&!saveError(s)){
   const Metrics metrics;VerticalHudLine line;hudAppend(line,message,metrics);
   text(face,line.text,8,383,pixel);return;
  }

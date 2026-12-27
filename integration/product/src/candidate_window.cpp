@@ -51,7 +51,7 @@ void CandidateWindow::failStatus(Status status,hanime::OutputStatus output){
  traceUi(UiTraceKind::SelectionResult,&c_,this,nullptr,choosing_?&choice_:nullptr,uint8_t(status));
  fail(state);
 }
-void CandidateWindow::fail(WindowState state){if(state==WindowState::Stale)last_status_=Status::Stale;task_=Task::None;background_=false;state_=state;choosing_=default_demand_=false;pending_={};completion_=SelectionCompletion::None;changed_=true;BT_OBSERVE(selectionResult(c_,state==WindowState::Stale?2:3));}
+void CandidateWindow::fail(WindowState state){body_first_=false;if(state==WindowState::Stale)last_status_=Status::Stale;task_=Task::None;background_=false;state_=state;choosing_=default_demand_=false;pending_={};completion_=SelectionCompletion::None;changed_=true;BT_OBSERVE(selectionResult(c_,state==WindowState::Stale?2:3));}
 bool CandidateWindow::current(const VisibleItem& i)const{
  const auto s=c_.snapshot();return i.input==s.input_id&&i.revision==s.revision&&i.scheme==s.scheme_epoch&&i.activation.mount_epoch()==s.activation.mount_epoch()&&i.activation.shared_bundle_id()==s.activation.shared_bundle_id();
 }
@@ -72,6 +72,7 @@ bool CandidateWindow::focusedNeedsWholeText()const{
  return pixels>(vertical_?196U:272U);
 }
 void CandidateWindow::cancel(){
+ body_first_=false;
  L3OBS(l3diag::cancel());
  CPATTR(cpattr::cancel());
  if(layout_serial_<UINT32_MAX)++layout_serial_;
@@ -157,7 +158,7 @@ void CandidateWindow::queryFailed(Status status){
   failStatus(status);
  }
 }
-void CandidateWindow::query(size_t prefix,uint32_t action){
+void CandidateWindow::query(size_t prefix,uint32_t action,bool body_edit){
  if(query_serial_<UINT32_MAX)++query_serial_;
  cancel();const auto s=c_.snapshot();input_=s.input_id;revision_=s.revision;want_row_=want_col_=page_=slot_=scan_row_=ordinal_=0;expanded_=stage_expanded_;exact_=false;
  action_=action;range_traced_=false;
@@ -166,6 +167,7 @@ void CandidateWindow::query(size_t prefix,uint32_t action){
  // Output profile is fixed. Trial score changes replace the Composition
  // lifetime at an idle boundary; count revisions remain owned by the ranker.
  beginScan(prefix?c_.choose_prefix(prefix):c_.query_next({},0));
+ body_first_=body_edit&&!prefix&&task_==Task::Query;
  BT_OBSERVE(query(c_,*this,prefix));
  L3OBS(l3diag::query(action_,query_serial_,s);l3diag::rankStart(c_.rank_statistics()));
  CPATTR(cpattr::begin(action_,query_serial_,s.input_id,s.revision,s.scheme_epoch,s.activation.mount_epoch(),s.activation.shared_bundle_id()));
@@ -491,6 +493,7 @@ void CandidateWindow::authorize(){
  task_=Task::Select;op_=c_.operation();
 }
 void CandidateWindow::tickDone(Status s){
+ body_first_=false;
  if(default_demand_&&task_==Task::Query&&s==Status::PageReady){
   if(!captureDefault()){fail(WindowState::Stale);return;}
   task_=Task::None;startAuth();return;
@@ -521,14 +524,18 @@ void CandidateWindow::tickDone(Status s){
  }
  failStatus(s,last_output_);
 }
-void CandidateWindow::service(bool allow_prefetch){
+void CandidateWindow::service(bool allow_prefetch,bool foreground_edit){
  L3OBS_TIMER(l3_window,Window);
  CPATTR_TIMER(cp_window,Window);
  if(task_==Task::CachedText){appendText();return;}
  if(background_&&!allow_prefetch&&!choosing_&&!pending_.valid)return;
  if(!working()){if(allow_prefetch)prefetch();return;}
  const auto start=clockUs();const auto io=metrics.io();const auto task=task_;const bool hidden=background_;
- RankingCallBudget execution(start+1000);
+ // R2.2 TEST_ONLY. Only the first foreground Rank, not Planning, CopyPage or a continuation page.
+ // Keep the original clock origin and any enclosing deadline.
+ const bool first_rank=foreground_edit&&body_first_&&task==Task::Query&&!hidden&&!find_profile_&&
+                       !choosing_&&!default_demand_&&!pending_.valid&&c_.is_rank_step(op_);
+ RankingCallBudget execution(start+(first_rank?2000:1000));
 #if DRAFTOR_L3_RESPONSE_OBSERVE
  const auto r=observeResponseTick(c_,op_,execution.get(Resources::Budget));
 #else

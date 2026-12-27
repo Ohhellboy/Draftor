@@ -39,7 +39,13 @@ void paintHorizontalBody(App& app,const s3host::FontPort& font,Rect fill,Glyph g
      const bool ink=!(selected||(match.visible&&p.byte_offset>=match.begin&&p.byte_offset<match.end));
      // matched28's three dot clusters occupy x=2..14. Moving only the first
      // glyph to x=13..25 removes the oversized middle gap inside the 56px pair.
-     if(p.codepoint!='\n'&&p.codepoint!='\r')glyph(p.codepoint,x+(head&&p.codepoint==0x2026?11:0),y,ink);
+     // Modified 2026-12-25: move ink inside its final cell, never the
+     // selection, match rectangle or caret. Preserve R2 pair drawing.
+     int dx=head&&p.codepoint==0x2026?11:0;
+     if((p.codepoint==0x201c||p.codepoint==0x2018)&&app.layout.wrapDependencyBytes()){
+      dx=(p.codepoint==0x201c?15:19)-(28-int(p.advance));
+     }
+     if(p.codepoint!='\n'&&p.codepoint!='\r')glyph(p.codepoint,x+dx,y,ink);
      // The pinned ordinary dash has a one-pixel stroke at y=15. Extend that
      // stroke to each cell edge; storage, caret and the vertical glyph stay put.
      if((head||tail)&&p.codepoint==0x2014)fill(x,y+15,28,1,ink);

@@ -40,6 +40,7 @@ class BaseOrderCursor {
   BaseOrderCursor(const BaseOrderCursor&) = delete;
   BaseOrderCursor& operator=(const BaseOrderCursor&) = delete;
   std::uint32_t count() const;
+  std::uint32_t path_count() const; // Authenticated directory sum, before grouping.
   std::uint32_t range_start() const; // R1: bound resource position, never a stable identity.
   std::uint32_t member_position() const;
   std::size_t memory_bytes() const;

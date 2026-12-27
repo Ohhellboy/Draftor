@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Build the fixed Alpha 2.2 assembly; no device or network operation."""
 from pathlib import Path
+# Modified 2026-12-25: Waveshare ON learning inheritance candidate R1.
 import os,sys,subprocess,shutil,json,time,hashlib,shlex,argparse
 if not __debug__:raise SystemExit('Run without Python -O: validation is required')
 R=Path(__file__).resolve().parents[3]
 parser=argparse.ArgumentParser()
 parser.add_argument('--target',choices=['ESP32S3_OSPTEK_ST7306','WAVESHARE_RLCD42'],default='ESP32S3_OSPTEK_ST7306')
 parser.add_argument('--rotation',type=int,choices=[0,180],default=180)
+parser.add_argument('--power-l1',type=int,choices=[0,1],default=0,
+                    help='Waveshare TEST_ONLY battery indication (default off)')
 args=parser.parse_args();board_target=args.target;rotation=args.rotation
+if args.power_l1 and board_target!='WAVESHARE_RLCD42':
+ parser.error('Power L1 requires WAVESHARE_RLCD42; GPIO4 is display reset on the original S3')
 build_variant=board_target+'_ROT'+str(rotation)
 p=R/'integration/product';out=R/'TestBuilds/s3'/build_variant
 evidence=R/'evidence/s3'/build_variant;evidence.mkdir(parents=True,exist_ok=True)
@@ -160,11 +165,18 @@ helper_flags='-B'+str(helper_root/'libexec/gcc/xtensa-esp-elf/14.2.0')+'/ -B'+st
 flags=helper_flags+' -DHANIME_BUILD_HOST_ADAPTERS=0 -DHANIME_BUILD_TOOLS=0 -DHANIME_BUILD_FIXTURES=0 -DHANIME_BUILD_TESTS=0 -DHANIME_OUTPUT_PROFILE='+str(profile)+' -DHANIME_TF_RUNTIME_HZ='+str(tf_hz)+' -std=gnu++17 -fexceptions -Werror -fstack-usage -DHANIME_SAVE_SUBSTAGE_DIAGNOSTIC='+str(save_diagnostic)+' -DHANIME_BASE_ORDER_LOCATE_ENTRIES=8'
 flags+=' -DDRAFTOR_BOARD='+board_target
 flags+=' -DDRAFTOR_WS_ROTATION_DEG='+str(rotation)
+flags+=' -DDRAFTOR_POWER_L1='+str(args.power_l1)
 flags+=' -DDRAFTOR_PERFORMANCE_COMMON=1 -DDRAFTOR_TEXT_RESIDENT=0 -DDRAFTOR_BLOCK_BACKEND=1 -DHANIME_TEXT_CHAIN=1 -DHANIME_STRUCTURAL_HOST_OBSERVE=0 -DDRAFTOR_INPUT_PRESENT_COORD=0 -DDRAFTOR_COORD_OBSERVE=0 -DDRAFTOR_SHARED_TEXT_VARIANT='+str(variant)
 pin_sha=hashlib.sha256(pin.read_bytes()+block_pin.read_bytes()+wubi_pin.read_bytes()).hexdigest()
 assert board_target=='WAVESHARE_RLCD42', 'This diagnostic candidate is Waveshare only'
-label='WAVESHARE_A3_BLE_REWRITE_R3_ROT'+str(rotation)+'_TEST_ONLY'
+flags+=' -DBGIME_L2_R1_TEST_ONLY=1'
+label='DRAFTOR_ALPHA_3_1_D1_B_WS_ROT180_TEST_ONLY'
 
+if args.power_l1:
+ label='DRAFTOR_ALPHA_3_1_D1_POWER_L1_R1_WS_ROT'+str(rotation)+'_TEST_ONLY'
+ if rotation==180:
+  flags+=' -DDRAFTOR_INHERIT_R1=1'
+  label='DRAFTOR_ALPHA_3_1_ON_MFIX1_CR2_JOINT_R2_WS_ROT180_TEST_ONLY'
 (stage/'block_build_metadata.hpp').write_text('#pragma once\n#define DRAFTOR_B_FIRMWARE_LABEL "'+label+'"\n#define DRAFTOR_B_PIN_SHA "'+pin_sha+'"\n#define DRAFTOR_LAYOUT_ARM "'+a.arm+'"\n#define DRAFTOR_LAYOUT_RESOURCE_ROOT "'+resource_root+'"\n')
 flags+=' -DDRAFTOR_DISPLAY_TRANSACTION='+str(display_tx)+' -DDRAFTOR_DISPLAY_TX_OBSERVE=0'
 flags+=' -DDRAFTOR_CP_OBSERVE='+str(int(observe))

@@ -39,6 +39,7 @@ struct BaseOrderCursor::Impl {
 };
 BaseOrderCursor::BaseOrderCursor():impl_(std::make_unique<Impl>()) {}
 BaseOrderCursor::~BaseOrderCursor()=default;
+std::uint32_t BaseOrderCursor::path_count() const {return impl_->paths;}
 std::uint32_t BaseOrderCursor::count() const {return impl_->count;}
 std::uint32_t BaseOrderCursor::range_start() const {return impl_->start;}
 std::uint32_t BaseOrderCursor::member_position() const {return impl_->member_pos;}
@@ -401,14 +402,16 @@ BaseOrderStep BaseOrderIndex::find_member(BaseOrderCursor& cursor,RuntimeLexemeR
   if (!c.located) return {BaseOrderStatus::InvalidRequest,{},{}};
   if (c.missing) return {BaseOrderStatus::NotFound,{},{}};
   if (!b.max_work_items || !b.max_read_calls || !b.max_read_bytes || !ref) return {BaseOrderStatus::InvalidRequest,{},{}};
-  if (!c.member_started) {c.member=ref; c.member_hi=c.count; c.member_started=true; c.decode=false;}
+  // The cursor can serve multiple serial membership checks in this range.
+  if (!c.member_started) {c.member_lo=0; c.member_done=false; c.member=ref; c.member_hi=c.count; c.member_started=true; c.decode=false;}
   if (ref!=c.member) return {BaseOrderStatus::InvalidRequest,{},{}};
   if (c.member_done) {
     auto result=read_item(cursor,c.member_pos,b);
     if (result.status==BaseOrderStatus::Ready && result.item.ref!=ref) {p.valid=false;result.status=BaseOrderStatus::Error;}
+    if (result.status==BaseOrderStatus::Ready) c.member_started=false;
     return result;
   }
-  if (c.member_lo==c.member_hi) {Impl::charge(p.stats.members,{0,0,1});return {BaseOrderStatus::NotFound,{0,0,1},{}};}
+  if (c.member_lo==c.member_hi) {c.member_started=false;Impl::charge(p.stats.members,{0,0,1});return {BaseOrderStatus::NotFound,{0,0,1},{}};}
   if (!c.decode) {
     c.member_mid=c.member_lo+(c.member_hi-c.member_lo)/2;
     const auto step=p.reader->read_budgeted(p.header.member_offset+std::uint64_t(c.start+c.member_mid)*detail::kBaseMember,

@@ -19,7 +19,14 @@ struct RestoreToken {
   std::uint64_t latest_body_generation = 0;
   RestoreCommand command = RestoreCommand::Latest;
   Snapshot target{};
+  ManualReplacement replacement{};
   RestoreSource target_source = RestoreSource::None;
+  bool manual_auto_tie = false;
+  bool previous = false, replace_protection = false, keep_protection = false;
+  std::uint64_t protection_generation = 0;
+  std::uint32_t protection_crc = 0;
+  std::uint64_t reopen_generation = 0;
+  std::size_t divergence_byte = 0;
 };
 
 // Retires an invalidated restore target and returns its text allocation to the
@@ -57,23 +64,43 @@ class DocumentSession {
   OperationResult restoreFromTrash(const DocumentId& id);
   Status rename(const DocumentId& id, std::string_view name) { return catalog_.rename(id, name); }
 
-  Status prepareRestore(RestoreCommand command, RestoreToken* out);
+  Status prepareRestore(RestoreCommand command, RestoreToken* out, bool previous=false);
   OperationResult confirmRestore(RestoreToken* token, std::uint32_t now_ms);
   void cancelRestore(RestoreToken* token) noexcept {
     retireRestoreToken(token);
   }
+
+  bool currentPending() const noexcept { return pointer_pending_; }
+  OperationResult repairCurrent();
+  bool conflict() const noexcept { return conflict_; }
+  bool showingManual() const noexcept { return manual_preview_; }
+  std::size_t difference() const noexcept { return difference_; }
+  bool leaveDecision() const noexcept { return restored_choice_; }
+  // An unedited preview can leave without writing a position over the original.
+  void allowDiscard(bool yes) noexcept { discard_ = yes; }
+  Status prepareManualPoint(RestoreToken* question=nullptr, bool consent=false,
+                            ManualReplacement* approved=nullptr);
+  void manualConfirmed() noexcept;
+  OperationResult previewOther(std::uint32_t now_ms);
 
   void onBodyMutation(std::uint32_t now_ms) noexcept;
   void onUserActivity(std::uint32_t now_ms) noexcept { persistence_.onUserActivity(now_ms); }
   void onPositionChanged(std::uint32_t now_ms) noexcept { persistence_.onPositionChanged(now_ms); }
   OperationResult tick(std::uint32_t now_ms, const SaveGates& gates) {
     if(external_create_)return {Status::Busy,"external_create"};
+    if (conflict_ && !persistence_.backgroundSaveActive())
+      return {Status::Ok, "preview"};
     return persistence_.tick(now_ms, gates, editor_);
   }
   OperationResult manualSave(std::uint32_t now_ms) {
-    return external_create_ || persistence_.backgroundSaveActive()
-        ? OperationResult{Status::Busy, "background_save"}
-        : persistence_.saveCurrentManual(now_ms, editor_);
+    if (external_create_ || persistence_.backgroundSaveActive())
+      return {Status::Busy, "background_save"};
+    auto ready = prepareManualPoint();
+    if (ready != Status::Ok) return {ready, "protect"};
+    auto saved = persistence_.saveCurrentManual(now_ms, editor_);
+    if (!saved) return saved;
+    manualConfirmed();
+    return currentPending() ? repairCurrent() : saved;
   }
 
   bool hasCurrent() const noexcept { return !current_id_.empty(); }
@@ -87,17 +114,26 @@ class DocumentSession {
   SessionState state() const noexcept;
 
  private:
+  void installed(bool current_confirmed, bool conflict = false, std::size_t difference = 0) noexcept;
   OperationResult saveOutgoingIfDirty(std::uint32_t now_ms);
   OperationResult installAndCommitCurrent(const DocumentId& id, Snapshot prepared,
                                           bool touch_order,
                                           std::uint64_t latest_body_generation = 0U,
-                                          RestoreSource body_source = RestoreSource::None);
+                                          RestoreSource body_source = RestoreSource::None,
+                                          bool original_view = true,
+                                          std::uint64_t reopen = 0, bool conflict = false,
+                                          std::size_t difference = 0);
   LoadResult loadRestoreTarget(RestoreCommand command);
 
   DocumentCatalog& catalog_;
   PersistenceService& persistence_;
   EditorPort& editor_;
   DocumentId current_id_{};
+  DocumentId confirmed_current_{};
+  std::uint64_t pointer_epoch_ = 0;
+  std::size_t difference_ = 0;
+  bool pointer_pending_ = false, conflict_ = false, manual_preview_ = false;
+  bool restored_choice_ = false, discard_ = false, preview_only_ = false;
   std::uint64_t session_serial_ = 1U;
   std::uint64_t token_serial_ = 0U;
   bool busy_ = false;

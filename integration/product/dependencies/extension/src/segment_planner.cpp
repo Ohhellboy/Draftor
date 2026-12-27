@@ -75,7 +75,7 @@ struct SegmentPlanner::Impl {
      nodes(cfg.raw_bytes+1),edges(cfg.planning.ranges),width(cfg.raw_bytes+1) {}
   std::uint16_t& at(std::size_t i,std::size_t j){return units[i*width+j];}
   bool current() const {
-    return shared.activation_is_current(activation)&&scheme.ready()&&scheme.index_epoch()==scheme_epoch&&(!exact_members()||cfg.learning_counts->view_is_current(member_view));
+    return (!cfg.users||cfg.users->current(shared))&&shared.activation_is_current(activation)&&scheme.ready()&&scheme.index_epoch()==scheme_epoch&&(!exact_members()||cfg.learning_counts->view_is_current(member_view));
   }
   void stop_query(){if(ranker){ranker->abandon_range(ticket);ranker.reset();}ticket={};}
   void reset_prefixes_before(Phase next) {
@@ -177,7 +177,7 @@ struct SegmentPlanner::Impl {
     auto& e=edges[used];e={};e.begin=static_cast<std::uint16_t>(offered_begin);
     e.end=static_cast<std::uint16_t>(offered_end);e.units=at(offered_begin,offered_end);
     const bool learned=exact_members();
-    ranker=std::make_unique<ExactRanker>(scheme,shared,learned?*cfg.learning_counts:counts,&rank_work,1,cfg.raw_batch,cfg.raw_bytes,0,learned&&cfg.exact_from_base_order,learned?cfg.sparse_corrections:nullptr);
+    ranker=std::make_unique<ExactRanker>(scheme,shared,learned?*cfg.learning_counts:counts,&rank_work,1,cfg.raw_batch,cfg.raw_bytes,0,learned&&cfg.exact_from_base_order,learned?cfg.sparse_corrections:nullptr,cfg.users);
     auto s=ranker->begin_input(std::string(raw.data()+offered_begin,offered_end-offered_begin),activation.mount_epoch(),cfg.rank_rule,learned?ScoringMode::Exact:ScoringMode::BaseOnly);
     if(s!=RankStatus::InProgress){stop_query();phase=Phase::Idle;return;}
     auto& chain=prefixes[prefix_slot];
@@ -266,7 +266,7 @@ Step SegmentPlanner::advance(const WorkBudget& budget) {
       // Optional checkpoint: never consume an extra tick or overrun either
       // the current slice or the unchanged total planning work budget.
       if(!p.exact_members()&&s.cost.work_items<budget.max_work_items&&p.report.core_cost.work_items<p.cfg.planning.core_work&&
-         p.scheme.base_order()) {
+         p.ranker->uses_base_order()) {
         WorkBudget remaining{};remaining.max_work_items=1;
         const auto saved=p.ranker->save_prefix(p.ticket,p.prefixes[p.prefix_slot].state,remaining);
         r.core_cost.work_items+=saved.cost.work_items;

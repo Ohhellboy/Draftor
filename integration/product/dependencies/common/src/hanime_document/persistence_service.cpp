@@ -52,11 +52,11 @@ std::uint64_t PersistenceService::nextBodyGeneration(const DocumentId& id, Statu
   save_diag::Scope diagnostic_span(save_diag::Op::GenerationPeek);
   if (!status) return 0U;
   *status = Status::Ok;
-  std::uint64_t maximum = 0U;
+  std::uint64_t maximum = knownBodyGeneration(id, session_serial_, catalog_.boundSession().mount_epoch);
   for (const SaveLane lane : {SaveLane::Auto, SaveLane::Manual}) {
     const PairPeek loaded = records_.peekPair(paths::lane(id, lane), RecordKind::Snapshot, kMaxDocumentBytes + 128U);
     if (loaded.status == Status::Ok || loaded.status == Status::OkDegraded) maximum = std::max(maximum, loaded.generation);
-    else if (loaded.status != Status::NotFound) { *status = loaded.status; return 0U; }
+    else if (loaded.status != Status::NotFound && loaded.status != Status::Corrupt) { *status = loaded.status; return 0U; }
   }
   if (maximum == std::numeric_limits<std::uint64_t>::max()) { *status = Status::Conflict; return 0U; }
   return maximum + 1U;
@@ -79,11 +79,14 @@ Status PersistenceService::saveView(const DocumentId& id, const SaveLane lane,
   if (!save_diag::measured(save_diag::Op::Utf8, snapshot.text.size(), [&] { return isValidUtf8(snapshot.text); }, [](bool ok) { return ok ? 1 : 0; })) return Status::InvalidUtf8;
   if (!isUtf8Boundary(snapshot.text, snapshot.cursor_byte) || !isUtf8Boundary(snapshot.text, snapshot.viewport.byte_offset)) return Status::InvalidCursor;
 
+  const bool bound = id == current_id_ &&
+      credential_.mount_epoch == catalog_.boundSession().mount_epoch;
   std::uint64_t generation = 0U;
   if (lane == SaveLane::Protection) {
     const PairPeek old = records_.peekPair(paths::lane(id, lane), RecordKind::Snapshot, kMaxDocumentBytes + 128U);
     if (old.status == Status::Ok || old.status == Status::OkDegraded) generation = old.generation;
-    else if (old.status != Status::NotFound) return old.status;
+    else if (old.status != Status::NotFound && old.status != Status::Corrupt) return old.status;
+    if (bound) generation = std::max(generation, credential_.protection_floor);
     if (generation == std::numeric_limits<std::uint64_t>::max()) return Status::Conflict;
     ++generation;
   } else {
@@ -93,8 +96,21 @@ Status PersistenceService::saveView(const DocumentId& id, const SaveLane lane,
   const draftor::memory::String prefix = encodeSnapshotPrefix(snapshot.text, snapshot.cursor_byte,
                                                   snapshot.viewport);
   const std::string_view parts[2] = {prefix, snapshot.text};
+  if (catalog_.validateSession() != Status::Ok) return Status::SessionChanged;
+  if (bound) {
+    if (lane == SaveLane::Protection) credential_.protection_floor = generation;
+    else {
+      credential_.latest_generation = generation;
+      credential_.uncertain = true;
+    }
+  }
   const Status saved = records_.commitPairParts(paths::lane(id, lane), RecordKind::Snapshot,
                                                 generation, parts, 2U);
+  if (catalog_.validateSession() != Status::Ok) return Status::SessionChanged;
+  if (bound && saved == Status::Ok && lane != SaveLane::Protection) {
+    credential_.reopen_generation = credential_.trusted[lane == SaveLane::Manual] = generation;
+    credential_.uncertain = false;
+  }
   if (saved == Status::Ok && committed_generation) *committed_generation = generation;
   return saved;
 }
@@ -116,6 +132,7 @@ Status PersistenceService::saveInitial(const DocumentId& id, const Snapshot& sna
                                               RecordKind::Snapshot, kMaxDocumentBytes + 128U, bodyCapacity() + 30U);
   if (existing.status == Status::Ok || existing.status == Status::OkDegraded) return Status::Ok;
   if (existing.status != Status::NotFound) {
+    if (existing.status != Status::Corrupt) return existing.status;
     const Status reset = records_.resetUnrecoverablePair(paths::lane(id, SaveLane::Auto),
                                                          RecordKind::Snapshot,
                                                          kMaxDocumentBytes + 128U);
@@ -123,79 +140,162 @@ Status PersistenceService::saveInitial(const DocumentId& id, const Snapshot& sna
   }
   const draftor::memory::String prefix = encodeSnapshotPrefix(snapshot);
   const std::string_view parts[2] = {prefix, snapshot.text};
+  Status status{};
+  const auto next = nextBodyGeneration(id, &status);
+  if (status != Status::Ok) return status;
+  if (catalog_.validateSession() != Status::Ok) return Status::SessionChanged;
   return records_.commitPairParts(paths::lane(id, SaveLane::Auto), RecordKind::Snapshot,
-                                  1U, parts, 2U);
+                                  next, parts, 2U);
 }
 
 LoadResult PersistenceService::loadLane(const DocumentId& id, const SaveLane lane) {
-  const Status session = catalog_.validateSession(); if (session != Status::Ok) return {session};
-  DocumentMetadata meta{}; const Status got = catalog_.get(id, &meta);
-  if (got != Status::Ok && got != Status::OkDegraded) return {got};
-  LoadResult result = decodeLoaded(
-      records_.loadPair(paths::lane(id, lane), RecordKind::Snapshot,
-                        kMaxDocumentBytes + 128U, bodyCapacity() + 30U), sourceForLane(lane));
-  if (result.status == Status::Ok || result.status == Status::OkDegraded) {
-    const PairPeek auto_peek = records_.peekPair(
-        paths::lane(id, SaveLane::Auto), RecordKind::Snapshot,
-        kMaxDocumentBytes + 128U);
-    const PairPeek manual_peek = records_.peekPair(
-        paths::lane(id, SaveLane::Manual), RecordKind::Snapshot,
-        kMaxDocumentBytes + 128U);
-    result.latest_body_generation = std::max(
-        (auto_peek.status == Status::Ok ||
-         auto_peek.status == Status::OkDegraded)
-            ? auto_peek.generation : 0U,
-        (manual_peek.status == Status::Ok ||
-         manual_peek.status == Status::OkDegraded)
-            ? manual_peek.generation : 0U);
+  return selectBody(id, &lane);
+}
+
+LoadResult PersistenceService::recoveryCopy(const DocumentId& id, SaveLane lane, bool previous) {
+  if (id!=current_id_ || catalog_.validateSession()!=Status::Ok) return {Status::SessionChanged};
+  auto read=records_.loadPair(paths::lane(id,lane),RecordKind::Snapshot,
+      kMaxDocumentBytes+30U, bodyCapacity()+30U, previous);
+  if (catalog_.validateSession()!=Status::Ok) return {Status::SessionChanged};
+  return decodeLoaded(std::move(read),sourceForLane(lane));
+}
+
+Status PersistenceService::identifyManualReplacement(
+    const Snapshot& newest, const Snapshot& previous, ManualReplacement& out) {
+  const auto head = records_.peekPair(paths::lane(current_id_, SaveLane::Manual),
+                                      RecordKind::Snapshot, bodyCapacity() + 30U);
+  if (catalog_.validateSession() != Status::Ok) return Status::SessionChanged;
+  if (head.status != Status::Ok) return head.status == Status::OkDegraded
+      ? Status::StaleToken : head.status;
+  if (!head.other_header_valid || head.generation != newest.generation ||
+      previous.generation >= newest.generation) return Status::StaleToken;
+  auto header = [](const Snapshot& s) {
+    const auto prefix = encodeSnapshotPrefix(s.text.size(), s.text_crc32,
+                                             s.cursor_byte, s.viewport);
+    const std::string_view parts[] = {prefix, s.text};
+    return RecordHeader{s.generation, static_cast<std::uint32_t>(prefix.size() + s.text.size()),
+                        crc32Parts(parts, 2)};
+  };
+  out = {header(newest), header(previous), head.selected_slot};
+  const auto& receipt = credential_.retry;
+  if (receipt.generation && (receipt.generation != out.target.generation ||
+      receipt.slot != out.slot || receipt.crc != out.target.payload_crc))
+    return Status::StaleToken;
+  return Status::Ok;
+}
+
+void PersistenceService::checkManualGap(Status position,const EditorPort& editor) {
+  // A newer MANUAL with no matching position is a recoverable candidate,
+  // not evidence that an acknowledgement was ever shown. Ordinary pairs
+  // with a matching POSITION never take this branch.
+  if (credential_.source!=RestoreSource::Manual || position==Status::Ok ||
+      position==Status::OkDegraded || !credential_.original_view) return;
+  const auto head=records_.peekPair(paths::lane(current_id_,SaveLane::Manual),
+                                    RecordKind::Snapshot,bodyCapacity()+30U);
+  if (head.status!=Status::Ok && head.status!=Status::OkDegraded) {
+    credential_.manual_gap=true;
+    return;
   }
-  return result;
+  if (!head.other_header_valid || head.generation!=credential_.generation) return;
+  const auto older=recoveryCopy(current_id_,SaveLane::Manual,true);
+  if (older.status==Status::NotFound || older.status==Status::Corrupt) return;
+  credential_.manual_gap=true;
+  if (older.status!=Status::Ok && older.status!=Status::OkDegraded) return;
+  EditorView view{};
+  if (editor.capture(&view)!=Status::Ok) return;
+  const auto prefix=encodeSnapshotPrefix(view.text,view.cursor_byte,view.viewport);
+  const std::string_view parts[]={prefix,view.text};
+  credential_.retry={head.generation,editor.revision(),crc32Parts(parts,2),head.selected_slot,false};
+  credential_.manual_gap=false;
 }
 
 LoadResult PersistenceService::loadLatest(const DocumentId& id) {
-  const Status session = catalog_.validateSession(); if (session != Status::Ok) return {session};
-  DocumentMetadata meta{}; const Status got = catalog_.get(id, &meta);
-  if (got != Status::Ok && got != Status::OkDegraded) return {got};
-  const PairPeek auto_peek = records_.peekPair(paths::lane(id, SaveLane::Auto), RecordKind::Snapshot,
-                                               kMaxDocumentBytes + 128U);
-  const PairPeek manual_peek = records_.peekPair(paths::lane(id, SaveLane::Manual), RecordKind::Snapshot,
-                                                 kMaxDocumentBytes + 128U);
-  const bool auto_ok = auto_peek.status == Status::Ok || auto_peek.status == Status::OkDegraded;
-  const bool manual_ok = manual_peek.status == Status::Ok || manual_peek.status == Status::OkDegraded;
-  const std::uint64_t latest_generation = std::max(
-      auto_ok ? auto_peek.generation : 0U,
-      manual_ok ? manual_peek.generation : 0U);
-  if (auto_ok || manual_ok) {
-    const SaveLane first = auto_ok && (!manual_ok || auto_peek.generation >= manual_peek.generation)
-        ? SaveLane::Auto : SaveLane::Manual;
-    LoadResult selected = decodeLoaded(
-        records_.loadPair(paths::lane(id, first), RecordKind::Snapshot,
-                          kMaxDocumentBytes + 128U, bodyCapacity() + 30U),
-        sourceForLane(first));
-    if (selected.status == Status::Ok || selected.status == Status::OkDegraded) {
-      selected.latest_body_generation = latest_generation;
-      return selected;
-    }
-    if (selected.status == Status::TooLarge) return selected;
-    const bool other_ok = first == SaveLane::Auto ? manual_ok : auto_ok;
-    if (other_ok) {
-      const SaveLane fallback_lane = first == SaveLane::Auto
-          ? SaveLane::Manual : SaveLane::Auto;
-      LoadResult fallback = decodeLoaded(
-          records_.loadPair(paths::lane(id, fallback_lane),
-                            RecordKind::Snapshot,
-                            kMaxDocumentBytes + 128U, bodyCapacity() + 30U),
-          sourceForLane(fallback_lane));
-      if (fallback.status == Status::Ok) fallback.status = Status::OkDegraded;
-      if (fallback.status == Status::OkDegraded) fallback.used_older_slot = true;
-      fallback.latest_body_generation = latest_generation;
-      return fallback;
-    }
-    return selected;
+  return selectBody(id, nullptr);
+}
+
+LoadResult PersistenceService::selectBody(const DocumentId& id, const SaveLane* requested) {
+  auto ok = [](Status s) { return s == Status::Ok || s == Status::OkDegraded; };
+  auto blocked = [&](Status s) {
+    return !ok(s) && s != Status::NotFound && s != Status::Corrupt;
+  };
+  DocumentMetadata meta{};
+  const Status got = catalog_.get(id, &meta);
+  if (!ok(got)) return {got};
+  const auto mount = catalog_.boundSession().mount_epoch;
+  const SaveLane lanes[] = {SaveLane::Auto, SaveLane::Manual};
+  const auto admitted = bodyCapacity() + 30U;
+  PairPeek head[2];
+  auto floor = knownBodyGeneration(id, session_serial_, mount);
+  for (unsigned i = 0; i != 2; ++i) {
+    head[i] = records_.peekPair(paths::lane(id, lanes[i]), RecordKind::Snapshot,
+                                kMaxDocumentBytes + 128U);
+    if (blocked(head[i].status)) return {head[i].status};
+    if (head[i].payload_size > admitted) return {Status::TooLarge};
+    floor = std::max(floor, head[i].generation);
   }
-  if (auto_peek.status == Status::NotFound && manual_peek.status == Status::NotFound) return {Status::NotFound};
-  if (auto_peek.status == Status::Corrupt || manual_peek.status == Status::Corrupt) return {Status::Corrupt};
-  return {auto_peek.status != Status::NotFound ? auto_peek.status : manual_peek.status};
+  auto read = [&](SaveLane lane) {
+    return decodeLoaded(records_.loadPair(paths::lane(id, lane), RecordKind::Snapshot,
+                                          kMaxDocumentBytes + 128U, admitted), sourceForLane(lane));
+  };
+  const bool protection = requested && *requested == SaveLane::Protection;
+  const bool explicit_body = requested && !protection;
+  const unsigned first = explicit_body ? (*requested == SaveLane::Manual) :
+                                         (head[1].generation > head[0].generation);
+  const unsigned other = 1U - first;
+  auto selected = ok(head[first].status) ? read(lanes[first]) : LoadResult{head[first].status};
+  if (blocked(selected.status) || (explicit_body && !ok(selected.status))) return selected;
+  auto reopen = selected.snapshot.generation;
+  bool degraded = head[other].status == Status::Corrupt || head[other].status == Status::OkDegraded;
+  // A header gives an upper bound. A fallback must compete again against
+  // the other lane's complete record, even if its own older slot was usable.
+  if (ok(head[other].status) && head[other].generation >= reopen) {
+    auto alternate = read(lanes[other]);
+    if (blocked(alternate.status)) return alternate;
+    const auto generation = alternate.snapshot.generation;
+    if (generation && generation == reopen && alternate.snapshot.text != selected.snapshot.text) {
+      selected.manual_auto_tie = true;
+      const auto& a = selected.snapshot.text;
+      const auto& b = alternate.snapshot.text;
+      auto& i = selected.divergence_byte;
+      while (i < std::min(a.size(), b.size()) && a[i] == b[i]) ++i;
+      while (i && !isUtf8Boundary(a, i)) --i;
+    }
+    if (!explicit_body && (generation > reopen || (generation == reopen && generation && !other))) {
+      alternate.manual_auto_tie = selected.manual_auto_tie;
+      alternate.divergence_byte = selected.divergence_byte;
+      selected = std::move(alternate);
+      selected.used_older_slot = true;
+      degraded = true;
+    } else if (alternate.status != Status::Ok) degraded = true;
+    reopen = std::max(reopen, generation);
+  }
+  if (protection) {
+    selected = {};
+    selected = read(SaveLane::Protection);
+  } else if (degraded) {
+    if (ok(selected.status)) selected.status = Status::OkDegraded;
+    else if (selected.status == Status::NotFound) selected.status = Status::Corrupt;
+  }
+  if (catalog_.validateSession() != Status::Ok || mount != catalog_.boundSession().mount_epoch)
+    return {Status::SessionChanged};
+  selected.latest_body_generation = std::max(floor, reopen);
+  selected.reopen_generation = reopen;
+  return selected;
+}
+
+Status PersistenceService::refreshReopenGeneration(const DocumentId& id, std::uint64_t* out) {
+  if (!out || id != current_id_ || catalog_.validateSession() != Status::Ok ||
+      credential_.mount_epoch != catalog_.boundSession().mount_epoch) return Status::SessionChanged;
+  if (credential_.uncertain) {
+    // A flush/readback failure during confirmation can leave a complete newer version.
+    const auto result = loadLatest(id);
+    if (result.status != Status::Ok && result.status != Status::OkDegraded) return result.status;
+    credential_.reopen_generation = result.reopen_generation;
+    credential_.latest_generation = result.latest_body_generation;
+    credential_.uncertain = false;
+  }
+  *out = std::max(*out, credential_.reopen_generation);
+  return Status::Ok;
 }
 
 Status PersistenceService::savePosition(const DocumentId& id, const Snapshot& body) {
@@ -214,24 +314,41 @@ Status PersistenceService::savePosition(const DocumentId& id,
   value.body_generation = body_generation; value.text_crc32 = text_crc32;
   value.cursor_byte = cursor_byte; value.viewport = viewport;
   save_diag::Scope diagnostic_span(save_diag::Op::PositionSave);
-  const PairLoad old = save_diag::measuredResult(save_diag::Op::PositionLoad, [&] { return records_.loadPair(paths::position(id), RecordKind::Position, 128U); });
-  std::uint64_t generation = 1U;
-  if (old.status == Status::Ok || old.status == Status::OkDegraded) generation = old.record.generation + 1U;
-  else if (old.status != Status::NotFound && old.status != Status::Corrupt) return old.status;
-  return records_.commitPair(paths::position(id), RecordKind::Position, generation, encodePosition(value));
+  if (catalog_.validateSession() != Status::Ok) return Status::SessionChanged;
+  const auto old = records_.peekPair(paths::position(id), RecordKind::Position, 128U);
+  if (old.status != Status::Ok && old.status != Status::OkDegraded &&
+      old.status != Status::NotFound && old.status != Status::Corrupt) return old.status;
+  const bool bound = id == current_id_ && credential_.mount_epoch == catalog_.boundSession().mount_epoch;
+  const auto maximum = std::max(old.generation, bound ? credential_.position_floor : std::uint64_t{});
+  if (maximum == std::numeric_limits<std::uint64_t>::max()) return Status::Conflict;
+  if (bound) credential_.position_floor = maximum + 1U;
+  if (catalog_.validateSession() != Status::Ok) return Status::SessionChanged;
+  return records_.commitPair(paths::position(id), RecordKind::Position, maximum + 1U, encodePosition(value));
+}
+
+// F7 FIX1: validate the same optional record for open and restore.
+Status PersistenceService::readPosition(const DocumentId& id, const Snapshot& body,
+                                        PositionRecord& value) {
+  const PairLoad loaded = records_.loadPair(paths::position(id), RecordKind::Position, 128U);
+  if (catalog_.validateSession() != Status::Ok) return Status::SessionChanged;
+  if (loaded.status == Status::NotFound) return Status::NotFound;
+  if (loaded.status != Status::Ok && loaded.status != Status::OkDegraded) return loaded.status;
+  const Status decoded = decodePosition(loaded.record.payload, &value); if (decoded != Status::Ok) return decoded;
+  const std::uint32_t body_crc = body.text_crc32 ? body.text_crc32 : crc32(body.text);
+  if (value.document_id != id || value.body_generation != body.generation || value.text_crc32 != body_crc ||
+      !isUtf8Boundary(body.text, value.cursor_byte) || !isUtf8Boundary(body.text, value.viewport.byte_offset)) return Status::Conflict;
+  return loaded.status;
 }
 
 Status PersistenceService::applyPosition(const DocumentId& id, Snapshot* body) {
   if (!body) return Status::Conflict;
-  const PairLoad loaded = records_.loadPair(paths::position(id), RecordKind::Position, 128U);
-  if (loaded.status == Status::NotFound) return Status::NotFound;
-  if (loaded.status != Status::Ok && loaded.status != Status::OkDegraded) return loaded.status;
-  PositionRecord value{}; const Status decoded = decodePosition(loaded.record.payload, &value); if (decoded != Status::Ok) return decoded;
-  const std::uint32_t body_crc = body->text_crc32 ? body->text_crc32 : crc32(body->text);
-  if (value.document_id != id || value.body_generation != body->generation || value.text_crc32 != body_crc ||
-      !isUtf8Boundary(body->text, value.cursor_byte) || !isUtf8Boundary(body->text, value.viewport.byte_offset)) return Status::Conflict;
-  body->cursor_byte = value.cursor_byte; body->viewport = value.viewport;
-  return loaded.status;
+  PositionRecord value{};
+  const Status status = readPosition(id, *body, value);
+  if (status == Status::Ok || status == Status::OkDegraded) {
+    body->cursor_byte = value.cursor_byte;
+    body->viewport = value.viewport;
+  }
+  return status;
 }
 
 void PersistenceService::bindCurrent(const DocumentId& id,
@@ -240,7 +357,14 @@ void PersistenceService::bindCurrent(const DocumentId& id,
                                      const std::uint32_t body_crc32,
                                      const std::uint64_t body_revision,
                                      const std::uint64_t latest_body_generation,
-                                     const RestoreSource body_source) noexcept {
+                                     const RestoreSource body_source,
+                                     const bool original_view,
+                                     const bool manual_shadowed, const std::uint64_t reopen_generation,
+                                     const bool previous_manual) noexcept {
+  // Restore on this mount can change the session serial. It cannot
+  // silently turn an unresolved manual attempt into permission to erase.
+  const bool carry = current_id_==id && credential_.mount_epoch==catalog_.boundSession().mount_epoch &&
+                     manualUnresolved();
   resetJob();
   current_id_ = id;
   session_serial_ = session_serial;
@@ -255,11 +379,20 @@ void PersistenceService::bindCurrent(const DocumentId& id,
     credential_.session_serial = session_serial;
     credential_.mount_epoch = catalog_.boundSession().mount_epoch;
     credential_.generation = body_generation;
+    credential_.reopen_generation = std::max(reopen_generation, body_generation);
+    // F7 + Tab installs an older view, not a newer acknowledgement.
+    // Let the bounded writer prove the current head before it reuses a slot.
+    if ((body_source == RestoreSource::Manual && !previous_manual) ||
+        body_source == RestoreSource::Auto)
+      credential_.trusted[body_source == RestoreSource::Manual] = body_generation;
     credential_.latest_generation = std::max(body_generation,
         latest_body_generation);
     credential_.text_crc32 = body_crc32;
     credential_.body_revision = body_revision;
     credential_.source = body_source;
+    credential_.original_view = original_view;
+    credential_.manual_shadowed = manual_shadowed;
+    credential_.manual_gap = carry;
   }
 }
 void PersistenceService::unbindCurrent() noexcept {
@@ -281,6 +414,10 @@ void PersistenceService::onBodyMutation(
   scheduler_.onDocumentMutation(now_ms);
 }
 void PersistenceService::onPositionChanged(const std::uint32_t now_ms) noexcept {
+  credential_.original_view = false;
+  requirePositionWrite(now_ms);
+}
+void PersistenceService::requirePositionWrite(const std::uint32_t now_ms) noexcept {
   if (current_id_.empty()) return;
   ++position_revision_;
   if (position_revision_ == 0U) ++position_revision_;
@@ -291,6 +428,7 @@ OperationResult PersistenceService::saveCaptured(const std::uint32_t now_ms, con
   if (current_id_.empty()) return {Status::NoCurrentDocument, "identity"};
   if (editor.compositionActive()) return {Status::CompositionActive, "gate"};
   const bool was_pending = scheduler_.pending();
+  const auto captured_position_revision = position_revision_;
   EditorView captured{}; const Status captured_status = save_diag::measuredStatus(save_diag::Op::Capture, [&] { return editor.capture(&captured); });
   save_diag::recorder.capture(captured, captured_status);
   if (captured_status != Status::Ok) return {captured_status, "capture"};
@@ -320,6 +458,8 @@ OperationResult PersistenceService::saveCaptured(const std::uint32_t now_ms, con
       save_diag::Op::BodyCrc, captured.text.size(),
       [&] { return crc32(captured.text); }, [](auto) { return 1; });
   credential_.body_revision = captured.body_revision;
+  credential_.original_view = position_revision_ == captured_position_revision;
+  credential_.manual_shadowed = false;
   credential_.source = lane == SaveLane::Auto
       ? RestoreSource::Auto : RestoreSource::Manual;
   if (lane == SaveLane::Auto) {
@@ -332,14 +472,16 @@ OperationResult PersistenceService::saveCaptured(const std::uint32_t now_ms, con
   }
   if (body_revision_advanced) scheduler_.onDocumentMutation(now_ms);
   save_diag::Phase diagnostic_position_phase(1);
-  const std::uint64_t captured_position_revision = position_revision_;
   const Status position = savePosition(target, generation, credential_.text_crc32,
                                        captured.cursor_byte, captured.viewport);
   save_diag::recorder.position(position);
   if (position == Status::Ok && position_revision_ == captured_position_revision) {
     committed_position_revision_ = captured_position_revision;
   }
-  if (position != Status::Ok) position_changed_ms_ = now_ms;
+  if (position != Status::Ok) {
+    if (!positionDirty()) requirePositionWrite(now_ms);
+    position_changed_ms_ = now_ms;
+  }
   return {position == Status::Ok ? Status::Ok : Status::Partial,
           position == Status::Ok ? "complete" : "position_write", true, false};
 }
@@ -355,6 +497,7 @@ OperationResult PersistenceService::saveCurrentAuto(const std::uint32_t now_ms, 
 
 OperationResult PersistenceService::flushCurrentPosition(EditorPort& editor) {
   if (current_id_.empty()) return {Status::NoCurrentDocument, "identity"};
+  if (olderThanLatest()) return {Status::Conflict, "position_not_current"};
   if (!positionDirty()) return {Status::Ok, "clean"};
   if (editor.compositionActive()) return {Status::CompositionActive, "gate"};
   EditorView captured{};
@@ -427,7 +570,7 @@ void PersistenceService::resetJob() noexcept {
 
 OperationResult PersistenceService::startBodyJob(
     const std::uint32_t now_ms, const AutosaveTrigger trigger,
-    EditorPort& editor, const SaveLane lane) {
+    EditorPort& editor, const SaveLane lane, const ManualReplacement& replacement) {
   if (backgroundSaveActive()) return {Status::Busy, "background_active"};
   if (current_id_.empty()) return {Status::NoCurrentDocument, "identity"};
   const DocumentId target = current_id_;
@@ -448,13 +591,8 @@ OperationResult PersistenceService::startBodyJob(
     snapshot_.reset(draftor::memory::array<char>(buffers_.snapshot_bytes));
     if (!snapshotData()) return {Status::ResourceExhausted, "snapshot_memory"};
   }
-  const bool credential_matches = credential_.id == target &&
-      credential_.session_serial == serial &&
-      credential_.mount_epoch == mount &&
-      credential_.latest_generation != 0U;
-  if (credential_matches &&
-      credential_.latest_generation ==
-          std::numeric_limits<std::uint64_t>::max()) {
+  const auto latest = knownBodyGeneration(target, serial, mount);
+  if (latest == std::numeric_limits<std::uint64_t>::max()) {
     return {Status::Conflict, "generation"};
   }
   const bool diagnostic_recording = save_diag::recorder.begin(
@@ -494,11 +632,9 @@ OperationResult PersistenceService::startBodyJob(
   job_.storage_steps = job_.cpu_steps = job_.write_chunks = 0U;
   job_.max_io_request = 0U;
   post_capture_first_dirty_ms_ = 0U;
-  job_.body_generation = credential_matches
-      ? credential_.latest_generation + 1U : 0U;
-  job_.trusted_body_generation = credential_.valid &&
-      credential_.source == (lane == SaveLane::Manual ? RestoreSource::Manual : RestoreSource::Auto)
-      ? credential_.generation : 0U;
+  job_.body_generation = latest ? latest + 1U : 0U;
+  job_.replacement = replacement;
+  job_.trusted_body_generation = credential_.trusted[lane == SaveLane::Manual];
   job_.diagnostic_recording = diagnostic_recording;
   return {Status::Busy, "background_started"};
 }
@@ -591,13 +727,19 @@ OperationResult PersistenceService::serviceBackgroundJob(
       const Status started = job_.writer.start(
           paths::lane(job_.id, job_.lane), RecordKind::Snapshot,
           job_.body_generation, parts, 2U,
-          storage_.mediumSession(), job_.trusted_body_generation);
+          storage_.mediumSession(), job_.trusted_body_generation,
+          job_.lane == SaveLane::Manual ? &credential_.manual_header : nullptr);
       if (started != Status::Ok) {
         scheduler_.onSaveResult(now_ms, false);
         job_.terminal_status = started;
         job_.terminal_stage = "body_writer_start";
         job_.phase = JobPhase::Finish;
       } else {
+        if (job_.lane==SaveLane::Manual) {
+          job_.writer.trackManual(&credential_.retry,job_.editor_revision,
+              credential_.retry.generation && credential_.retry.generation<credential_.reopen_generation,
+              job_.replacement);
+        }
         job_.phase = JobPhase::ServiceBodyWriter;
       }
       return {Status::Busy, "body_writer_start"};
@@ -612,6 +754,14 @@ OperationResult PersistenceService::serviceBackgroundJob(
                                     job_.writer.maxIoRequest());
       if (job_.writer.status() != Status::Ok) {
         scheduler_.onSaveResult(now_ms, false);
+        // Flush, close or readback can fail after the new header reached
+        // storage. Reserve its number for the next attempt, without moving
+        // the acknowledged generation, source, revision or dirty flags.
+        if (job_.writer.generation() && jobIdentityValid()) {
+          credential_.uncertain = true;
+          credential_.latest_generation = std::max(credential_.latest_generation,
+                                                   job_.writer.generation());
+        }
         job_.terminal_status = job_.writer.status();
         job_.terminal_stage = "body_write";
         job_.phase = JobPhase::Finish;
@@ -623,21 +773,30 @@ OperationResult PersistenceService::serviceBackgroundJob(
       return {Status::Busy, "body_writer_complete", job_.body_committed};
     }
     case JobPhase::AcknowledgeBody: {
+      if (job_.lane==SaveLane::Manual) allowManualReplacement();
       editor.onBodyCommitted(job_.body_revision, job_.lane);
       credential_.valid = true;
       credential_.id = job_.id;
       credential_.session_serial = job_.session_serial;
       credential_.mount_epoch = job_.mount_epoch;
       credential_.generation = job_.body_generation;
-      credential_.latest_generation = job_.body_generation;
+      credential_.latest_generation = credential_.reopen_generation = job_.body_generation;
+      credential_.trusted[job_.lane == SaveLane::Manual] = job_.body_generation;
+      credential_.uncertain = false;
       credential_.text_crc32 = job_.body_crc32;
       credential_.body_revision = job_.body_revision;
+      credential_.original_view = position_revision_ == job_.position_revision;
+      credential_.manual_shadowed = false;
       credential_.source = job_.lane == SaveLane::Manual ? RestoreSource::Manual : RestoreSource::Auto;
       const bool newer_dirty = editor.bodyRevision() != job_.body_revision;
       scheduler_.onSaveResult(
           now_ms, true, newer_dirty,
           post_capture_first_dirty_ms_ != 0U
               ? post_capture_first_dirty_ms_ : now_ms);
+      if (!positionDirty() && position_revision_ == job_.position_revision) {
+        requirePositionWrite(now_ms);
+        job_.position_revision = position_revision_;
+      }
       job_.phase = JobPhase::BuildPosition;
       return {Status::Busy, "body_ack", true};
     }
@@ -654,9 +813,10 @@ OperationResult PersistenceService::serviceBackgroundJob(
     }
     case JobPhase::StartPositionWriter: {
       const std::string_view part = job_.position_payload;
-      const Status started = job_.writer.start(
-          paths::position(job_.id), RecordKind::Position, 0U,
-          &part, 1U, storage_.mediumSession());
+      const auto floor = credential_.position_floor;
+      const Status started = floor == std::numeric_limits<std::uint64_t>::max() ? Status::Conflict : job_.writer.start(
+          paths::position(job_.id), RecordKind::Position, floor ? floor + 1U : 0U,
+          &part, 1U, storage_.mediumSession(), 0U, &credential_.position_header);
       if (started != Status::Ok) {
         save_diag::recorder.position(started);
         job_.terminal_status = job_.body_committed ? Status::Partial : started;
@@ -676,6 +836,7 @@ OperationResult PersistenceService::serviceBackgroundJob(
       job_.write_chunks += job_.writer.writeChunks();
       job_.max_io_request = std::max(job_.max_io_request,
                                     job_.writer.maxIoRequest());
+      credential_.position_floor = std::max(credential_.position_floor, job_.writer.generation());
       if (job_.writer.status() != Status::Ok) {
         save_diag::recorder.position(job_.writer.status());
         job_.terminal_status = job_.body_committed
@@ -711,8 +872,19 @@ OperationResult PersistenceService::finishBackgroundJob(
   if (job_.terminal_status == Status::Ok) {
     result = {Status::Ok, "complete", job_.body_committed, false};
   }
-  if (!job_.position_committed && positionDirty()) {
-    position_changed_ms_ = now_ms;
+  if (!job_.position_committed) {
+    if (positionDirty()) {
+      position_changed_ms_ = now_ms;
+    } else if (identity_same && job_.body_committed && credential_.valid &&
+               credential_.generation == job_.body_generation &&
+               credential_.text_crc32 == job_.body_crc32 &&
+               credential_.body_revision == job_.body_revision &&
+               editor.bodyRevision() == job_.body_revision &&
+               credential_.original_view && position_revision_ == job_.position_revision) {
+      // A clean revision only certified POSITION for the previous body.
+      // Keep the captured view intact and let the normal idle writer retry.
+      requirePositionWrite(now_ms);
+    }
   }
   if (job_.diagnostic_recording) {
     save_diag::recorder.cooperative(
@@ -753,7 +925,7 @@ OperationResult PersistenceService::tick(const std::uint32_t now_ms,
   if (trigger != AutosaveTrigger::None) {
     return startBodyJob(now_ms, trigger, editor);
   }
-  if (positionDirty() && !scheduler_.pending() && can_save &&
+  if (positionDirty() && !olderThanLatest() && !scheduler_.pending() && can_save &&
       static_cast<std::uint32_t>(now_ms - position_changed_ms_) >= 5000U) {
     const OperationResult started = startPositionJob(now_ms, editor);
     if (!started) position_changed_ms_ = now_ms;

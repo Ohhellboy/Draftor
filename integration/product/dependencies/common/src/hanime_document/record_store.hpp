@@ -30,6 +30,7 @@ struct PairLoad {
   Record record{};
   bool used_older_slot = false;
   bool had_invalid_slot = false;
+  std::uint64_t highest_generation = 0;
 };
 
 struct PairPeek {
@@ -46,6 +47,21 @@ struct RecordHeader {
   std::uint32_t payload_crc = 0;
 };
 
+// Ok alone authenticates only the header. Busy requests a payload proof.
+struct SlotEvidence {
+  Status status = Status::NotFound;
+  RecordHeader header{};
+  bool complete = false;
+};
+struct WritePlan {
+  Status status;
+  std::uint8_t slot = 0;
+  std::uint64_t maximum = 0;
+};
+WritePlan planWrite(const SlotEvidence (&slots)[2]);
+std::size_t recordLimit(std::string_view base, RecordKind kind);
+Status validateRecord(std::string_view base, RecordKind kind, std::string_view bytes);
+
 class RecordStore {
  public:
   inline static constexpr std::size_t kHeaderBytes = 32U;
@@ -54,19 +70,22 @@ class RecordStore {
   PairLoad loadPair(std::string_view base,
                     RecordKind kind,
                     std::size_t max_payload,
-                    std::size_t admitted_payload = static_cast<std::size_t>(-1));
+                    std::size_t admitted_payload = static_cast<std::size_t>(-1),
+                    bool previous = false);
   PairPeek peekPair(std::string_view base,
                     RecordKind kind,
                     std::size_t max_payload);
   Status commitPair(std::string_view base,
                     RecordKind kind,
                     std::uint64_t generation,
-                    std::string_view payload);
+                    std::string_view payload, std::uint64_t* actual = nullptr,
+                    std::uint64_t* attempted = nullptr);
   Status commitPairParts(std::string_view base,
                          RecordKind kind,
                          std::uint64_t generation,
                          const std::string_view* payload_parts,
-                         std::size_t part_count);
+                         std::size_t part_count, std::uint64_t* actual = nullptr,
+                         std::uint64_t* attempted = nullptr);
   // Only for a caller-owned unfinished create/migration target whose ID was
   // collision-checked before publication. Never use this to repair an
   // established document: a corrupt record must remain diagnosable there.

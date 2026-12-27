@@ -21,7 +21,7 @@ void CooperativeHeaderReader::start(StoragePort& storage, draftor::memory::Strin
   read_status_ = Status::NotFound;
   after_close_status_ = Status::Ok;
   header_ = {};
-  wanted_ = 0U;
+  file_size_ = wanted_ = 0U;
   at_ = 0U;
   last_step_storage_ = false;
 }
@@ -81,6 +81,7 @@ bool CooperativeHeaderReader::service() {
         after_close_status_ = result.status;
         state_ = State::Close;
       } else {
+        file_size_ = result.value;
         wanted_ = std::min(result.value, bytes_.size());
         state_ = wanted_ == 0U ? State::Close : State::Read;
       }
@@ -122,7 +123,8 @@ Status CooperativeRecordWriter::start(
     draftor::memory::String base, const RecordKind kind,
     const std::uint64_t requested_generation,
     const std::string_view* payload_parts, const std::size_t part_count,
-    const MediumSession session, const std::uint64_t trusted_generation) {
+    const MediumSession session, const std::uint64_t trusted_generation,
+    InterruptedHeader* first_write) {
   if (active() || base.empty() || session.mount_epoch == 0U ||
       !session.available || (payload_parts == nullptr && part_count != 0U) ||
       part_count > payload_parts_.size()) {
@@ -140,6 +142,10 @@ Status CooperativeRecordWriter::start(
   kind_ = kind;
   requested_generation_ = requested_generation;
   trusted_generation_ = trusted_generation;
+  receipt_=nullptr;
+  replacement_=nullptr;
+  checking_retry_=rewrite_same_=false;
+  first_write_ = first_write;
   generation_ = 0U;
   session_ = session;
   payload_size_ = total;
@@ -149,9 +155,9 @@ Status CooperativeRecordWriter::start(
   payload_crc_ = 0U;
   crc_part_ = crc_offset_ = io_part_ = io_offset_ = 0U;
   storage_steps_ = cpu_steps_ = write_chunks_ = max_io_request_ = 0U;
-  slot_status_[0] = slot_status_[1] = Status::NotFound;
-  slot_read_status_[0] = slot_read_status_[1] = Status::NotFound;
-  slot_header_[0] = slot_header_[1] = {};
+  slots_[0]=slots_[1]={};
+  retry_[0]=retry_[1]=probe_retry_=false;
+  if (total>recordLimit(base_,kind_)) return Status::TooLarge;
   status_ = Status::Ok;
   deferred_failure_ = Status::Ok;
   directory_planned_=false;
@@ -231,6 +237,66 @@ OperationResult CooperativeRecordWriter::working(
   return {Status::Busy, stage};
 }
 
+// Authenticate the reopened header, then the payload in bounded blocks.
+Status CooperativeRecordWriter::checkBlock() {
+  const auto& h=slots_[probe_slot_].header;
+  const auto* b=verify_buffer_.data();
+  const std::string_view block(reinterpret_cast<const char*>(b),probe_need_);
+  if (!probed_) {
+    RecordHeader actual;
+    if (RecordStore::decodeHeader(block,kind_,recordLimit(base_,kind_),&actual)!=Status::Ok ||
+        actual.generation!=h.generation || actual.payload_size!=h.payload_size ||
+        actual.payload_crc!=h.payload_crc) return Status::IoError;
+    probed_=RecordStore::kHeaderBytes;
+    if (!h.payload_size) return Status::Corrupt;
+    prefix_status_=Status::Ok;
+    probe_need_=kind_==RecordKind::Snapshot?std::min<std::size_t>(30U,h.payload_size):h.payload_size;
+    return probe_need_>kChunkBytes?Status::TooLarge:Status::Busy;
+  }
+  crcUpdate(&running_crc_,b,probe_need_);
+  if (kind_!=RecordKind::Snapshot || h.payload_size<30U) {
+    if (~running_crc_!=h.payload_crc) return Status::Corrupt;
+    return validateRecord(base_,kind_,block);
+  }
+  if (probed_==RecordStore::kHeaderBytes) {
+    auto u32=[&](unsigned i){return std::uint32_t(b[i])|(std::uint32_t(b[i+1])<<8)|
+      (std::uint32_t(b[i+2])<<16)|(std::uint32_t(b[i+3])<<24);};
+    // Only the authenticated outer length controls reads. Unsupported
+    // version/size requires a valid payload CRC, just like loadPair().
+    if (b[0]!=1U) prefix_status_=Status::UnsupportedVersion;
+    else if (u32(26)>kMaxDocumentBytes) prefix_status_=Status::TooLarge;
+    else {
+      cursor_=u32(1); anchor_=u32(9); expected_crc_=u32(22);
+      if (u32(26)!=h.payload_size-30U || u32(5) || u32(13) || b[17]>1U ||
+          cursor_>u32(26) || anchor_>u32(26)) prefix_status_=Status::Corrupt;
+    }
+    text_crc_=UINT32_MAX; utf_left_=0;
+  } else if (prefix_status_==Status::Ok) {
+    crcUpdate(&text_crc_,b,probe_need_);
+    for (std::size_t i=0;i<probe_need_;++i) {
+      const auto c=b[i];
+      if (utf_left_) {
+        const auto offset=probed_+i-RecordStore::kHeaderBytes-30U;
+        if ((c&0xC0)!=0x80 || offset==cursor_ || offset==anchor_) return Status::Corrupt;
+        utf_code_=(utf_code_<<6)|(c&63);
+        if (!--utf_left_ && (utf_code_<utf_min_ || utf_code_>0x10FFFF ||
+            (utf_code_>=0xD800 && utf_code_<=0xDFFF))) return Status::Corrupt;
+      } else if (c>=0x80) {
+        if (c<0xC2 || c>0xF4) return Status::Corrupt;
+        utf_left_=c<0xE0?1:c<0xF0?2:3;
+        utf_min_=utf_left_==1?0x80:utf_left_==2?0x800:0x10000;
+        utf_code_=c & (63U >> utf_left_);
+      }
+    }
+  }
+  probed_+=probe_need_;
+  probe_need_=std::min<std::size_t>(kChunkBytes,RecordStore::kHeaderBytes+h.payload_size-probed_);
+  if (probe_need_) return Status::Busy;
+  if (~running_crc_!=h.payload_crc) return Status::Corrupt;
+  if (prefix_status_!=Status::Ok) return prefix_status_;
+  return !utf_left_ && ~text_crc_==expected_crc_ ? Status::Ok : Status::Corrupt;
+}
+
 OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
   if (!active()) return {status_, state_ == State::Done ? "complete" : "idle",
                          status_ == Status::Ok};
@@ -274,83 +340,141 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
       ++cpu_steps_;
       return working("header_deferred");
     case State::PeekAStart:
-      header_reader_.start(storage, base_ + ".A", kind_,
-                           std::numeric_limits<std::uint32_t>::max(), session_);
-      state_ = State::PeekA;
+    case State::PeekBStart: {
+      const bool second=state_==State::PeekBStart;
+      header_reader_.start(storage,base_+(second?".B":".A"),kind_,recordLimit(base_,kind_),session_);
+      state_=second?State::PeekB:State::PeekA;
       ++cpu_steps_;
-      return working("peek_a_start");
+      return working(second?"peek_b_start":"peek_a_start");
+    }
     case State::PeekA:
+    case State::PeekB: {
+      const unsigned i=state_==State::PeekB;
       header_reader_.service();
-      if (header_reader_.lastStepWasStorage()) ++storage_steps_;
-      else ++cpu_steps_;
+      if (header_reader_.lastStepWasStorage()) ++storage_steps_; else ++cpu_steps_;
       if (!header_reader_.active()) {
-        slot_status_[0] = header_reader_.status();
-        slot_read_status_[0] = header_reader_.readStatus();
-        slot_header_[0] = header_reader_.header();
-        state_ = State::PeekBStart;
-      }
-      return working("peek_a");
-    case State::PeekBStart:
-      header_reader_.start(storage, base_ + ".B", kind_,
-                           std::numeric_limits<std::uint32_t>::max(), session_);
-      state_ = State::PeekB;
-      ++cpu_steps_;
-      return working("peek_b_start");
-    case State::PeekB:
-      header_reader_.service();
-      if (header_reader_.lastStepWasStorage()) ++storage_steps_;
-      else ++cpu_steps_;
-      if (!header_reader_.active()) {
-        slot_status_[1] = header_reader_.status();
-        slot_read_status_[1] = header_reader_.readStatus();
-        slot_header_[1] = header_reader_.header();
-        state_ = State::SelectSlot;
-      }
-      return working("peek_b");
-    case State::SelectSlot: {
-      const bool valid[2] = {slot_status_[0] == Status::Ok,
-                             slot_status_[1] == Status::Ok};
-      std::uint8_t selected = 0U;
-      bool have_selected = false;
-      if (valid[0] || valid[1]) {
-        const bool trusted[2] = {
-            valid[0] && trusted_generation_ != 0U &&
-                slot_header_[0].generation == trusted_generation_,
-            valid[1] && trusted_generation_ != 0U &&
-                slot_header_[1].generation == trusted_generation_};
-        if (trusted_generation_ != 0U && !trusted[0] && !trusted[1]) {
-          fail(Status::Conflict, false);
-          return {status_, "trusted_slot"};
+        auto& slot=slots_[i];
+        slot.status=header_reader_.status();
+        slot.header=header_reader_.header();
+        if (slot.status==Status::IoError && !retry_[i]) {
+          retry_[i]=true; state_=i?State::PeekBStart:State::PeekAStart;
+        } else {
+          if (slot.status==Status::Ok && header_reader_.fileSize()!=RecordStore::kHeaderBytes+slot.header.payload_size)
+            slot.status=Status::Corrupt;
+          if (!i && first_write_ && slot.status==Status::Corrupt && header_reader_.readStatus()==Status::Ok &&
+              first_write_->size < first_write_->bytes.size()) {
+            if (!first_write_->matches(header_reader_.prefix())) {
+              fail(Status::Conflict,false);
+              return {status_,"first_header_changed"};
+            }
+            slot.status=Status::NotFound;
+          }
+          state_=i?State::SelectSlot:State::PeekBStart;
         }
-        selected = trusted[0] || trusted[1]
-            ? (trusted[0] ? 0U : 1U)
-            : (valid[0] && valid[1]
-                ? (slot_header_[0].generation >= slot_header_[1].generation
-                       ? 0U : 1U)
-                : (valid[0] ? 0U : 1U));
-        have_selected = true;
+      }
+      return working(i?"peek_b":"peek_a");
+    }
+    case State::ProbeOpen:
+      io=storage.cooperativeOpen(base_+(probe_slot_?".B":".A"),CooperativeOpenMode::Read);
+      ++storage_steps_;
+      if (io.status==Status::Ok) state_=State::ProbeSize;
+      else if (io.status==Status::IoError && !probe_retry_) probe_retry_=true;
+      else fail(io.status==Status::NotFound?Status::IoError:io.status,false);
+      return working("preserve_open");
+    case State::ProbeSize:
+      io=storage.cooperativeSize(); ++storage_steps_;
+      if (io.status!=Status::Ok || io.value!=RecordStore::kHeaderBytes+slots_[probe_slot_].header.payload_size) {
+        deferred_failure_=io.status==Status::Ok?Status::IoError:io.status;
+        state_=State::ProbeClose;
       } else {
-        Status failure = Status::Corrupt;
-        if (slot_read_status_[0] == Status::MediaUnavailable ||
-            slot_read_status_[1] == Status::MediaUnavailable) failure = Status::MediaUnavailable;
-        else if (slot_read_status_[0] == Status::SessionChanged ||
-                 slot_read_status_[1] == Status::SessionChanged) failure = Status::SessionChanged;
-        else if (slot_read_status_[0] == Status::IoError ||
-                 slot_read_status_[1] == Status::IoError) failure = Status::IoError;
-        else if (slot_status_[0] == Status::UnsupportedVersion ||
-                 slot_status_[1] == Status::UnsupportedVersion) failure = Status::UnsupportedVersion;
-        else if (slot_status_[0] == Status::TooLarge ||
-                 slot_status_[1] == Status::TooLarge) failure = Status::TooLarge;
-        else if (slot_read_status_[0] == Status::NotFound &&
-                 slot_read_status_[1] == Status::NotFound) failure = Status::NotFound;
-        if (failure != Status::NotFound) {
-          fail(failure, false);
-          return {status_, "slot_select"};
-        }
+        probe_at_=probed_=0; probe_need_=RecordStore::kHeaderBytes;
+        running_crc_=UINT32_MAX; state_=State::ProbeRead;
       }
-      const std::uint64_t maximum = have_selected
-          ? slot_header_[selected].generation : 0U;
-      if (requested_generation_ == 0U) {
+      return working("preserve_size");
+    case State::ProbeRead: {
+      const auto count=probe_need_-probe_at_;
+      io=storage.cooperativeRead(verify_buffer_.data()+probe_at_,count);
+      ++storage_steps_; max_io_request_=std::max(max_io_request_,count);
+      if (io.status!=Status::Ok || !io.count || io.count>count) {
+        deferred_failure_=io.status==Status::Ok?Status::IoError:io.status;
+        state_=State::ProbeClose;
+      } else if ((probe_at_+=io.count)==probe_need_) state_=State::ProbeCheck;
+      return working("preserve_read");
+    }
+    case State::ProbeCheck:
+      ++cpu_steps_; deferred_failure_=checkBlock(); probe_at_=0;
+      state_=deferred_failure_==Status::Busy?State::ProbeRead:State::ProbeClose;
+      return working("preserve_check");
+    case State::ProbeClose: {
+      io=storage.cooperativeClose(); ++storage_steps_;
+      const auto st=io.status==Status::Ok?deferred_failure_:io.status;
+      deferred_failure_=Status::Ok;
+      if (st==Status::IoError && !probe_retry_) { probe_retry_=true; state_=State::ProbeOpen; }
+      else if (st==Status::Ok || st==Status::Corrupt) {
+        slots_[probe_slot_].status=st;
+        slots_[probe_slot_].complete=st==Status::Ok;
+        state_=State::SelectSlot;
+      } else fail(st,false);
+      return working("preserve_close");
+    }
+    case State::SelectSlot: {
+      for (unsigned i=0;i<2;++i) {
+        auto& slot=slots_[i];
+        if (!replacement_ && slot.status==Status::Ok && trusted_generation_ && slot.header.generation==trusted_generation_ &&
+            slots_[1-i].header.generation!=trusted_generation_) slot.complete=true;
+      }
+      // A fully written, unacknowledged MANUAL is not permission to
+      // truncate the previous point. Recheck all bytes before doing I/O
+      // to the existing file, and never fall through to another slot.
+      const bool retry=!replacement_ && receipt_ && receipt_->generation;
+      auto plan=planWrite(slots_);
+      if (replacement_) {
+        // Consent is single-use and names one slot. Re-prove both complete
+        // payloads after Enter. Never redirect this write to the survivor.
+        const auto target = replacement_->slot;
+        if (target > 1 || slots_[0].status != Status::Ok || slots_[1].status != Status::Ok ||
+            !ManualReplacement::matches(slots_[target].header, replacement_->target) ||
+            !ManualReplacement::matches(slots_[1-target].header, replacement_->retained) ||
+            replacement_->retained.generation >= replacement_->target.generation) {
+          fail(Status::StaleToken, false);
+          return {status_, "replacement_changed"};
+        }
+        if (!slots_[1-target].complete || !slots_[target].complete) {
+          probe_slot_ = slots_[1-target].complete ? target : 1-target;
+          state_ = State::ProbeOpen;
+          ++cpu_steps_;
+          return working("replacement_check");
+        }
+        plan = {Status::Ok, target, plan.maximum};
+      } else if (retry && (plan.status==Status::Ok || plan.status==Status::Busy)) {
+        const auto& slot=slots_[receipt_->slot];
+        if (slot.status!=Status::Ok || slot.header.generation!=receipt_->generation ||
+            slot.header.generation!=plan.maximum || slot.header.payload_crc!=receipt_->crc ||
+            payload_crc_!=receipt_->crc || slot.header.payload_size!=payload_size_ ||
+            receipt_->revision!=revision_) {
+          fail(Status::Conflict,false);
+          return {status_,"manual_changed"};
+        }
+        plan={Status::Ok,receipt_->slot,plan.maximum};
+        checking_retry_=true;
+      }
+      // Proving the candidate's format must never revoke the point that
+      // this session already acknowledged. Both files may now be readable.
+      if (!replacement_ && !retry && plan.status==Status::Ok && trusted_generation_ &&
+          slots_[plan.slot].complete && slots_[plan.slot].header.generation==trusted_generation_ &&
+          slots_[1-plan.slot].complete && slots_[1-plan.slot].header.generation!=trusted_generation_)
+        plan.slot=1-plan.slot;
+      const bool guard=!retry && kind_==RecordKind::Snapshot && plan.status==Status::Ok &&
+          slots_[plan.slot].status==Status::Ok && !slots_[plan.slot].complete;
+      if (plan.status==Status::Busy || guard) {
+        probe_slot_=plan.slot; state_=State::ProbeOpen; ++cpu_steps_;
+        return working("preserve_slot");
+      }
+      if (plan.status!=Status::Ok) {fail(plan.status,false);return {status_,"slot_select"};}
+      const auto maximum=plan.maximum;
+      if (maximum) first_write_=nullptr;
+      if (retry) generation_=receipt_->generation;
+      else if (requested_generation_ == 0U) {
         if (maximum == std::numeric_limits<std::uint64_t>::max()) {
           fail(Status::Conflict, false);
           return {status_, "generation"};
@@ -363,8 +487,7 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
         }
         generation_ = requested_generation_;
       }
-      const std::uint8_t target = have_selected
-          ? static_cast<std::uint8_t>(1U - selected) : 0U;
+      const auto target=plan.slot;
       target_path_ = base_ + (target == 0U ? ".A" : ".B");
       header_ = RecordStore::encodeHeader(kind_, generation_, payload_size_,
                                           payload_crc_);
@@ -379,7 +502,8 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
       expected_size_ = header_.size() + payload_size_;
       parent_path_ = parentPath();
       directory_scan_ = 1U;
-      state_ = storage.writesTruncate() ? State::WriteOpen : State::DirectoryPlan;
+      state_ = checking_retry_ ? State::VerifyOpen :
+          (storage.writesTruncate() ? State::WriteOpen : State::DirectoryPlan);
       ++cpu_steps_;
       return working("slot_selected");
     }
@@ -439,13 +563,16 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
       else state_ = State::WriteOpen;
       return working("target_remove");
     case State::WriteOpen:
-      io = storage.cooperativeOpen(target_path_, CooperativeOpenMode::Write);
+      io = storage.cooperativeOpen(target_path_, rewrite_same_ ? CooperativeOpenMode::RewriteSame : CooperativeOpenMode::Write);
       ++storage_steps_;
       // Fast path matches synchronous writeParts: existing parents need no
       // directory probes. One failed open may create missing parents, once.
-      if(io.status!=Status::Ok&&storage.writesTruncate()&&!directory_planned_){state_=State::DirectoryPlan;}
+      if(io.status!=Status::Ok&&!rewrite_same_&&storage.writesTruncate()&&!directory_planned_){state_=State::DirectoryPlan;}
       else if (io.status != Status::Ok) fail(io.status, false);
       else {
+        // A stale confirmation or failed open must not consume the old
+        // receipt. Opening this exact target supersedes that attempt.
+        if (replacement_) *receipt_ = {};
         io_part_ = io_offset_ = 0U;
         state_ = State::Write;
       }
@@ -453,6 +580,8 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
     case State::Write: {
       advancePart(&io_part_, &io_offset_);
       if (io_part_ > payload_part_count_) {
+        if (receipt_) *receipt_={generation_,revision_,payload_crc_,
+            std::uint8_t(target_path_.back()=='B'),false};
         state_ = State::Flush;
         ++cpu_steps_;
         return working("write_complete");
@@ -466,6 +595,13 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
       ++storage_steps_;
       ++write_chunks_;
       max_io_request_ = std::max(max_io_request_, count);
+      if (first_write_ && io_part_ == 0U) {
+        first_write_->size = first_write_->bytes.size();
+        if (io.status == Status::IoError && io.count < count && count == first_write_->bytes.size()) {
+          std::memcpy(first_write_->bytes.data(), part.data(), io.count);
+          first_write_->size = io.count;
+        }
+      }
       if (io.status != Status::Ok || io.count != count) {
         fail(io.status == Status::Ok ? Status::IoError : io.status, true);
       } else {
@@ -483,7 +619,10 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
       io = storage.cooperativeClose();
       ++storage_steps_;
       if (io.status != Status::Ok) fail(io.status, false);
-      else state_ = State::VerifyOpen;
+      else {
+        if (receipt_) receipt_->closed=true; // all data, flush and close succeeded
+        state_ = State::VerifyOpen;
+      }
       return working("write_close");
     case State::VerifyOpen:
       io = storage.cooperativeOpen(target_path_, CooperativeOpenMode::Read);
@@ -554,6 +693,26 @@ OperationResult CooperativeRecordWriter::service(StoragePort& storage) {
       ++storage_steps_;
       if (io.status != Status::Ok) deferred_failure_ = io.status;
       state_ = deferred_failure_ == Status::Ok ? State::Finish : State::Done;
+      if (checking_retry_ && state_==State::Finish) {
+        checking_retry_=false;
+        // A read alone can finish only a previously synced and closed write.
+        if (promote_) {
+          // A later acknowledged AUTO already has the exact same revision.
+          // Renumber the proved duplicate, never the older MANUAL slot.
+          if (requested_generation_<=generation_) {
+            fail(Status::Conflict,false);
+            return {status_,"manual_order"};
+          }
+          generation_=requested_generation_;
+          header_=RecordStore::encodeHeader(kind_,generation_,payload_size_,payload_crc_);
+          record_parts_[0]=header_;
+          *receipt_={}; // the newer AUTO also protects this body
+        }
+        if (promote_ || !receipt_->closed) {
+          rewrite_same_=true;
+          state_=State::WriteOpen;
+        }
+      }
       status_ = deferred_failure_;
       return working("verify_close");
     case State::Finish:

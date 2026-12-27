@@ -17,6 +17,8 @@ struct LayoutConfig {
   std::uint16_t candidate_bar_height_px = 32;
   CodepointAdvance codepoint_advance = nullptr;
   const void* codepoint_advance_context = nullptr;
+  // Modified 2026-12-25: opt in only for the matched28 horizontal document.
+  bool body_quotes = false;
 };
 
 struct Placement {
@@ -136,6 +138,13 @@ class LayoutEngine {
                                     std::size_t cursor_byte,
                                     CaretAffinity affinity =
                                         CaretAffinity::Downstream) const noexcept;
+  // An edit may change a preceding soft break. In the pinned body font
+  // even compressed cells advance >=4 px per UTF-8 byte. Include one
+  // overflowing scalar, its neighbour and the apostrophe context.
+  std::size_t wrapDependencyBytes() const noexcept {
+    return config_.body_quotes ? config_.width_px / 4U + 12U : 0U;
+  }
+
   // Stage C bounded variants.  The supplied anchor must have been produced by
   // this LayoutEngine for the same text flow.  They never inspect bytes before
   // the anchor and expose the visited-byte count for scaling gates.

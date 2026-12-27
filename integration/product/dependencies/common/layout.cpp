@@ -154,14 +154,105 @@ void emit(LayoutResult& result, Placement placement, Placement* output,
   ++result.placements_required;
 }
 
+// Modified 2026-12-25: C spacing is confined to horizontal body flow.
+// Choose the final soft break before emitting any cell. In particular a
+// terminal half cell must become full again if more text fits after it.
+bool point(std::uint32_t c) noexcept {
+  return c == 0xff0c || c == 0x3002 || c == 0x3001 || c == 0xff1b ||
+         c == 0xff1a || c == 0xff01 || c == 0xff1f;
+}
+
+bool wordByte(std::uint32_t c) noexcept {
+  return c < 128 && isAsciiWordByte(static_cast<unsigned char>(c));
+}
+
+// Keep short mixed-script tokens together across decimal and URL
+// separators. Overlong tokens still use the bounded cell fallback.
+bool joined(std::uint32_t a, std::uint32_t b) noexcept {
+  const auto part = [](std::uint32_t c) {
+    return wordByte(c) || c == '.' || c == '/' || c == ':';
+  };
+  return part(a) && part(b);
+}
+
+bool quoteEnd(std::uint32_t c, std::uint32_t prev, std::uint32_t next) noexcept {
+  return c == 0x201d || (c == 0x2019 && !(wordByte(prev) && wordByte(next)));
+}
+
+bool outerMark(std::uint32_t c) noexcept {
+  return point(c) || c == 0x201d || c == 0x2019 || c == 0x300d ||
+         c == 0x300f || c == 0x300b || c == 0x3009 || c == 0xff09 ||
+         c == 0x3011 || c == 0x3015 || c == 0xff3d ||
+         c == 0x2026 || c == 0x2014;
+}
+
+std::uint16_t bodyWidth(const LayoutConfig& config, std::uint32_t c,
+                        std::uint32_t prev, std::uint32_t next,
+                        bool first, bool last) noexcept {
+  // In matched28 only built-in Latin entries have variable advances.
+  // Skip the bitmap lookup for the fixed CJK range during both passes.
+  const std::uint16_t raw = c > 0x20ac ? 28 : advanceFor(config, c);
+  if (raw != 28) return raw;
+  if (c == 0x201c || c == 0x2018)
+    return first || outerMark(prev) ? 14 : raw;
+  if (point(c))
+    return last || next == 0x201d || next == 0x2019 ? 14 : raw;
+  if (quoteEnd(c, prev, next) && (last || point(next))) return 14;
+  return raw;
+}
+
+// One bounded scan, not a search through an unbounded closing run.
+// Legal breaks keep the existing word / opening / closing policy. If a
+// single unit exceeds the whole row the last cell that fits wins instead.
+std::size_t bodyEnd(const LayoutConfig& config, std::string_view text,
+                    std::size_t start) noexcept {
+  std::size_t best = start, fit = start;
+  std::uint32_t used = 0, prev = 0;
+  auto item = decode(text, start);
+  for (std::size_t at = start; at < text.size();) {
+    const auto c = item.codepoint;
+    const auto after = at + item.bytes;
+    item = after < text.size() ? decode(text, after) : Decoded{0, 0};
+    const auto next = item.codepoint;
+    const auto width = bodyWidth(config, c, prev, next, at == start, false);
+    const bool trim = width == 28 && (point(c) || quoteEnd(c, prev, next));
+    used += width;
+    if (used - (trim ? 14U : 0U) > config.width_px && at != start) break;
+    fit = after;
+    if (after == text.size() || next == '\n') return fit;
+    if (!isOpeningPunctuation(c) && !isClosingPunctuation(next) &&
+        !(c == 0x2019 && wordByte(prev) && wordByte(next)) &&
+        !joined(c, next)) best = after;
+    if (used >= config.width_px) break;
+    prev = c;
+    at = after;
+  }
+  return best != start ? best : fit;
+}
+
 struct FlowState {
   std::size_t offset = 0;
   std::uint16_t line = 0;
   std::uint16_t x = 0;
+  std::size_t stop = 0;
+  std::uint32_t previous = 0;
 };
+
+std::uint16_t flowWidth(const LayoutConfig& config, std::string_view text,
+                        FlowState& state, Decoded item) noexcept {
+  if (!config.body_quotes) return advanceFor(config, item.codepoint);
+  if (!state.x) state.stop = bodyEnd(config, text, state.offset);
+  const auto after = state.offset + item.bytes;
+  // A western apostrophe is classified against the source, even when a
+  // pathological overlong token has to break immediately after it.
+  const auto next = after < text.size() ? decode(text, after).codepoint : 0U;
+  return bodyWidth(config, item.codepoint, state.previous, next,
+                   !state.x, after == state.stop);
+}
 
 void nextVisualLine(FlowState& state) noexcept {
   state.x = 0;
+  state.previous = 0;
   if (state.line != std::numeric_limits<std::uint16_t>::max()) ++state.line;
 }
 
@@ -171,6 +262,10 @@ void applyPendingSoftWrap(const LayoutConfig& config, std::string_view utf8,
   const auto item = decode(utf8, state.offset);
   if (item.codepoint == '\n') return;
 
+  if (config.body_quotes) {
+    if (state.offset == state.stop) nextVisualLine(state);
+    return;
+  }
   const std::uint32_t current_advance = advanceFor(config, item.codepoint);
   std::uint32_t preferred = current_advance;
 
@@ -220,7 +315,8 @@ void applyPendingSoftWrap(const LayoutConfig& config, std::string_view utf8,
 }
 
 void advanceFlowAfterPending(const LayoutConfig& config, std::string_view utf8,
-                             FlowState& state) noexcept {
+                             FlowState& state,
+                             std::uint16_t known = 0) noexcept {
   if (state.offset >= utf8.size()) return;
   const auto item = decode(utf8, state.offset);
   if (item.codepoint == '\n') {
@@ -228,7 +324,8 @@ void advanceFlowAfterPending(const LayoutConfig& config, std::string_view utf8,
     state.offset += item.bytes;
     return;
   }
-  state.x = static_cast<std::uint16_t>(state.x + advanceFor(config, item.codepoint));
+  state.x = static_cast<std::uint16_t>(state.x + (known ? known : flowWidth(config, utf8, state, item)));
+  state.previous = item.codepoint;
   state.offset += item.bytes;
 }
 
@@ -337,7 +434,7 @@ VisualLineLayoutResult LayoutEngine::layoutVisualLine(
       return result;
     }
 
-    const auto advance = advanceFor(config_, item.codepoint);
+    const auto advance = flowWidth(config_, utf8, state, item);
     Placement placement{item.codepoint, state.offset, state.x,
                         static_cast<std::uint16_t>(
                             (anchor.line - first_visible_line) *
@@ -348,7 +445,7 @@ VisualLineLayoutResult LayoutEngine::layoutVisualLine(
     }
     ++result.placements_required;
     const std::size_t before = state.offset;
-    advanceFlowAfterPending(config_, utf8, state);
+    advanceFlowAfterPending(config_, utf8, state, advance);
     result.bytes_visited += state.offset - before;
     result.end_x = state.x;
   }
@@ -533,7 +630,7 @@ LayoutResult LayoutEngine::layoutTextWithKnownCaret(
       continue;
     }
 
-    const auto advance = advanceFor(config_, item.codepoint);
+    const auto advance = flowWidth(config_, utf8, state, item);
     if (state.line >= first_visible_line &&
         state.line < first_visible_line + result.visible_lines) {
       emit(result,
@@ -543,7 +640,7 @@ LayoutResult LayoutEngine::layoutTextWithKnownCaret(
             advance, state.line, false},
            output, capacity);
     }
-    advanceFlowAfterPending(config_, utf8, state);
+    advanceFlowAfterPending(config_, utf8, state, advance);
   }
 
   result.total_lines = static_cast<std::uint16_t>(state.line + 1U);

@@ -38,6 +38,16 @@ void VisualCursorNavigator::rememberAnchor(
       return;
     }
   }
+  // Reuse invalidated slots before evicting the still-canonical rows
+  // just above the viewport. Otherwise repeated edits at the same break
+  // eventually force a scan from byte zero.
+  for (std::size_t i = 0; i < anchor_history_.size(); ++i) {
+    const auto pos = (anchor_history_next_ + i) % anchor_history_.size();
+    if (!anchor_history_[pos].valid) {
+      anchor_history_next_ = pos;
+      break;
+    }
+  }
   anchor_history_[anchor_history_next_] = anchor;
   anchor_history_next_ =
       (anchor_history_next_ + 1U) % anchor_history_.size();
@@ -86,16 +96,20 @@ void VisualCursorNavigator::prepareAnchorsForTextEdit() noexcept {
     return;
   }
 
-  // Anchors at or before the edit remain canonical. Any later anchor may
-  // change byte identity or wrap-line number, so discard it and rebuild only
-  // forward from the current viewport boundary.
+  // Modified 2026-12-25: the old break can depend on the first
+  // characters of the following row. A hard newline cuts this dependency.
+  const auto reach = layout_.wrapDependencyBytes();
+  const auto& text = document_.text();
+  const auto stale = [&](const auto& a) {
+    if (!a.valid || !a.byte_offset) return false;
+    if (a.byte_offset > edit.begin || a.byte_offset > text.size()) return true;
+    return reach && edit.begin - a.byte_offset <= reach &&
+           text[a.byte_offset - 1] != '\n';
+  };
   for (auto& anchor : anchor_history_) {
-    if (anchor.valid && anchor.byte_offset > edit.begin) anchor = {};
+    if (stale(anchor)) anchor = {};
   }
-  if (first_visible_anchor_.valid &&
-      first_visible_anchor_.byte_offset > edit.begin) {
-    first_visible_anchor_ = {};
-  }
+  if (stale(first_visible_anchor_)) first_visible_anchor_ = {};
   cached_caret_ = {};
 }
 
@@ -111,7 +125,12 @@ hanime::renderer::VisualCaretPosition VisualCursorNavigator::caretAtByte(
   hanime::renderer::VisualLineAnchor anchor = first_visible_anchor_;
   if (!anchor.valid || cursor < anchor.byte_offset) {
     anchor = {0, 0, true};
-    ++full_scan_fallback_count_;
+    for (const auto& a : anchor_history_) {
+      if (a.valid && a.byte_offset > anchor.byte_offset &&
+          (a.byte_offset < cursor || (a.byte_offset == cursor &&
+           affinity == hanime::renderer::CaretAffinity::Downstream))) anchor = a;
+    }
+    if (!anchor.byte_offset) ++full_scan_fallback_count_;
   }
   std::size_t visited = 0;
   const auto caret = layout_.visualCaretAtFromAnchor(

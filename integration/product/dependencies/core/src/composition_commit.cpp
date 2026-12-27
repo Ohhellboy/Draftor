@@ -91,6 +91,13 @@ struct CompositionCommitter::Impl {
   PagedSharedResource& shared;
   TextCommitSink& sink;
   CompositionConfig config;
+  const std::shared_ptr<const void> user_epoch=config.users?config.users->identity:nullptr;
+  bool current(const SharedActivationHandle& binding) const {
+    return shared.activation_is_current(binding) && (!config.users || (user_epoch==config.users->identity && config.users->current(shared)));
+  }
+  bool pure(RuntimeLexemeRef ref,const StableLexemeKey& key) const {
+    return ref>shared.info().sections[0].count && config.users && !config.users->text(ref,key).empty();
+  }
   CompositionCountSource* learning;
   std::shared_ptr<const CompositionOwnerIdentity> owner{std::make_shared<CompositionOwnerIdentity>()};
   CompositionHandle active;
@@ -128,6 +135,7 @@ struct CompositionCommitter::Impl {
     auto& m=members[position];
     switch (phase) {
       case Phase::IdentityStart: {
+        if (pure(m.selected.ref,m.selected.expected_key)) {phase=Phase::OutputStart;break;}
         const auto s=shared.begin_read(SharedRecordKind::Lexeme,m.selected.ref,&cursor);
         if (s!=SharedReadStatus::InProgress) finish(CompositionStatus::ReadError);
         else {reading=true; phase=Phase::IdentityRead;}
@@ -146,7 +154,7 @@ struct CompositionCommitter::Impl {
       }
       case Phase::OutputStart: {
         const auto s=output.begin(shared,t.binding,m.selected.ref,m.selected.expected_key,m.selected.output,
-            names.get(),config.form_bytes,member_text.get(),config.member_text_bytes);
+            names.get(),config.form_bytes,member_text.get(),config.member_text_bytes,config.users);
         if (s==OutputStatus::Pending) phase=Phase::OutputRead;
         else {t.output=s; finish(s==OutputStatus::Stale ? CompositionStatus::Stale : CompositionStatus::InvalidRequest);}
         break;
@@ -186,7 +194,7 @@ struct CompositionCommitter::Impl {
     }
     // Reader callbacks must not reactivate resources, but still reject late
     // values if the host violates that sequencing; never publish partial text.
-    if (!shared.activation_is_current(t.binding)) finish(CompositionStatus::Stale);
+    if (!current(t.binding)) finish(CompositionStatus::Stale);
     add(costs.preparation,cost);
     return {active.result(),cost};
   }
@@ -212,15 +220,17 @@ CompositionResult CompositionCommitter::prepare(const SharedActivationHandle& bi
   if (p.active.identity_ && p.active.identity_->status==CompositionStatus::UnknownOutcome) return p.active.result();
   if (!count || !input || !origin.input_revision || !origin.selection_revision || origin.source.begin>=origin.source.end)
     return error(CompositionStatus::InvalidRequest);
-  if (!p.shared.activation_is_current(binding)) return error(CompositionStatus::Stale);
+  if (!p.current(binding)) return error(CompositionStatus::Stale);
   if (count>p.config.max_members) {
     auto r=error(CompositionStatus::CapacityExceeded); r.capacity=CompositionCapacity::Members; r.required_capacity=count; return r;
   }
   std::size_t previous=origin.source.begin,bytes=0;
   for (std::size_t i=0;i<count;++i) {
     const auto& m=input[i];
+    if (!m.learning_source.matches_view(p.config.users?p.config.users->identity:nullptr))
+      return error(CompositionStatus::Stale);
     if (m.source.begin!=previous || m.source.begin>=m.source.end || m.source.end>origin.source.end ||
-        !m.ref || m.ref>p.shared.info().sections[0].count || m.expected_key.empty()) return error(CompositionStatus::InvalidRequest);
+        !m.ref || (m.ref>p.shared.info().sections[0].count && !p.pure(m.ref,m.expected_key)) || m.expected_key.empty()) return error(CompositionStatus::InvalidRequest);
     previous=m.source.end;
     if (m.output.form.size()>p.config.form_bytes) {
       auto r=error(CompositionStatus::CapacityExceeded); r.member_index=i;
@@ -252,7 +262,9 @@ CompositionResult CompositionCommitter::prepare(const SharedActivationHandle& bi
         if (duplicate) continue;
 #endif
         auto& receipt=batch->members[batch->count++];
-        receipt.key=input[i].expected_key;receipt.runtime_ref=input[i].ref;
+        receipt.key=input[i].expected_key;
+        // Only a formal ref may reach an index keyed by the fixed release.
+        receipt.runtime_ref=p.pure(input[i].ref,receipt.key)?0:input[i].ref;
       }
       next->learning.identity_=std::move(batch);
     }
@@ -278,7 +290,7 @@ CompositionStep CompositionCommitter::advance(const CompositionHandle& h,const W
   if (!b.max_read_calls || !b.max_read_bytes || !b.max_work_items) return {error(CompositionStatus::InvalidBudget),{}};
   if (h.identity_->status!=CompositionStatus::Preparing) return {h.result(),{}};
   BusyGuard guard(p.busy);
-  if (!p.shared.activation_is_current(h.identity_->binding)) {p.finish(CompositionStatus::Stale); return {h.result(),{0,0,1}};}
+  if (!p.current(h.identity_->binding)) {p.finish(CompositionStatus::Stale); return {h.result(),{0,0,1}};}
   return p.step(b);
 }
 CompositionStatus CompositionCommitter::prepared(const CompositionHandle& h,
@@ -292,7 +304,7 @@ CompositionStatus CompositionCommitter::prepared(const CompositionHandle& h,
   if (s!=CompositionStatus::Ready && s!=CompositionStatus::Accepted && s!=CompositionStatus::UnknownOutcome &&
       s!=CompositionStatus::RetryableNoEffect) return s;
   if (!callback) return CompositionStatus::InvalidRequest;
-  if (s==CompositionStatus::Ready && !p.shared.activation_is_current(h.identity_->binding)) {
+  if (s==CompositionStatus::Ready && !p.current(h.identity_->binding)) {
     p.finish(CompositionStatus::Stale); return CompositionStatus::Stale;
   }
   BusyGuard guard(p.busy); const auto& t=*h.identity_;
@@ -306,7 +318,7 @@ CompositionResult CompositionCommitter::confirm(const CompositionHandle& h) {
   if (!p.owns(h)) return error(CompositionStatus::Stale);
   auto& t=*h.identity_;
   if (t.status!=CompositionStatus::Ready) return h.result();
-  if (!p.shared.activation_is_current(t.binding)) {p.finish(CompositionStatus::Stale); return h.result();}
+  if (!p.current(t.binding)) {p.finish(CompositionStatus::Stale); return h.result();}
   BusyGuard guard(p.busy); t.status=CompositionStatus::CallingSink; ++p.costs.sink_calls;
   bool accepted=false;
   try {accepted=p.sink.commit({p.text.get(),t.text_bytes});}
@@ -318,7 +330,7 @@ CompositionResult CompositionCommitter::confirm(const CompositionHandle& h) {
       p.learning->notify_composition(t.learning);
     }
   }
-  else if (!p.shared.activation_is_current(t.binding)) p.finish(CompositionStatus::Stale);
+  else if (!p.current(t.binding)) p.finish(CompositionStatus::Stale);
   else p.finish(CompositionStatus::RetryableNoEffect);
   return h.result();
 }
@@ -329,7 +341,7 @@ CompositionResult CompositionCommitter::retry(const CompositionRetryPermit& perm
   if (!p.owns(h)) return error(CompositionStatus::Stale);
   auto& t=*h.identity_;
   if (t.status!=CompositionStatus::RetryableNoEffect || t.attempt!=permit.attempt_) return h.result();
-  if (!p.shared.activation_is_current(t.binding)) {p.finish(CompositionStatus::Stale); return h.result();}
+  if (!p.current(t.binding)) {p.finish(CompositionStatus::Stale); return h.result();}
   if (t.attempt==std::numeric_limits<std::uint64_t>::max()) {p.finish(CompositionStatus::Cancelled); return h.result();}
   BusyGuard guard(p.busy); ++t.attempt; p.reset(); return h.result();
 }

@@ -57,6 +57,7 @@ struct PreparedCompositionMember {
 struct CompositionConfig {
   std::size_t max_members{8}, form_bytes{128}, member_text_bytes{128}, total_text_bytes{1024};
   CompositionLearningPolicy learning{CompositionLearningPolicy::Disabled};
+  const UserLexicon* users{nullptr};
 };
 enum class CompositionStatus {
   None, Preparing, Ready, CallingSink, Accepted, RetryableNoEffect, UnknownOutcome,

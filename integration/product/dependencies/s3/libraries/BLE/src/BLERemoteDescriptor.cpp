@@ -519,7 +519,9 @@ bool BLERemoteDescriptor::writeValue(uint8_t *data, size_t length, bool response
   BLEClient *pClient = getRemoteCharacteristic()->getRemoteService()->getClient();
 
   // Check to see that we are connected.
+  diagnosticIo = {};
   if (!pClient->isConnected()) {
+    diagnosticIo.local=BLE_HS_ENOTCONN;
     log_e("Disconnected");
     return false;
   }
@@ -533,10 +535,14 @@ bool BLERemoteDescriptor::writeValue(uint8_t *data, size_t length, bool response
   // If so we must do a long write which requires a response.
   if (length <= mtu && !response) {
     rc = ble_gattc_write_no_rsp_flat(pClient->getConnId(), m_handle, data, length);
+    diagnosticIo.sent(rc);
     goto exit;
   }
 
   do {
+    // D1: 0 is a valid completion. A mere task wake (or an old retry
+    // result) cannot stand in for this submission's onWriteCB status.
+    taskData.m_flags = DraftorHidIo::unknown;
     if (length > mtu) {
       log_i("long write %lu bytes", (unsigned long)length);
       os_mbuf *om = ble_hs_mbuf_from_flat(data, length);
@@ -545,12 +551,14 @@ bool BLERemoteDescriptor::writeValue(uint8_t *data, size_t length, bool response
       rc = ble_gattc_write_flat(pClient->getConnId(), m_handle, data, length, BLERemoteDescriptor::onWriteCB, &taskData);
     }
 
+    diagnosticIo.sent(rc);
     if (rc != 0) {
       goto exit;
     }
 
     BLEUtils::taskWait(taskData, BLE_NPL_TIME_FOREVER);
     rc = taskData.m_flags;
+    diagnosticIo.complete=rc;
 
     switch (rc) {
       case 0:

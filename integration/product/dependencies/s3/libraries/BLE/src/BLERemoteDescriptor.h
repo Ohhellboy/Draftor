@@ -63,8 +63,11 @@ class BLERemoteCharacteristic;
 /**
  * @brief A model of remote %BLE descriptor.
  */
+#include "DraftorHidIo.h"
 class BLERemoteDescriptor {
 public:
+  // D1: receipt for the latest synchronous write on this descriptor.
+  DraftorHidIo diagnosticIo;
   ~BLERemoteDescriptor();
   /***************************************************************************
    *                       Common public declarations                        *

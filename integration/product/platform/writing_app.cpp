@@ -20,11 +20,11 @@ editor::body_edit::Outcome App::moveToByte(size_t byte,bool extend){
 }
 
 bool App::enterTransfer()noexcept{
- if(transfer_active_||!ready_||commandBarrier()||manualSavePending()||renaming_||findOpen()||statsOpen_||manager.state().pending!=ds::PendingAction::None)return false;
+ if(leaveQuestion()||session.leaveDecision()||session.conflict()||transfer_active_||!ready_||commandBarrier()||manualSavePending()||renaming_||findOpen()||statsOpen_||manager.state().pending!=ds::PendingAction::None)return false;
  transfer_active_=true;++focusEpoch_;dirtyDisplay=true;return true;
 }
 void App::leaveTransfer()noexcept{if(!transfer_active_)return;transfer_active_=false;++focusEpoch_;dirtyDisplay=true;}
-void App::transferSaveResult(ds::OperationResult r){result(r);}
+void App::transferSaveResult(ds::OperationResult r){saveResult(r);}
 ds::OperationResult App::openImported(const ds::DocumentId& id,uint32_t now){
  if(!transfer_active_||commandBarrier())return {ds::Status::Busy,"usb_open_admission"};
  // Prepare the displayed name before installation. A later persistence OOM
@@ -38,20 +38,21 @@ ds::OperationResult App::openImported(const ds::DocumentId& id,uint32_t now){
  if(session.currentId()==id){manager.cancel();currentName.swap(target.name);syncReaders();}
  return r;
 }
-void App::afterInstall(void* p)noexcept{BT_OBSERVE(boundary());auto self=static_cast<App*>(p);if(self->fileTiming.start_us&&!self->fileTiming.complete_us)self->fileTiming.install_us=s3profile::clockUs();++self->focusEpoch_;self->closeReaders();self->find=hanime::find::FindSession{};self->stats.reset();self->editor_.resetForDocument();self->navigator.invalidatePreferredX();self->dirtyDisplay=true;}
+void App::afterInstall(void* p)noexcept{BT_OBSERVE(boundary());auto self=static_cast<App*>(p);self->previewHidden_=false;self->leave_={};if(self->fileTiming.start_us&&!self->fileTiming.complete_us)self->fileTiming.install_us=s3profile::clockUs();++self->focusEpoch_;self->closeReaders();self->find=hanime::find::FindSession{};self->stats.reset();self->editor_.resetForDocument();self->navigator.invalidatePreferredX();self->dirtyDisplay=true;}
 void App::cacheCurrentName(){if(!session.hasCurrent())return;ds::DocumentMetadata meta;auto status=catalog.get(session.currentId(),&meta);if(status==ds::Status::Ok||status==ds::Status::OkDegraded)currentName=std::move(meta.name);}
 void App::result(ds::OperationResult r){if(r.status==ds::Status::IoError||r.status==ds::Status::Corrupt||r.status==ds::Status::MediaUnavailable||r.status==ds::Status::SessionChanged||r.status==ds::Status::Partial)catalog.invalidateCache();lastOperation=r;++operationSerial;notice=ds::statusMessage(r.status);dirtyDisplay=true;}
 ds::OperationResult App::startup(uint32_t now){if(!s3profile::active)s3profile::begin("startup");now_=now;ready_=editor_.ready();if(!ready_)return {ds::Status::InstallFailed,"editor_memory"};auto r=session.startupRestore();if(r.status==ds::Status::NoCurrentDocument){auto status=manager.enter(ds::FileManagerView::Normal);
- if(status==ds::Status::Ok && manager.state().page.items.empty()){
+ if(std::string_view(r.stage)=="current_damaged")r={status,"choose_existing"};
+ else if(status==ds::Status::Ok && manager.state().page.items.empty()){
   ds::ListPage trash;auto checked=catalog.list(ds::DocumentArea::Trash,0,1,&trash);
   if(checked==ds::Status::Ok&&trash.items.empty()){r=session.create({},now);manager.cancel();}
   else r={checked,"no_current_trash"};
  }
  else r={status,"no_current_list"};}
- ready_=bool(r);result(r);if(ready_){cacheCurrentName();syncReaders();}return r;}
+ ready_=bool(r)||(r.status==ds::Status::Partial&&session.hasCurrent());result(r);if(ready_){cacheCurrentName();syncReaders();}return r;}
 void App::mutation(const be::Outcome& r,uint32_t now,bool preserve_preferred){if(!horizontalActive()&&(r.code==be::ResultCode::Applied||r.code==be::ResultCode::NoAction))presentation_.followCaret(editor_.caretAffinity(),!preserve_preferred);if(r.textChanged()){session.onBodyMutation(now);syncReaders();notice="Unsaved changes";}if(r.cursorChanged()||r.selectionChanged())session.onPositionChanged(now);if(r.changes!=be::Change::None)dirtyDisplay=true;
  if(r.code!=be::ResultCode::Applied&&r.code!=be::ResultCode::NoAction){notice=be::resultMessage(r.code);dirtyDisplay=true;}}
-bool App::commitText(std::string_view text,EditStamp stamp){if(transfer_active_||!ready_||!session.hasCurrent()||filesOpen()||findOpen()||statsOpen_||stamp.focus!=focusToken()||stamp.revision!=document.revision()||stamp.selection!=editor_.selectionVersion()||commandBarrier())return false;
+bool App::commitText(std::string_view text,EditStamp stamp){if(leaveQuestion()||session.conflict()||transfer_active_||!ready_||!session.hasCurrent()||filesOpen()||findOpen()||statsOpen_||stamp.focus!=focusToken()||stamp.revision!=document.revision()||stamp.selection!=editor_.selectionVersion()||commandBarrier())return false;
 #if DRAFTOR_TELEMETRY_PROFILE
  const auto observed_revision=document.textRevision();const auto observed_cursor=document.cursorByte();
 #endif
@@ -64,6 +65,52 @@ void App::fileFramePresented(uint64_t us,bool busy)noexcept{
  if(!busy&&fileTiming.complete_us&&!fileTiming.cancelled&&!fileTiming.body_lcd_us&&
     fileTiming.command==Command::OpenSelected&&!filesOpen())fileTiming.body_lcd_us=us;
 }
+bool App::documentWriteFailed()const noexcept{
+ return writeFailure_.unresolved&&session.hasCurrent()&&writeFailure_.id==session.currentId()&&
+        writeFailure_.session==session.sessionSerial()&&writeFailure_.mount==catalog.boundSession().mount_epoch;
+}
+const char* App::saveWarning()const noexcept{
+ if(manualSavePending()||persistence.backgroundSaveActive())return nullptr;
+ const bool dirty=document.dirty()||persistence.bodyDirty()||persistence.olderThanLatest();
+ if(session.currentPending()) {
+  if(dirty)return "稿件和开机篇目待存，按 F6";
+  if(persistence.positionDirty())return "位置和开机篇目待存，按 F6";
+  return "正文已存，开机篇目未更新，按 F6";
+ }
+ if(lastOperation.status==ds::Status::IoError&&
+    (std::string_view(lastOperation.stage)=="restore_prepare"||
+     std::string_view(lastOperation.stage)=="preview_read"))
+  return "版本读取失败，检查卡后重试";
+ if(std::string_view(lastOperation.stage)=="save_before_f8")return "请先存当前稿，再按 F8";
+ if(session.conflict()){
+  if(documentWriteFailed())return "选择未保存，检查卡后按 F6";
+  return nullptr;
+ }
+ if(persistence.manualUnresolved()&&!documentWriteFailed())return "手动稿待确认，F6 保存，F7 查看";
+ if(!dirty&&persistence.positionDirty()&&(documentWriteFailed()||
+      lastOperation.status==ds::Status::OkDegraded))return "正文已存，位置待存，按 F6";
+ if(lastOperation.status==ds::Status::Partial&&std::string_view(lastOperation.stage)=="opened_order")
+  return "已打开，列表顺序未更新";
+ return nullptr;
+}
+bool App::manualSaveNeeded()const noexcept{
+ return session.currentPending()||session.conflict()||session.leaveDecision()||document.dirty()||persistence.bodyDirty()||persistence.positionDirty()||
+        persistence.backgroundSaveActive()||manualSavePending()||documentWriteFailed()||
+        !persistence.manualPointCurrent(editorPort);
+}
+void App::saveResult(ds::OperationResult r){
+ // Keep the manual request outstanding even when its body committed first.
+ // A different AUTO body or a moved view cannot prove that manual point.
+ if(r.status!=ds::Status::Ok){
+  const bool manual=manualSavePending()||(documentWriteFailed()&&writeFailure_.manual);
+  writeFailure_={session.currentId(),session.sessionSerial(),catalog.boundSession().mount_epoch,true,manual};
+ }else if(!documentWriteFailed()||!writeFailure_.manual||manualSave_.running||
+          (!r.body_committed&&!persistence.positionDirty()&&!persistence.bodyDirty()&&
+           persistence.manualPointCurrent(editorPort))){
+  writeFailure_={};
+ }
+ result(r);
+}
 bool App::manualSaveIdentityValid()const noexcept{
  return session.hasCurrent()&&manualSave_.id==session.currentId()&&
      manualSave_.session==session.sessionSerial()&&
@@ -74,9 +121,10 @@ bool App::manualSaveIdentityValid()const noexcept{
 void App::failRequestedSave(ds::OperationResult r){
  if(manualSave_.pending)stability::event(stability::Kind::Save,(5u<<24)|unsigned(r.status),uint32_t(manualSave_.session),manualSave_.requested_revision);
  const bool cancelledCommand=pending_!=Command::None;
+ saveResult(r);
  manualSave_={};cancelFileRequest();pending_=Command::None;
  if(cancelledCommand)++focusEpoch_;
- result(r); // No acknowledgement: the existing persistence owner retains dirty.
+ // No acknowledgement: the existing persistence owner retains dirty.
 }
 ds::OperationResult App::startRequestedSave(uint32_t now){
  if(!manualSaveIdentityValid()){
@@ -87,7 +135,23 @@ ds::OperationResult App::startRequestedSave(uint32_t now){
  // Waiting edits can be included; edits after capture still use the writer's
  // existing revision-sensitive acknowledgement and remain dirty.
  manualSave_.started_revision=document.textRevision();
- const auto r=persistence.startManualSave(now,editorPort);
+ manualSave_.started_view=editorPort.revision();manualSave_.newer_view=false;
+ if(!persistence.bodyDirty()&&!persistence.positionDirty()&&!document.dirty()&&
+    !session.conflict()&&persistence.manualPointCurrent(editorPort)&&session.currentPending()){
+  auto fixed=session.repairCurrent();
+  if(!fixed){failRequestedSave(fixed);return fixed;}
+  manualSave_={};writeFailure_={};result(fixed);return fixed;
+ }
+ ds::ManualReplacement approved{};
+ const auto ready=manager.planManualPoint(approved);
+ if(ready==ds::Status::ConfirmationRequired){
+  manualSave_={};pending_=Command::None;++focusEpoch_;dirtyDisplay=true;
+  ds::OperationResult confirm{ready,"replace_confirm"};result(confirm);return confirm;
+ }
+ if(ready!=ds::Status::Ok){
+  ds::OperationResult error{ready,"protect_other"};failRequestedSave(error);return error;
+ }
+ const auto r=persistence.startManualSave(now,editorPort,approved);
  if(r.status==ds::Status::Busy&&persistence.backgroundSaveActive()){
   stability::event(stability::Kind::Save,3u<<24,uint32_t(manualSave_.session),manualSave_.started_revision);
   manualSave_.running=true;notice="Saving snapshot...";dirtyDisplay=true;
@@ -96,19 +160,25 @@ ds::OperationResult App::startRequestedSave(uint32_t now){
  failRequestedSave(r);return r;
 }
 ds::OperationResult App::requestSave(uint32_t now){
- if(!ready_||transfer_active_||commandBarrier()){
+ if(leaveQuestion()||!ready_||transfer_active_||commandBarrier()){
   ds::OperationResult r{ds::Status::Busy,"manual_save_not_accepted"};result(r);
   notice="Command pending; save not accepted";return r;
+ }
+ if(!session.hasCurrent()&&session.currentPending()){
+  const auto fixed=session.repairCurrent();result(fixed);return fixed;
  }
  if(!session.hasCurrent()){
   ds::OperationResult r{ds::Status::NoCurrentDocument,"manual_save_no_document"};result(r);return r;
  }
+ // Direct HID saves must preserve history just as the IME shortcut does.
+ // A repeat of the confirmed body and view has no work for the writer.
+ if(!manualSaveNeeded())return {ds::Status::Ok,"manual_current"};
  if(manualSave_.pending&&!manualSaveIdentityValid()){
   ds::OperationResult r{ds::Status::SessionChanged,"manual_save_identity"};failRequestedSave(r);return r;
  }
  if(!manualSave_.pending){
   const auto valid=catalog.validateSession();
-  if(valid!=ds::Status::Ok){ds::OperationResult r{valid,"manual_save_media"};result(r);return r;}
+  if(valid!=ds::Status::Ok){ds::OperationResult r{valid,"manual_save_media"};saveResult(r);return r;}
   manualSave_.id=session.currentId();manualSave_.session=session.sessionSerial();
   manualSave_.mount=catalog.boundSession().mount_epoch;
   manualSave_.revision_epoch=document.textRevisionEpoch();manualSave_.pending=true;
@@ -116,6 +186,9 @@ ds::OperationResult App::requestSave(uint32_t now){
  // Acceptance boundary: one bounded token, coalesced to the newest requested
  // body revision. Never retain a second body snapshot or an input event.
  manualSave_.requested_revision=document.textRevision();
+ // Repeated saves coalesce, but a cursor move before the second request
+ // also needs a successor even when the text revision is unchanged.
+ if(manualSave_.running&&manualSave_.started_view!=editorPort.revision())manualSave_.newer_view=true;
  stability::event(stability::Kind::Save,1u<<24,uint32_t(manualSave_.session),manualSave_.requested_revision);
  if(persistence.backgroundSaveActive()){
   if(!manualSave_.running||manualSave_.requested_revision>manualSave_.started_revision)stability::event(stability::Kind::Save,2u<<24,uint32_t(manualSave_.session),manualSave_.requested_revision);
@@ -123,6 +196,32 @@ ds::OperationResult App::requestSave(uint32_t now){
   return {ds::Status::Busy,"manual_save_accepted"};
  }
  return startRequestedSave(now);
+}
+void App::answerLeave(uint8_t key,uint32_t now){
+ if(key==81||key==82){leave_.choice=(leave_.choice+(key==81?1:2))%3;dirtyDisplay=true;return;}
+ if(key!=40&&key!=41)return;
+ const auto q=leave_;leave_={};++focusEpoch_;dirtyDisplay=true;
+ const auto& s=manager.state();
+ if(key==41||q.choice==2){
+  manager.cancel();notice="Cancelled";return;
+ }
+ if(q.session!=session.sessionSerial()||q.revision!=editorPort.revision()||
+    q.mount!=catalog.boundSession().mount_epoch||catalog.validateSession()!=ds::Status::Ok||
+    !session.leaveDecision()||(q.command!=Command::New&&
+       (s.selected>=s.page.items.size()||s.page.items[s.selected].id!=q.target))){
+  manager.cancel();result({ds::Status::StaleToken,"leave_changed"});return;
+ }
+ if(q.choice==0){
+  // Keep the original command behind the same manual writer as F6.
+  const auto accepted=requestSave(now);
+  if(manualSavePending())pending_=q.command;
+  else if(accepted&&!manualSaveNeeded())issue(q.command,now,true);
+  else manager.cancel();
+  return;
+ }
+ session.allowDiscard(true);
+ execute(q.command,now);
+ session.allowDiscard(false);
 }
 void App::issue(Command c,uint32_t now,bool resumed){
  if(c==Command::Save){(void)requestSave(now);return;}
@@ -168,9 +267,21 @@ void App::issue(Command c,uint32_t now,bool resumed){
   leaving=state.selected<state.page.items.size()&&
       state.page.items[state.selected].id!=session.currentId();
  }
- if(leaving&&persistence.bodyDirty()&&!persistence.backgroundSaveActive()){
+ if(leaving&&session.leaveDecision()&&!manualSavePending()&&!persistence.backgroundSaveActive()){
+  const auto& s=manager.state();
+  leave_={c,2,session.sessionSerial(),editorPort.revision(),catalog.boundSession().mount_epoch,
+          c==Command::New?ds::DocumentId{}:s.page.items[s.selected].id};
+  dirtyDisplay=true;return;
+ }
+ // Store outgoing edits in AUTO before installing F8. Keep the only
+ // protection entry reachable even if power is lost before the next F6.
+ const auto& restore=manager.state().restore_token;
+ const bool takeBack=c==Command::Confirm&&manager.state().pending==ds::PendingAction::RestoreBody&&
+   restore.valid&&restore.command==ds::RestoreCommand::BeforeRollback&&
+   persistence.bodyDirty()&&document.text()!=std::string_view(restore.target.text);
+ if((leaving||takeBack)&&!session.conflict()&&persistence.bodyDirty()&&!persistence.backgroundSaveActive()){
   auto saved=persistence.startAutoSave(now,editorPort);
-  if(saved.status!=ds::Status::Busy){result(saved);return;}
+  if(saved.status!=ds::Status::Busy){saveResult(saved);return;}
  }
  if(persistence.backgroundSaveActive()||manualSavePending()){
   pending_=c;notice="Waiting for save";dirtyDisplay=true;return;
@@ -210,7 +321,9 @@ void App::execute(Command c,uint32_t now){
  case Command::Trash:result({manager.requestTrashSelected(),"trash_confirm"});break;
  case Command::PreviousPage:result({manager.previousPage(),"page"});break;
  case Command::NextPage:result({manager.nextPage(),"page"});break;
- case Command::RestoreManual:case Command::RestoreLatest:case Command::RestoreProtection:{auto r=manager.requestBodyRestore(c==Command::RestoreManual?ds::RestoreCommand::Manual:c==Command::RestoreLatest?ds::RestoreCommand::Latest:ds::RestoreCommand::BeforeRollback);result({r,"restore_prepare"});break;}
+ case Command::RestoreManual:case Command::RestoreLatest:case Command::RestoreProtection:{auto r=manager.requestBodyRestore(c==Command::RestoreManual?ds::RestoreCommand::Manual:c==Command::RestoreLatest?ds::RestoreCommand::Latest:ds::RestoreCommand::BeforeRollback);result({r,"restore_prepare"});
+  if(r==ds::Status::NotFound||r==ds::Status::NoManualVersion){restoreHintStart_=now;notice=noSnapshot_;}
+  break;}
  case Command::Confirm:{
   bool trash=manager.state().pending==ds::PendingAction::TrashSelected;
   bool had=session.hasCurrent();result(manager.confirm(now));
@@ -229,6 +342,7 @@ void App::execute(Command c,uint32_t now){
  dirtyDisplay=true;
 }
 void App::service(uint32_t now,bool input_pending){now_=now;if(!ready_)return;
+ if(notice==noSnapshot_&&uint32_t(now-restoreHintStart_)>=1400){notice="";dirtyDisplay=true;}
  if(manualSavePending()&&!manualSaveIdentityValid()){
   failRequestedSave({ds::Status::SessionChanged,"manual_save_identity"});return;
  }
@@ -271,8 +385,19 @@ void App::service(uint32_t now,bool input_pending){now_=now;if(!ready_)return;
  syncReaders();
  bool was=persistence.backgroundSaveActive();
  auto r=session.tick(now,{true,false,input_pending&&pending_==Command::None&&!manualSavePending()});
+ if(!was&&!persistence.backgroundSaveActive()&&!r&&r.status!=ds::Status::Busy)saveResult(r);
  if(was&&!persistence.backgroundSaveActive()){
-  if(!r&&manualSavePending())failRequestedSave(r);else result(r);
+  if(manualSave_.running&&manualSaveIdentityValid()&&(r||r.body_committed)){
+   session.manualConfirmed();
+   if(r&&session.currentPending()){
+    const auto pointer=session.repairCurrent();
+    if(!pointer)r={pointer.status,pointer.stage,true,false};
+   }
+  }
+  if(!r&&manualSavePending()){
+   if(pending_!=Command::None)manager.cancel();
+   failRequestedSave(r);
+  }else saveResult(r);
   if(!r){
    if(pending_!=Command::None){cancelFileRequest();pending_=Command::None;++focusEpoch_;notice="Save failed; command cancelled";}
   }else if(manualSave_.running){
@@ -280,7 +405,7 @@ void App::service(uint32_t now,bool input_pending){now_=now;if(!ready_)return;
    manualSave_.running=false;
    // Further Save presses during the writer require at most one successor.
    // Later edits without another request are not falsely acknowledged.
-   if(manualSave_.requested_revision<=manualSave_.started_revision)manualSave_={};
+   if(!manualSave_.newer_view&&manualSave_.requested_revision<=manualSave_.started_revision)manualSave_={};
   }
   if(r.status==ds::Status::Ok)notice=document.dirty()?"Snapshot saved; newer edits":"Saved";
  }
@@ -291,8 +416,8 @@ void App::service(uint32_t now,bool input_pending){now_=now;if(!ready_)return;
  syncReaders();
  if(!input_pending&&!filesOpen()&&!commandBarrier())serviceReaders();
 }
-void App::allocationFailed(){if(manualSave_.pending)stability::event(stability::Kind::Save,(5u<<24)|unsigned(ds::Status::InstallFailed),uint32_t(manualSave_.session),manualSave_.requested_revision);cancelFileRequest();fileExecuting_=false;session.abortCreate();catalog.invalidateCache();cancelRename();manager.cancelConfirmation();closeReaders();++focusEpoch_;persistence.abortForMemoryFailure();pending_=Command::None;manualSave_={};editor_.discardPreparedTextInput();result({ds::Status::InstallFailed,"memory_exhausted"});notice="Memory low; operation failed";}
-void App::disconnected()noexcept{layout_key_held_=false;cancelFileRequest();cancelRename();manager.cancelConfirmation();closeReaders();if(stats.report().state==hanime::text_stats::State::Counting)++scans.stats_cancelled;stats.reset();++focusEpoch_;pending_=Command::None;editor_.discardPreparedTextInput();dirtyDisplay=true;}
+void App::allocationFailed(){leave_={};session.allowDiscard(false);if(manualSave_.pending||persistence.backgroundSaveActive())saveResult({ds::Status::InstallFailed,"save_memory"});if(manualSave_.pending)stability::event(stability::Kind::Save,(5u<<24)|unsigned(ds::Status::InstallFailed),uint32_t(manualSave_.session),manualSave_.requested_revision);cancelFileRequest();fileExecuting_=false;session.abortCreate();catalog.invalidateCache();cancelRename();manager.cancelConfirmation();closeReaders();++focusEpoch_;persistence.abortForMemoryFailure();pending_=Command::None;manualSave_={};editor_.discardPreparedTextInput();result({ds::Status::InstallFailed,"memory_exhausted"});notice="Memory low; operation failed";}
+void App::disconnected()noexcept{leave_={};layout_key_held_=false;cancelFileRequest();cancelRename();manager.cancelConfirmation();closeReaders();if(stats.report().state==hanime::text_stats::State::Counting)++scans.stats_cancelled;stats.reset();++focusEpoch_;pending_=Command::None;editor_.discardPreparedTextInput();dirtyDisplay=true;}
 bool App::layoutKey(const s3hid::Event& e)noexcept{
  if(e.usage!=61)return false; // USB HID F4, owned by the product command layer.
  if(layout_key_epoch_!=e.epoch){layout_key_epoch_=e.epoch;layout_key_held_=false;}
@@ -311,6 +436,7 @@ void App::key(const s3hid::Event& e,bool chinese_punctuation){
  if(!ready_||!e.down||e.usage>=224||session.creating())return;
  now_=e.ms;syncReaders();session.onUserActivity(e.ms);
  if(queuedFile_!=Command::None){if(e.usage==41){cancelFileRequest();notice="Command cancelled";}return;}
+ if(leaveQuestion()){answerLeave(e.usage,e.ms);return;}
  if(renaming_){renameKey(e);return;}
  const auto u=e.usage;bool shift=e.mods&0x22,ctrl=e.mods&0x11,gui=e.mods&0x88,alt=e.mods&0x44;
  bool primary=(ctrl!=gui)&&!alt;
@@ -318,14 +444,26 @@ void App::key(const s3hid::Event& e,bool chinese_punctuation){
  if(pending_!=Command::None)return;
  if(manager.state().pending!=ds::PendingAction::None){
   if(u==41){manager.cancelConfirmation();++focusEpoch_;notice="Cancelled";dirtyDisplay=true;}
-  else if(u==40) { issue(Command::Confirm,e.ms); }
+  else if(u==40 && manager.state().pending==ds::PendingAction::Replace){
+   (void)requestSave(e.ms);
+  }else if(u==43 && !e.mods && manager.state().pending==ds::PendingAction::RestoreBody &&
+           manager.state().restore_token.command==ds::RestoreCommand::Manual &&
+           !manager.state().restore_token.manual_auto_tie) {
+   const bool previous=!manager.state().restore_token.previous;
+   auto st=manager.requestBodyRestore(ds::RestoreCommand::Manual,previous);
+   result({st,"restore_prepare"});
+   if(st==ds::Status::NotFound || st==ds::Status::NoManualVersion){restoreHintStart_=e.ms;notice=noSnapshot_;}
+  }else if(u==40) { issue(Command::Confirm,e.ms); }
   return;
  }
  if(menuHelpKey(e))return;
- if((primary&&!shift&&u==22)||u==63){issue(Command::Save,e.ms);return;} // Ctrl/Cmd+S, F6
+ if((primary&&!shift&&u==22)||(u==63&&!e.mods)){issue(Command::Save,e.ms);return;} // Ctrl/Cmd+S, F6
  if((primary&&!shift&&u==18)||u==59){if(filesOpen()&&u==59&&manager.state().view!=ds::FileManagerView::TrashedReturn){manager.cancel();++focusEpoch_;dirtyDisplay=true;}else issue(Command::Files,e.ms);return;}
  if(u==64){issue(Command::RestoreManual,e.ms);return;}
- if(u==65){issue(Command::RestoreProtection,e.ms);return;}
+ if(u==65){
+  if(session.conflict()){previewHidden_=false;dirtyDisplay=true;return;}
+  issue(Command::RestoreProtection,e.ms);return;
+ }
  if(filesOpen()){
   if(u==41){result({manager.escape(),"menu_return"});++focusEpoch_;dirtyDisplay=true;}
   else if(manager.state().view==ds::FileManagerView::TrashedReturn){return;}
@@ -342,6 +480,14 @@ void App::key(const s3hid::Event& e,bool chinese_punctuation){
  }
  if(primary&&!shift&&u==17&&!findOpen()&&!statsOpen_){issue(Command::New,e.ms);return;}
  if(!session.hasCurrent()){notice="No active document - F2: files / N: new";if(u==17&&!ctrl&&!gui&&!alt)issue(Command::New,e.ms);dirtyDisplay=true;return;}
+ if(session.conflict()){
+  if(manualSavePending()||persistence.backgroundSaveActive())return;
+  if(u==43&&!e.mods){result(session.previewOther(e.ms));return;}
+  if(u==41||u==40){previewHidden_=!previewHidden_;dirtyDisplay=true;return;}
+  // HID 76 is Delete, between Page Up and End. Only navigation may
+  // reach the body router while the writer is comparing two versions.
+  if(previewPanel()||u<74||u>82||u==76){dirtyDisplay=true;return;}
+ }
  if(u==60&&!shift&&!ctrl&&!gui&&!alt){
   if(!statsOpen_)closeReaders();
   statsOpen_=!statsOpen_;++focusEpoch_;dirtyDisplay=true;return;

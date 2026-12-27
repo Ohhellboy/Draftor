@@ -41,7 +41,7 @@ Status DocumentCatalog::initialize() {
   } else if (loaded.status == Status::Ok || loaded.status == Status::OkDegraded) {
     const Status decoded = decodeCollection(loaded.record.payload, &collection_);
     if (decoded != Status::Ok) return decoded;
-    collection_.generation = loaded.record.generation;
+    collection_.generation = loaded.highest_generation;
   } else {
     return loaded.status;
   }
@@ -260,7 +260,7 @@ Status DocumentCatalog::commitCollection() {
   if (collection_.generation == UINT64_MAX) return Status::Conflict;
   ++collection_.generation;
   return records_.commitPair(paths::kCollection, RecordKind::Collection,
-                             collection_.generation, encodeCollection(collection_));
+                             collection_.generation, encodeCollection(collection_), &collection_.generation);
 }
 
 Status DocumentCatalog::loadIntent(CreateIntent* out, std::uint64_t* generation) {
@@ -270,7 +270,7 @@ Status DocumentCatalog::loadIntent(CreateIntent* out, std::uint64_t* generation)
   if (loaded.status != Status::Ok && loaded.status != Status::OkDegraded) return loaded.status;
   const Status decoded = decodeCreateIntent(loaded.record.payload, out);
   if (decoded != Status::Ok) return decoded;
-  *generation = loaded.record.generation;
+  *generation = loaded.highest_generation;
   return loaded.status;
 }
 
@@ -472,16 +472,18 @@ Status DocumentCatalog::commitMetadata(DocumentMetadata value) {
     if (loaded.status == Status::Ok || loaded.status == Status::OkDegraded) generation = loaded.record.generation;
     else if (loaded.status != Status::NotFound) return loaded.status;
   }
+  std::uint64_t attempted = 0;
   const auto payload = encodeMetadata(value);
   const Status written = records_.commitPair(paths::metadata(value.id), RecordKind::Metadata,
-                             generation + 1U, payload);
-  if (written == Status::Ok) {value.metadata_generation=generation+1U;cacheCommitted(value);return written;}
+                             generation + 1U, payload, &generation, &attempted);
+  if (written == Status::Ok) {value.metadata_generation=generation;cacheCommitted(value);return written;}
   invalidateCache();
   // A flush/close error may follow a visible commit. Reconcile metadata only;
   // Partial means visible now, durability was not fully acknowledged.
   const auto check = records_.loadPair(paths::metadata(value.id), RecordKind::Metadata, 256U);
   if ((check.status == Status::Ok || check.status == Status::OkDegraded) &&
-      check.record.generation == generation+1U && check.record.payload == payload) return Status::Partial;
+      attempted && check.record.generation == attempted && check.record.payload == payload &&
+      validateSession() == Status::Ok) return Status::Partial;
   return written;
 }
 
@@ -531,16 +533,28 @@ Status DocumentCatalog::loadCurrent(CurrentRecord* out) {
   if (session != Status::Ok) return session;
   const PairLoad loaded = records_.loadPair(paths::kCurrent, RecordKind::Current, 64U);
   if (loaded.status != Status::Ok && loaded.status != Status::OkDegraded) return loaded.status;
-  const Status decoded = decodeCurrent(loaded.record.payload, out); if (decoded == Status::Ok) out->generation = loaded.record.generation; return decoded;
+  const Status decoded = decodeCurrent(loaded.record.payload, out);
+  if (decoded != Status::Ok) return decoded;
+  out->generation = loaded.record.generation;
+  return loaded.status;
 }
 
 Status DocumentCatalog::commitCurrent(const CurrentRecord& value) {
   const Status session = validateSession(); if (session != Status::Ok) return session;
   CurrentRecord old{}; const Status loaded = loadCurrent(&old); std::uint64_t generation = 0U;
   if (loaded == Status::Ok || loaded == Status::OkDegraded) generation = old.generation;
-  else if (loaded != Status::NotFound) return loaded;
-  return records_.commitPair(paths::kCurrent, RecordKind::Current,
-                             generation + 1U, encodeCurrent(value));
+  else if (loaded != Status::NotFound && loaded != Status::Corrupt) return loaded;
+  // A torn first CURRENT must not orphan the existing collection. The
+  // ordinary pair planner rechecks both slots and keeps valid header floors.
+  const auto written = records_.commitPair(paths::kCurrent, RecordKind::Current,
+      generation + 1U, encodeCurrent(value), &generation);
+  if (written != Status::Ok) return written;
+  CurrentRecord check{};
+  const auto read = loadCurrent(&check);
+  if (read != Status::Ok && read != Status::OkDegraded) return read;
+  if (check.generation != generation || check.has_current != value.has_current ||
+      (value.has_current && check.document_id != value.document_id)) return Status::Conflict;
+  return validateSession();
 }
 
 }  // namespace hanime::documents

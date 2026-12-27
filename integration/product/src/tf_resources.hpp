@@ -100,8 +100,8 @@ class Resources : public hanime::SparseResourcePort {
  static constexpr hanime::VerifiedResourceConfig SharedVerifiedConfig{SharedDataKiB,8,1024,SharedAnchorSlots};
  static constexpr size_t SharedCachePages=SharedPages;
  static constexpr hanime::OutputReuseConfig SharedOutputReuse{OutputEntries,OutputTextBytes,OutputFormBytes};
- // Four extra proof pages reduce measured BaseOrder rereads. Data pools and
- // shared/scheme quotas stay fixed. Payload is 58,368 B with mixed PackedAuth;
+ // Four extra proof pages reduce measured BaseOrder rereads. Profile 2
+ // payload is 60,416 B with mixed PackedAuth including the larger shared cache;
  // legacy format1 fixtures retain 65,536 B.
  static constexpr hanime::VerifiedResourceConfig OrderConfig{8,8,1024};
  static constexpr unsigned ResourceOpenFiles=6,DocumentOpenFiles=3; // Mixed production actually uses 5; reserve supports format1 fixtures.

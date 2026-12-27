@@ -206,7 +206,10 @@ void Resources::service(){
   // Packed authentication anchors belong only to trusted format 2.
   // Format 1 still uses its full verifier with the original data/proof quotas.
   auto config=SharedVerifiedConfig;
-  if(pins_.shared->verification_format!=2)config.packed_anchor_slots=0;
+  if(pins_.shared->verification_format!=2){
+   config.packed_anchor_slots=0;
+   if constexpr(OutputProfile==2)config.data_cache_blocks=16;
+  }
   verified_shared_=std::make_shared<hanime::VerifiedResourceReader>(shared_reader_,shared_index_,*pins_.shared,config);
   if(!verified_shared_->prepare_bootstrap()){fail("shared bootstrap",verified_shared_->error());break;}
   state_=ResourceState::ValidateShared;break;}

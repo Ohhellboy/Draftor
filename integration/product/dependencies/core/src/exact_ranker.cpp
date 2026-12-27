@@ -1,9 +1,11 @@
+// Modified 2026-12-21: ECD + manual R1.1 integration (TEST_ONLY).
 #include "hanime/exact_ranker.hpp"
 #include "hanime/score_policy.hpp"
 #include "hanime/base_order.hpp"
 #include "hanime/execution_policy.hpp"
 #include "hanime/sparse_corrections.hpp"
 
+#include <algorithm>
 #include <limits>
 #include <utility>
 
@@ -55,8 +57,39 @@ struct ExactRanker::Impl {
   PagedSharedResource& shared;
   CountSource& counts;
   RankItem* work;
+  const UserLexicon* users{};
+  std::shared_ptr<const void> user_epoch;
+  UserRange extra;
+  std::array<std::uint64_t,(UserLexicon::BucketLimit+63)/64> duplicate{};
+  std::size_t next_user{};
+  std::int64_t min_raw{};
+  // Rows in the immutable code bucket are sorted by the full stable key.
+  void observe(const RankItem& item) {
+    if (!fact_position || item.score<min_raw) min_raw=item.score;
+    const auto* hit=std::lower_bound(extra.rows,extra.rows+extra.size,item.key,
+        [](const UserFact& a,const StableLexemeKey& key){return a.key<key;});
+    if (hit!=extra.rows+extra.size && hit->key==item.key) {
+      auto i=hit-extra.rows;
+      duplicate[i/64]|=std::uint64_t(1)<<(i%64);
+    }
+  }
   std::size_t w, b, code_limit;
-  std::unique_ptr<RankItem[]> replay;
+  std::unique_ptr<RankItem[]> owned_replay;
+  RankItem* replay{};
+  void drop_mixed_replay() {
+    if (replay && replay!=owned_replay.get()) {
+      users->free_replay(replay); replay=nullptr; replay_capacity=0;
+    }
+  }
+  void try_mixed_replay() {
+    // The first page always sees all facts. When the entire set fits, reuse
+    // the existing lazy sort and boundary search within this one Count view.
+    if (!extra.size || replay || q<=1) return;
+    auto upper=std::uint64_t(fact_count)+extra.size;
+    if (upper<=q || upper>512) return;
+    replay=users->allocate_replay(std::size_t(upper));
+    if (replay) {replay_capacity=std::size_t(upper);replay_building=true;}
+  }
   std::size_t replay_capacity{0}, replay_count{0}, replay_pos{0};
   std::uint32_t replay_raw_count{0};
   bool replay_complete{false}, replay_overflow{false}, replaying{false}, replay_building{false};
@@ -116,7 +149,7 @@ struct ExactRanker::Impl {
          static_cast<std::uint64_t>(sparse_position)>=q : sparse_base_eligible>q);
   }
   bool resources_current() const {
-    return lifetime && !cancelled && shared.activation_is_current(lifetime->shared) &&
+    return lifetime && !cancelled && (!users || (user_epoch==users->identity && users->current(shared))) && shared.activation_is_current(lifetime->shared) &&
         scheme.query_is_current(latest) && (!ordered || ordered->ready()) && (!facts || facts->ready());
   }
   bool current() const {
@@ -142,7 +175,7 @@ struct ExactRanker::Impl {
     if (phase==Phase::DirectPage && sparse && sparse_revision && sparse->revision()==sparse_revision) sparse->cancel();
     shared_cursor={}; count_ticket={};
   }
-  ~Impl() { release_operations(); } // Owners outlive us; no I/O or flush.
+  ~Impl() { release_operations(); drop_mixed_replay(); } // Owners outlive us; no I/O or flush.
   void new_lifetime(RankRule rule, ScoringMode requested, SharedActivationHandle activation) {
     release_operations();
     if (!latched && requested == ScoringMode::BaseOnly) reason=BaseOnlyReason::HostSelected;
@@ -155,15 +188,18 @@ struct ExactRanker::Impl {
     lifetime=std::move(fresh);
     ordered=lifetime->mode==ScoringMode::BaseOnly && base_order_compatible(rule) ? scheme.base_order() : nullptr;
     facts=lifetime->mode==ScoringMode::Exact && exact_from_base_order && base_order_compatible(rule) ? scheme.base_order() : nullptr;
+    if (extra.size || (!ordered && !facts && users && users->filtered())) { ordered.reset(); facts=scheme.base_order(); }
     fact_position=fact_count=0;sparse_mode=false;sparse_revision=0;
     phase=Phase::Idle; status=RankStatus::InProgress; first_scan=true;
     revision=0; batch={}; count_ticket={}; anchor={};
     replay_count=replay_pos=0; replay_raw_count=0;
     replay_complete=replay_overflow=replaying=replay_building=replay_sorted=false;
     count_revision_stale=false;
+    drop_mixed_replay();
     if (lifetime->mode==ScoringMode::Exact && replay_capacity) {
-      if (!replay) replay.reset(new RankItem[replay_capacity]);
-    } else replay.reset();
+      if (!owned_replay) owned_replay.reset(new RankItem[replay_capacity]);
+    } else owned_replay.reset();
+    replay=owned_replay.get();
   }
   RankStep fail(RankStatus s, WorkCost c={}) {
     release_operations();
@@ -172,8 +208,8 @@ struct ExactRanker::Impl {
 };
 
 ExactRanker::ExactRanker(PagedSchemeIndex& s, PagedSharedResource& r, CountSource& c,
-                       RankItem* work, std::size_t w, std::size_t b, std::size_t code_limit, std::size_t replay_capacity, bool exact_from_base_order,SparseCorrections* sparse)
-    : impl_(std::make_unique<Impl>(s,r,c,work,w,b,code_limit,replay_capacity,exact_from_base_order,sparse)) {}
+                       RankItem* work, std::size_t w, std::size_t b, std::size_t code_limit, std::size_t replay_capacity, bool exact_from_base_order,SparseCorrections* sparse,const UserLexicon* users)
+    : impl_(std::make_unique<Impl>(s,r,c,work,w,b,code_limit,replay_capacity,exact_from_base_order,sparse)) {impl_->users=users;if(users)impl_->user_epoch=users->identity;}
 ExactRanker::~ExactRanker() = default;
 
 RankStatus ExactRanker::begin_input(std::string code, MountEpoch epoch, RankRule rule, ScoringMode mode) {
@@ -189,6 +225,13 @@ RankStatus ExactRanker::begin_input(std::string code, MountEpoch epoch, RankRule
   if (mode==ScoringMode::Exact && p.counts.view().registry_namespace!=activation.registry_namespace()) return RankStatus::InvalidRequest;
   std::string error;
   if (!p.scheme.begin_exact_query(code,epoch,&p.raw,&error)) return RankStatus::ResourceError;
+  if (p.users) {
+    if (p.user_epoch!=p.users->identity || !p.users->current(p.shared)) return RankStatus::Stale;
+    p.extra=p.users->lookup(p.scheme.info().scheme_id,code);
+    if (p.extra.failed) return RankStatus::ResourceError;
+    if (p.extra.size && (!p.scheme.base_order() || !base_order_compatible(rule) ||
+        p.extra.size>UserLexicon::BucketLimit)) return RankStatus::ResourceError;
+  }
   p.code=std::move(code);
   p.input=std::make_shared<InputQueryIdentity>(); p.latched=false; p.cancelled=false; p.reason=BaseOnlyReason::None;
   p.latest=p.scheme.query_context(p.raw);
@@ -257,12 +300,13 @@ RankStatus ExactRanker::request_range(RangeDirection direction, const RankBounda
     }
     p.phase=Impl::Phase::OrderedLocate;
   } else if (p.facts && !p.replaying) {
-    // Full fact traversal starts at zero for EVERY dynamic range. A static
+    // Fallback traversal starts at zero for every dynamic range. A static
     // ordinal/anchor never limits which groups compete in learned ordering.
     if (was_first || !p.facts->continue_range(p.ordered_cursor)) {
       if (p.facts->begin(p.code,p.ordered_cursor)!=BaseOrderStatus::Pending)
         return p.fail(RankStatus::ResourceError).status;
     }
+    p.duplicate={}; p.next_user=0; p.min_raw=0;
     p.fact_position=p.fact_count=0; p.phase=Impl::Phase::FactsLocate;
   }
   if (!p.ordered && !p.replaying && !p.sparse) ++p.stats.full_scans;
@@ -360,7 +404,15 @@ RankStep ExactRanker::advance_one(const RankTicket& ticket, const WorkBudget& bu
       auto step=p.ordered->locate(p.ordered_cursor,budget);
       if (step.status==BaseOrderStatus::NotFound) {p.raw_count=0;p.phase=Phase::Publish;}
       else if (step.status==BaseOrderStatus::Ready) {
-        const auto total=p.ordered_cursor.count(); p.raw_count=total;
+        const auto total=p.ordered_cursor.count();
+        if (total && p.users && p.users->filtered_range(p.scheme.info().scheme_id,p.ordered_cursor.range_start())) {
+          // A base-only range still needs identity filtering before pagination.
+          p.facts=std::move(p.ordered);
+          p.fact_count=total; p.fact_position=0; p.next_user=0;
+          p.phase=Phase::Scan; ++p.stats.full_scans;
+          return {RankStatus::InProgress,step.cost};
+        }
+        p.raw_count=total;
         if (p.direction==RangeDirection::Before) {
           p.ordered_end=p.anchor.position_; p.eligible=p.ordered_end;
           p.ordered_start=p.ordered_end>p.q ? p.ordered_end-static_cast<std::uint32_t>(p.q) : 0;
@@ -387,14 +439,31 @@ RankStep ExactRanker::advance_one(const RankTicket& ticket, const WorkBudget& bu
     }
     case Phase::FactsLocate: {
       auto step=p.facts->locate(p.ordered_cursor,budget);
-      if (step.status==BaseOrderStatus::NotFound) {p.fact_count=0;p.phase=Phase::Scan;}
-      else if (step.status==BaseOrderStatus::Ready) {
-        p.fact_count=p.ordered_cursor.count();p.phase=Phase::Scan;
-        if(p.sparse&&p.sparse->accepts(p.counts)){
-          if(p.sparse->direct_enabled()) {p.sparse->begin_direct(p.lifetime->state,p.code,*p.facts,p.ordered_cursor,p.lifetime->rule,p.direction,p.anchor.key_,p.anchor.score_,p.q);p.phase=Phase::DirectPage;}
-          else {p.sparse->begin_located(p.lifetime->state,p.code,*p.facts,p.ordered_cursor);p.phase=Phase::SparsePrepare;}
-          p.sparse_revision=p.sparse->revision();}
-        else if(p.sparse)++p.stats.full_scans;
+      if (step.status==BaseOrderStatus::Ready || step.status==BaseOrderStatus::NotFound) {
+        p.fact_count=p.ordered_cursor.count();
+        p.phase=Phase::Scan;
+        const bool mixed=p.extra.size!=0;
+        const bool affected=p.fact_count && p.users &&
+            p.users->filtered_range(p.scheme.info().scheme_id,p.ordered_cursor.range_start());
+        const bool use_sparse=p.sparse && !affected && p.lifetime->mode==ScoringMode::Exact &&
+            (mixed ? p.sparse->direct_enabled() && p.sparse->mixed_enabled() : p.fact_count!=0) &&
+            p.sparse->accepts(p.counts);
+        if (use_sparse) {
+          if (p.sparse->direct_enabled()) {
+            // Snapshot by value even for zero hits. A published edition can
+            // change in-place without changing either package or Count revision.
+            p.sparse->begin_direct(p.lifetime->state,p.code,*p.facts,p.ordered_cursor,p.lifetime->rule,
+                p.direction,p.anchor.key_,p.anchor.score_,p.q,p.extra,p.user_epoch);
+            p.phase=Phase::DirectPage;
+          } else {
+            p.sparse->begin_located(p.lifetime->state,p.code,*p.facts,p.ordered_cursor);
+            p.phase=Phase::SparsePrepare;
+          }
+          p.sparse_revision=p.sparse->revision();
+        } else {
+          p.try_mixed_replay();
+          if (p.sparse && (mixed || p.fact_count)) ++p.stats.full_scans;
+        }
       }
       else if (step.status!=BaseOrderStatus::Pending) return p.fail(RankStatus::ResourceError,step.cost);
       return {RankStatus::InProgress,step.cost};
@@ -402,8 +471,21 @@ RankStep ExactRanker::advance_one(const RankTicket& ticket, const WorkBudget& bu
     case Phase::DirectPage: {
       auto step=p.sparse->direct_next(budget);
       if(step.status==SparseStatus::Item){if(p.length==p.q)return p.fail(RankStatus::ResourceError,step.cost);p.output[p.length++]=step.item;++p.stats.candidate_groups;}
-      else if(step.status==SparseStatus::End){p.raw_count=p.fact_count;p.ordered_start=p.sparse->direct_start();p.eligible=p.sparse->direct_eligible();p.phase=Phase::Publish;}
-      else if(step.status==SparseStatus::Fallback){p.sparse_revision=0;p.sparse_mode=false;p.length=0;++p.stats.full_scans;p.phase=Phase::Scan;}
+      else if(step.status==SparseStatus::End){
+        // Publish distinguishes an empty code from an exhausted range.
+        // With zero formal rows every admitted extra is a new mapping.
+        p.raw_count=p.fact_count ? p.fact_count : static_cast<std::uint32_t>(p.extra.size);
+        p.ordered_start=p.sparse->direct_start();p.eligible=p.sparse->direct_eligible();p.phase=Phase::Publish;
+      }
+      else if(step.status==SparseStatus::Fallback){
+        p.sparse_revision=0;p.sparse_mode=false;p.length=0;++p.stats.full_scans;
+        p.try_mixed_replay();p.phase=Phase::Scan;
+      }
+      else if(step.status==SparseStatus::InvalidFact)return p.fail(RankStatus::ResourceError,step.cost);
+      else if(step.status==SparseStatus::Unavailable){
+        p.latched=true;p.reason=BaseOnlyReason::StateUnavailable;
+        return p.fail(RankStatus::StateUnavailable,step.cost);
+      }
       else if(step.status==SparseStatus::Stale)return p.fail(RankStatus::Stale,step.cost);
       return {RankStatus::InProgress,step.cost};
     }
@@ -459,6 +541,19 @@ RankStep ExactRanker::advance_one(const RankTicket& ticket, const WorkBudget& bu
       }
       if (p.facts) {
         if (p.fact_position==p.fact_count) {
+          // Finish the complete formal stream before pricing extra mappings.
+          // Same identity in that stream wins. No preference is baked into raw.
+          if (p.next_user<p.extra.size) {
+            const auto i=p.next_user++;
+            if (p.duplicate[i/64] & (std::uint64_t(1)<<(i%64))) break;
+            const auto& row=p.extra.rows[i];
+            std::int32_t weight;
+            if (row.local) weight=row.weight;
+            else if (!extra_weight(p.min_raw,row.base,p.raw_count,weight))
+              return p.fail(RankStatus::ResourceError,local);
+            p.pending={row.key,std::int64_t(row.base)+weight,row.ref,weight,0,1,p.raw_count};
+            ++p.raw_count; p.phase=Phase::CountStart; break;
+          }
           if (p.replay_building) {p.replay_complete=!p.replay_overflow;p.replay_raw_count=p.raw_count;p.replay_building=false;}
           p.phase=Phase::Copy;break;
         }
@@ -472,7 +567,11 @@ RankStep ExactRanker::advance_one(const RankTicket& ticket, const WorkBudget& bu
               base_score-std::int64_t(step.item.scheme_weight)<min_base ||
               base_score-std::int64_t(step.item.scheme_weight)>max_base)
             return p.fail(RankStatus::ResourceError,step.cost);
-          p.pending=step.item;p.raw_count+=step.item.path_count;++p.fact_position;p.phase=Phase::CountStart;
+          if (p.extra.size) p.observe(step.item);
+          ++p.fact_position;
+          if (!p.users || !p.users->hidden(step.item.key)) {
+            p.pending=step.item;p.raw_count+=step.item.path_count;p.phase=Phase::CountStart;
+          }
         } else if (step.status!=BaseOrderStatus::Pending) return p.fail(RankStatus::ResourceError,step.cost);
         return {RankStatus::InProgress,step.cost};
       }
@@ -704,7 +803,12 @@ bool ExactRanker::abandon_range(const RankTicket& t) {
   if (p.phase>=Impl::Phase::SortBuild && p.phase<=Impl::Phase::SortExtractC) {
     p.replay_complete=p.replay_sorted=false;p.replay_count=0;
   }
+  // Retiring our in-flight derived operation advances its owner revision.
+  // Keep validated input boundaries for a subsequent request on this view.
+  // Never detach the guard for an already replaced or stale operation.
+  const bool owned_direct=p.phase==Impl::Phase::DirectPage && p.sparse_revision && p.current();
   p.release_operations();
+  if (owned_direct) p.sparse_revision=0;
   p.batch={}; p.group={}; p.lease=false;
   if (p.revision==std::numeric_limits<std::uint64_t>::max()) {
     p.cancelled=true; p.fail(RankStatus::Cancelled); return true;

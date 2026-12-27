@@ -1,7 +1,12 @@
+// Modified 2026-12-25: Waveshare ON learning inheritance candidate R1.
 #pragma once
 #include "candidate_window.hpp"
+#include "l2_words.hpp"
 #include "member_storage.hpp"
 #include "editor_sink.hpp"
+#if BGIME_L2_R1_TEST_ONLY
+#include "manual_page.hpp"
+#endif
 #include "learning_trial.hpp"
 #include "raw_viewport.hpp"
 #include "selected_viewport.hpp"
@@ -14,24 +19,58 @@ namespace ime_device {
 enum class ImeAction:uint8_t { Native, PreviousCandidate, NextCandidate, ExpandOrNextColumn,
  NextColumn, PreviousColumn, RawPrevious, RawNext, RawCandidates, Unassigned };
 enum class EditTargetKind:uint8_t {Unavailable,Boundary,Prefix,Member};
-enum class DailyLearningPhase:uint8_t {Disabled,Opening,Enabled,Saving,Paused,Fault};
+enum class DailyLearningPhase:uint8_t {Disabled,Opening,Enabled,Paused,Fault};
+enum class DailySaveState:uint8_t {Inactive,Unsaved,Waiting,Writing,Saved,DocumentError,LearningError,OnlyBodySaved,WordsError,BothError,CheckingHistory,HistoryBlocked,HistoryAndBodyError};
 struct EditTarget {EditTargetKind kind=EditTargetKind::Unavailable;size_t begin=0,end=0,member=0;
  bool valid()const{return kind==EditTargetKind::Prefix||kind==EditTargetKind::Member;}
 };
 class DeviceIme {
  s3app::App& app_;Resources& resources_;const s3host::FontPort& font_;
  EditorSink sink_;
+#if BGIME_L2_R1_TEST_ONLY
+ ColdWords words_;
+ ManualPage page_;
+ size_t fresh_span_=0,fresh_end_=0;
+ s3app::EditStamp fresh_stamp_;
+ uint64_t fresh_session_=0;
+ bool manualKey(const s3hid::Event&);
+ void rememberInsertion();
+ bool openEntry();
+ void removePrompt(const VisibleItem&);
+ void finishEntry(bool,const s3hid::Event&);
+ struct RemovalInput {
+  uint32_t previous=0,current=0,epoch=0,route=0,ms=0;
+  uint64_t since=0;
+ } removal_;
+ bool continueRemoval(const s3hid::Event&);
+ void libraryKey(const s3hid::Event&);
+ bool recentCurrent()const;
+ uint64_t word_notice_until_=0;
+ int bound_scope_=-1;
+ int targetScope()const{return app_.findOpen()?1:app_.renameOpen()?2:0;}
+ void retireScope();
+ public:
+ const ManualPage& lexiconPage()const{return page_;}
+ uint64_t manualPaintTicket()const;
+ void manualPresented(uint64_t ticket,uint64_t completed);
+ const ColdWords& words()const{return words_;}
+ private:
+#endif
  LearningTrial* learning_=nullptr;
  void retireLearningConsumers();
 #if BGIME_A_REV1_DAILY
+#if DRAFTOR_INHERIT_R1
+ std::shared_ptr<class LearningInheritance> inheritance_;
+ bool blocked_history_=false,counts_only_=false,cleanup_history_=false;
+ void inheritStep();
+#endif
  DailyLearningPhase daily_phase_=DailyLearningPhase::Disabled;
- bool daily_saved_=false,daily_save_failed_=false,daily_revision_changed_=false,daily_detach_=false;
- hanime::documents::DocumentId daily_document_{};
- uint64_t daily_session_=0,daily_revision_epoch_=0;
- uint32_t daily_revision_=0,daily_operation_=0;
- bool dailySave(uint32_t);bool dailyOpen();bool dailyKey(const s3hid::Event&);
+ bool daily_detach_=false;
+ DailySaveState last_save_state_=DailySaveState::Inactive;
+ uint64_t feedback_until_=0;
+ const char* feedback_="";
+ bool dailyOpen();bool dailyKey(const s3hid::Event&);
  void dailyFault();void dailyFeedback(const char*);
- bool dailyDocumentCurrent()const;
 #endif
  bool recordForTarget()const;
  bool candidateNumber(uint8_t usage)const;
@@ -166,6 +205,7 @@ class DeviceIme {
  void serviceDailyLearning();
  DailyLearningPhase dailyLearningPhase()const;
  const char* dailyLearningNotice()const;
+ DailySaveState dailySaveState()const;
  bool dailySafeToPowerOff()const;
  uint32_t ingressContext(); // Main loop only; publish before/after service and before LCD transfer.
  uint32_t resourceOwner()const{return resource_owner_;}
@@ -192,7 +232,14 @@ class DeviceIme {
     accepted_target_.session==app_.session.sessionSerial()&&accepted_target_.stamp.focus==app_.focusToken()&&
     accepted_body_revision_==app_.renameRevision();
  }
- bool hasWork()const{return reset_active_||(learning_&&learning_->hasWork())||following_count_||flow_.stage!=FlowStage::Idle||arrow_count_||preparing_||(window_&&window_->busy())||(chinese_&&resources_.ready()&&!composition_&&!initialization_failed_)||(resources_.state()!=ResourceState::Ready&&resources_.state()!=ResourceState::Dormant&&resources_.state()!=ResourceState::Error);}
+ bool hasWork()const{return
+#if DRAFTOR_INHERIT_R1
+ bool(inheritance_)||
+#endif
+#if BGIME_L2_R1_TEST_ONLY
+ (page_.mode==ManualPage::Search&&page_.remaining)||(words_.pending()&&resources_.state()!=ResourceState::Error)||
+#endif
+ reset_active_||(learning_&&learning_->hasWork())||following_count_||flow_.stage!=FlowStage::Idle||arrow_count_||preparing_||(window_&&window_->busy())||(chinese_&&resources_.ready()&&!composition_&&!initialization_failed_)||(resources_.state()!=ResourceState::Ready&&resources_.state()!=ResourceState::Dormant&&resources_.state()!=ResourceState::Error);}
  size_t queuedInput()const{return following_count_;}
  uint32_t inputPeak()const{return following_peak_;}uint32_t inputOverflow()const{return following_overflow_;}
  uint32_t inputCancelled()const{return following_cancelled_;}

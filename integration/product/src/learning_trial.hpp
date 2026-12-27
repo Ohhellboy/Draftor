@@ -1,3 +1,4 @@
+// Modified 2026-12-25: Waveshare ON learning inheritance candidate R1.
 #pragma once
 #include "hanime/bounded_user_state.hpp"
 #if BGIME_KEY_FENCE
@@ -43,6 +44,7 @@ class LearningFiles final:public hanime::StateFilePort {
  hanime::FileTransfer write(unsigned,uint64_t,const void*,size_t) override;
  bool sync(unsigned) override;bool truncate(unsigned,uint64_t) override;bool close(unsigned) override;
 };
+enum class LearningStorage:uint8_t {Pending,Confirmed,Failed};
 enum class LearningPhase:uint8_t { Dormant,Opening,Ready,Closing,Closed,Error };
 struct LearningTrialStats {
  uint64_t steps=0,max_step_us=0,accepted=0,body_accepted=0,requested_members=0,ram_members=0,saturated_members=0,saved_members=0,paused_members=0;
@@ -58,7 +60,7 @@ class LearningTrial : public r2::ExternalObject {
 #endif
  std::array<Watch,4> watches_{};size_t watch_=0,member_=0;
  LearningPhase phase_=LearningPhase::Dormant;hanime::StateStatus status_=hanime::StateStatus::MissingStore;
- uint32_t lambda_=1000;bool record_=false,apply_=false;
+ uint32_t lambda_=1000;bool record_=false,apply_=false,write_stalled_=false;
  hanime::CountTicket reset_ticket_;hanime::CountResetStatus reset_result_=hanime::CountResetStatus::Idle;
  void observe(Watch&,size_t);void observeStep();void peaks();
  public:
@@ -73,11 +75,14 @@ class LearningTrial : public r2::ExternalObject {
  r1::PersonalIndex* personal(){return personal_.get();}
  r1::PersonalIndex& personal( Resources& r){if(!personal_)personal_=std::make_unique<r1::PersonalIndex>(*owner_,r,personal_path_);return *personal_;}
 #endif
- bool open();bool beginClose();bool service(bool foreground_work);
+ static hanime::StateV3Config stateConfig();
+ bool open(bool allow_new=true);bool beginClose();bool service(bool foreground_work);
  hanime::CountResetStatus beginReset(const hanime::StableLexemeKey&);
  hanime::CountResetStatus resetResult()const{return reset_result_;}
  bool resetBusy()const{return reset_result_==hanime::CountResetStatus::Pending;}
  void acknowledgeReset(){if(!resetBusy())reset_result_=hanime::CountResetStatus::Idle;}
+ LearningStorage storageState()const;
+ void retryWrite();
  bool hasWork()const;bool ready()const{return phase_==LearningPhase::Ready;}
  LearningPhase phase()const{return phase_;}hanime::StateStatus status()const{return status_;}
  hanime::BoundedUserState* counts(){return owner_.get();}

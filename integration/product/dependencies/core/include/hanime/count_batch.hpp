@@ -2,6 +2,9 @@
 #include "hanime/core.hpp"
 #include <memory>
 namespace hanime {
+// Staged callers keep the same immutable key array alive until completion or
+// cancellation. Initialisation then costs one budgeted work item per key.
+enum class CountKeyMode { Copy, Staged };
 struct CountBatchAllocator {
  void* (*allocate)(std::size_t){nullptr};
  void (*release)(void*){nullptr};
@@ -15,7 +18,7 @@ struct CountBatchProgress {
 class StateBatch {
  public:
  static constexpr std::size_t Limit=512;
- StateBatch(const void* first_key,std::size_t stride,std::size_t count,CountBatchAllocator={});
+ StateBatch(const void* first_key,std::size_t stride,std::size_t count,CountBatchAllocator={},CountKeyMode=CountKeyMode::Copy);
  ~StateBatch();
  StateBatch(const StateBatch&)=delete;
  std::size_t size() const;
@@ -25,6 +28,8 @@ class StateBatch {
  struct Impl; std::unique_ptr<Impl> p_;
  friend class StateV3;
  friend class BoundedUserState;
+ bool staging() const;
+ bool stage_one();
  const StableLexemeKey& key(std::size_t) const;
  void ram(std::size_t,std::uint32_t);
  bool result(std::size_t,std::uint32_t&,bool&) const;

@@ -8,7 +8,7 @@
 namespace hanime::documents {
 
 enum class FileManagerView : std::uint8_t { Closed, Normal, Trash, TrashedReturn };
-enum class PendingAction : std::uint8_t { None, TrashSelected, RestoreBody };
+enum class PendingAction : std::uint8_t { None, TrashSelected, RestoreBody, Replace };
 
 struct FileManagerState {
   FileManagerView view = FileManagerView::Closed;
@@ -42,7 +42,8 @@ class FileManagerModel {
   OperationResult confirm(std::uint32_t now_ms);
   void cancelConfirmation() noexcept;
   OperationResult create(std::string_view name, std::uint32_t now_ms);
-  Status requestBodyRestore(RestoreCommand command);
+  Status requestBodyRestore(RestoreCommand command, bool previous=false);
+  Status planManualPoint(ManualReplacement& approved);
 
   const FileManagerState& state() const noexcept { return state_; }
 

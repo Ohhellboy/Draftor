@@ -6,6 +6,8 @@
 namespace s3fs {
 inline constexpr const char* Read="r";
 inline constexpr const char* Write="w";
+// SAVE_R2.1: exact verified replay only. Never create or truncate.
+inline constexpr const char* RewriteSame="w-existing";
 inline constexpr const char* Append="a";
 struct Faults {long write_bytes=-1;bool flush=false,close=false,rename=false,read=false;size_t max_read_bytes=0;bool directory=false;};
 enum class PathKind { Missing, File, Directory, Error };

@@ -10,11 +10,21 @@ struct State { std::array<uint8_t,32> keys{}; uint8_t mods=0;
 };
 struct Event {uint32_t epoch=0,ms=0;uint8_t usage=0,mods=0;bool down=false;uint32_t route_epoch=0;uint32_t ime_frame=0;uint32_t ime_attempt=0;uint32_t event_id=0;uint64_t received_us=0;uint32_t ime_context=0;uint32_t resource_owner=1;};
 struct Field {uint16_t offset=0,count=0,min=0,max=0;uint8_t size=0,n=0;bool variable=false;std::array<uint16_t,16> usages{};};
-struct Report {uint8_t id=0,fields=0;uint16_t bits=0;std::array<Field,16> field{};};
+struct Report {uint8_t id=0,fields=0;uint16_t bits=0;std::array<Field,16> field{};
+ bool consumerData=false,unproven=false;
+};
 class Map {
  public:
  bool parse(const uint8_t* bytes,size_t n) noexcept;
  const Report* report(uint8_t id)const noexcept;
+ // Absence from the keyboard table does not prove a media endpoint.
+ bool consumerOnly(uint8_t id)const noexcept {
+  for(unsigned i=0;i<count_;++i){
+   const auto& r=reports_[i];
+   if(r.id==id)return !r.fields && r.consumerData && !r.unproven;
+  }
+  return false;
+ }
  static bool decode(const Report&,const uint8_t*,size_t,State&)noexcept;
  private:std::array<Report,8> reports_{};uint8_t count_=0;
 };

@@ -1,3 +1,4 @@
+// Modified 2026-12-25: Waveshare ON learning inheritance candidate R1.
 #include "learning_trial.hpp"
 #include "hanime/score_policy.hpp"
 #include "device_metrics.hpp"
@@ -60,8 +61,8 @@ bool LearningFiles::close(unsigned f){
  if(fd_[f]<0)return true;
  const auto start=clockUs();const auto fd=fd_[f];fd_[f]=-1;--io.handles;const bool ok=storage_.close(fd)==0;measured(3,start,ok);return ok;
 }
+StateV3Config LearningTrial::stateConfig(){StateV3Config c;c.registry_namespace=Resources::Namespace;c.lineage=0x4c33545232363130ULL;c.max_single_io=256;c.read_window_bytes=256;c.read_window_slots=16;return c;}
 namespace {
-StateV3Config stateConfig(){StateV3Config c;c.registry_namespace=Resources::Namespace;c.lineage=0x4c33545232363130ULL;c.max_single_io=256;c.read_window_bytes=256;c.read_window_slots=16;return c;}
 bool working(StateStatus s){return s==StateStatus::Pending||s==StateStatus::Ready||s==StateStatus::Found||s==StateStatus::NotFound||s==StateStatus::HostStorageConfirmed;}
 }
 LearningTrial::LearningTrial(std::string a,std::string b,std::shared_ptr<const Mount> mount)
@@ -70,7 +71,7 @@ LearningTrial::LearningTrial(std::string a,std::string b,std::shared_ptr<const M
  personal_path_=a+".relations";
 #endif
 }
-bool LearningTrial::open(){
+bool LearningTrial::open(bool allow_new){
  if(phase_!=LearningPhase::Dormant&&phase_!=LearningPhase::Closed)return false;
 #if BGIME_KEYFENCE_S3_AB
  if(!files_.test_selected)return false;
@@ -89,8 +90,8 @@ bool LearningTrial::open(){
 #if BGIME_ARCH3_R1
  personal_.reset();
 #endif
- reset_ticket_={};reset_result_=CountResetStatus::Idle;
- sparse_.reset();owner_.reset();status_=state_.begin_open(allow_create);phase_=status_==StateStatus::Pending?LearningPhase::Opening:LearningPhase::Error;record_=false;return phase_==LearningPhase::Opening;
+ write_stalled_=false;reset_ticket_={};reset_result_=CountResetStatus::Idle;
+ sparse_.reset();owner_.reset();status_=state_.begin_open(allow_create&&allow_new);phase_=status_==StateStatus::Pending?LearningPhase::Opening:LearningPhase::Error;record_=false;return phase_==LearningPhase::Opening;
 }
 bool LearningTrial::beginClose(){
  if((!ready()&&phase_!=LearningPhase::Error)||!owner_)return false;
@@ -127,19 +128,48 @@ void LearningTrial::observeStep(){
  auto& w=watches_[watch_];if(w.members){observe(w,member_);++member_;}
  if(!w.members||member_>=w.members){member_=0;watch_=(watch_+1)%watches_.size();}
 }
+void LearningTrial::retryWrite(){
+ if(!ready()||!files_.current())return;
+ write_stalled_=false;
+#if BGIME_ARCH3_R1
+ if(personal_)personal_->retryWrite();
+#endif
+}
+// The owner retires dirty slots only after StateV3 sync + readback and
+// settlement of the frozen generation. h.pending is cumulative. Watches
+// and rank reads are observers, never write acknowledgements.
+LearningStorage LearningTrial::storageState()const{
+ if(!files_.current()||phase_==LearningPhase::Error||write_stalled_)return LearningStorage::Failed;
+ if(!ready()||!owner_)return LearningStorage::Pending;
+ const auto h=owner_->health();
+ const auto file=state_.info();
+ if(h.write_health!=StateStatus::Ready)return LearningStorage::Failed;
+#if BGIME_ARCH3_R1
+ if(personal_&&personal_->writeFailed())return LearningStorage::Failed;
+#endif
+ if(h.closing||resetBusy()||h.dirty||h.reserved||h.intent_pending||h.frozen_write||
+    h.batches_pending||h.batch_members_pending||file.maintaining||file.write_pending)return LearningStorage::Pending;
+#if BGIME_ARCH3_R1
+ // Wait for actual journal/checkpoint work including the coverage certificate.
+ // A missing optional read accelerator by itself cannot invalidate Count.
+ if(personal_&&personal_->writePending())return LearningStorage::Pending;
+#endif
+ return LearningStorage::Confirmed;
+}
 bool LearningTrial::hasWork()const{
+ if(write_stalled_)return false;
  if(phase_==LearningPhase::Opening||phase_==LearningPhase::Closing)return true;
  if(!ready()||!owner_)return false;
  if(resetBusy())return true;
 #if BGIME_ARCH3_R1
- if(personal_&&personal_->pending())return true;
+ if(personal_&&personal_->pending()&&!personal_->writeFailed())return true;
 #endif
  const auto h=owner_->health();if(h.dirty||h.reserved||h.intent_pending||h.frozen_write||h.batches_pending)return true;
  for(const auto& w:watches_)if(w.members)return true;
  return false;
 }
 CountResetStatus LearningTrial::beginReset(const StableLexemeKey& key){
- if(resetBusy())return CountResetStatus::Busy;
+ if(write_stalled_||resetBusy())return CountResetStatus::Busy;
  if(!ready()||!owner_||key.empty())return reset_result_=CountResetStatus::Unavailable;
  const auto h=owner_->health();
  if(h.closing||h.intent_pending||h.batch_members_pending)return reset_result_=CountResetStatus::Busy;
@@ -148,6 +178,7 @@ CountResetStatus LearningTrial::beginReset(const StableLexemeKey& key){
  return reset_result_=CountResetStatus::Pending;
 }
 bool LearningTrial::service(bool foreground){
+ if(write_stalled_)return false;
  if(phase_==LearningPhase::Dormant||phase_==LearningPhase::Closed||phase_==LearningPhase::Error)return false;
  if(resetBusy()){
   const auto start=clockUs();RankingCallBudget deadline(start+1000);
@@ -180,6 +211,11 @@ bool LearningTrial::service(bool foreground){
   const auto s=closing_now?owner_->advance_close(Budget):owner_->advance_state(Budget);status_=s.io.status;
   if(s.event.confirmed)++stats.confirmed_writes;
   if(phase_==LearningPhase::Closing){stats.close_cost.add(s.io.cost);if(status_==StateStatus::ClosedSaved){phase_=LearningPhase::Closed;if(personal_)personal_->releaseClosed();L3OBS(l3diag::closed());}else if(status_==StateStatus::CloseUnsaved)phase_=LearningPhase::Error;}
+  // Only retry the same unconfirmed writer on this mount. StateV3 keeps
+  // its append reconciliation or inactive-generation maintenance cursor.
+  else if(status_==StateStatus::Unavailable&&files_.current()&&owner_->health().write_health==status_&&
+          (state_.info().write_pending||state_.info().maintaining))
+   write_stalled_=true;
   else if(!working(status_)&&status_!=StateStatus::MaintenanceBlocked)phase_=LearningPhase::Error;
   observeStep();if(phase_==LearningPhase::Closed)for(auto& w:watches_)for(size_t i=0;w.members&&i<w.members;++i)observe(w,i);peaks();
  }

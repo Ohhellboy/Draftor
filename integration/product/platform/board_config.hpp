@@ -9,6 +9,12 @@
 #if DRAFTOR_BOARD != ESP32S3_OSPTEK_ST7306 && DRAFTOR_BOARD != WAVESHARE_RLCD42
 #error "Unsupported DRAFTOR_BOARD (Pico port is not implemented)"
 #endif
+#ifndef DRAFTOR_POWER_L1
+#define DRAFTOR_POWER_L1 0
+#endif
+#if DRAFTOR_POWER_L1 && DRAFTOR_BOARD != WAVESHARE_RLCD42
+#error "Power L1 is for Waveshare only. GPIO4 is display reset on the original S3."
+#endif
 namespace draftor::board {
 inline constexpr bool Waveshare=DRAFTOR_BOARD==WAVESHARE_RLCD42;
 inline constexpr bool Monochrome=Waveshare;

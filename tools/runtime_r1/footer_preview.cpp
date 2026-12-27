@@ -2,6 +2,7 @@
 #include "../../integration/product/tests/find_chinese.cpp"
 #undef DRAFTOR_FIND_TEST_FIXTURE_ONLY
 #include "board_config.hpp"
+#include "candidate_geometry.hpp"
 #include "st7305_waveshare_adapter.hpp"
 #include "editor_hud.hpp"
 #include "horizontal_raw.hpp"
@@ -22,6 +23,9 @@ static struct MonoLcd {
 static unsigned previewTime=0;
 static unsigned millis(){return previewTime;}
 struct MonoRig:FindRig {
+#if DRAFTOR_POWER_L1
+ draftor::power::Level level=draftor::power::Level::Unknown;
+#endif
  keyboard::Status ble{keyboard::Phase::Ready,0,0,0,0,0,0};
  void render(){
   CHECK(ime_device::prepareImePresentation(&ime,app));
@@ -54,7 +58,11 @@ struct MonoRig:FindRig {
   s3app::VerticalPaintResult v;
   if(menuPage){CHECK(s3app::display::documentMenu(app,contentFont,menuFill,menuAux,menuContent,imeVisible?compositionY-12:328));if(!app.renameOpen())s3app::display::menuFeedback(app,menuFill,menuAux);}
   else {
+#if DRAFTOR_POWER_L1
+  s3app::editor_hud::title(app.currentName,vertical,metadata,[](int x,int y){lcd.pixel(x,y,black);},level);
+#else
   s3app::editor_hud::title(app.currentName,vertical,metadata,[](int x,int y){lcd.pixel(x,y,black);});
+#endif
   if(vertical){
    const s3app::VerticalPaintPort port{
     [](void*,draftor::vertical::Rect r,s3app::VerticalColor c){lcd.fillRect(r.x,r.y,r.width,r.height,c==s3app::VerticalColor::White?white:c==s3app::VerticalColor::Red?Color::Red:black);},
@@ -66,13 +74,22 @@ struct MonoRig:FindRig {
   if(app.findOpen())find=s3app::find_ui::paint(app,&ime,{[](void*,int x,int y,bool ink){lcd.pixel(x,y,ink?black:white);},nullptr});
   {
    auto* app=&this->app;auto* ime=&this->ime;
+#ifdef DRAFTOR_POWER_PREVIEW
+#include "power_horizontal.inc"
+#else
 #include "../ws_checks/ws_horizontal_product.inc"
+#endif
   }
   {
    auto* app=&this->app;auto* ime=&this->ime;auto* imeResources=&this->resources;
    auto& metadataFont=metadata;auto& findFrame=find;s3host::BuiltinSmallFont smallFont;
    struct Load {ime_device::LoadSnapshot shown() const {ime_device::LoadSnapshot s{};s.stage=ime_device::LoadStage::Ready;return s;}} loadingStatus;
+#ifdef DRAFTOR_POWER_PREVIEW
+   keyboard::PairingView pairingFrame{};
+#include "power_footer.inc"
+#else
 #include "footer_actual.inc"
+#endif
   }
   if(menuPage)CHECK(footerLabels==0);
   const auto result=ime_device::publishActivePresentation(app,&ime,app.presentationFrame(),v.ime,find);CHECK(result.accepted);frame=result.candidates;
@@ -89,6 +106,37 @@ struct MonoRig:FindRig {
 };
 int main(int argc,char** argv){try{
  CHECK(argc==2);const fs::path out=argv[1];
+#ifdef DRAFTOR_POWER_PREVIEW
+ for(bool vertical:{false,true}){
+  MonoRig r;
+  CHECK(r.app.commitText("小雨停了，河面上还有一层薄雾。\n我坐在窗边，听见渡船靠岸的声音。\n\n今天不赶路，慢慢把这段故事写完。",r.app.editStamp()));
+  CHECK(r.app.session.manualSave(++r.now));r.app.service(++r.now,false);
+  if(vertical)r.tap(61);
+  CHECK(vertical!=r.app.horizontalImeSurface());
+  r.app.currentName="清晨从旧渡口出发沿着河岸走到山脚下的那条小路";
+#if DRAFTOR_POWER_L1
+  for(unsigned i=0;i<=4;++i){
+   r.level=draftor::power::Level(i); // Host display injection only.
+   r.saveMono(out,((vertical?"V-":"H-")+std::to_string(i)).c_str());
+  }
+#else
+  r.saveMono(out,vertical?"V-off":"H-off");
+#endif
+  const std::string original(r.app.document.text());
+  r.chinese(0);r.text("ui");r.settle();
+  CHECK(r.ime.active());
+  const std::string side=vertical?"V":"H";
+  r.saveMono(out,(side+(DRAFTOR_POWER_L1?"-ime":"-ime-off")).c_str());
+  r.tap(44);r.settle();
+  CHECK(!r.ime.active()&&r.app.document.text().size()>original.size());
+  r.tap(63); // F6 is an asynchronous save request.
+  CHECK(r.app.manualSavePending()||!r.app.document.dirty());
+  for(unsigned n=0;n<10000&&r.app.manualSavePending();++n)r.step();
+  CHECK(!r.app.manualSavePending()&&!r.app.document.dirty());
+  std::cout<<"PASS "<<side<<" Chinese composition, commit, F6 (Host)\n";
+ }
+ return 0;
+#endif
  {MonoRig r;r.seed();r.app.moveToByte(6,false);r.app.moveToByte(18,true);CHECK(r.app.editor.selection().begin==6&&r.app.editor.selection().end==18);r.saveMono(out,"01-horizontal-selection");}
  {MonoRig r;r.seed();r.tap(61);r.saveMono(out,"02-vertical-editor");}
  {MonoRig r;r.seed();r.chinese(0);r.text("ui");r.settle();r.saveMono(out,"03-horizontal-candidates-red-focus",true);}

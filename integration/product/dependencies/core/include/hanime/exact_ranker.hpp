@@ -1,4 +1,5 @@
 #pragma once
+#include "hanime/user_lexicon.hpp"
 
 #include "hanime/paged_shared_resource.hpp"
 
@@ -142,7 +143,8 @@ class ExactRanker {
   ExactRanker(PagedSchemeIndex&, PagedSharedResource&, CountSource&,
               RankItem* workspace, std::size_t capacity,
               std::size_t batch_capacity, std::size_t max_code_bytes = 128,
-              std::size_t replay_capacity = 0, bool exact_from_base_order = false, SparseCorrections* sparse = nullptr);
+              std::size_t replay_capacity = 0, bool exact_from_base_order = false, SparseCorrections* sparse = nullptr,
+              const UserLexicon* users = nullptr);
   // Optional exact_from_base_order consumes trusted rule-1 HBO rows as raw S.
   // Only rule 1 and the explicitly compatible A_REV1 runtime policy use these
   // facts; other revisions retain the legacy raw linear-scoring fallback.

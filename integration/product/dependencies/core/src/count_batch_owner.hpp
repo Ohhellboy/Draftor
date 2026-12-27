@@ -1,10 +1,10 @@
 // Included after the original BoundedUserState methods and Impl.
-CountTicket BoundedUserState::begin_counts(const StateView& view,const void* keys,std::size_t stride,std::size_t n,CountBatchAllocator a){
+CountTicket BoundedUserState::begin_counts(const StateView& view,const void* keys,std::size_t stride,std::size_t n,CountBatchAllocator a,CountKeyMode mode){
  auto& p=*impl_;
  if(!valid()||!view_is_current(view)||!keys||!n||n>StateBatch::Limit||stride<32||p.rank.ticket.revision==max_version)return {};
  // Build before replacement: failed local admission must not poison the owner.
  std::shared_ptr<StateBatch> next;
- try{next=std::make_shared<StateBatch>(keys,stride,n,a);}catch(const std::bad_alloc&){return {};}catch(const std::invalid_argument&){return {};}
+ try{next=std::make_shared<StateBatch>(keys,stride,n,a,mode);}catch(const std::bad_alloc&){return {};}catch(const std::invalid_argument&){return {};}
  p.file.cancel_read(p.rank.io);const auto rev=p.rank.ticket.revision+1;
  p.rank={};p.rank.ticket={view,rev};p.rank.active=true;p.rank.batch=std::move(next);
  return p.rank.ticket;
@@ -27,6 +27,11 @@ CountResult BoundedUserState::advance_counts(const CountTicket& ticket,const Wor
  p.rank.batch_stop="work_budget";
  while(out.cost.work_items<b.max_work_items&&!b.should_stop()){
   if(!same_view()){out.status=CountStatus::Stale;return out;}
+  if(batch->staging()){
+   ++out.cost.work_items;out.progressed=true;
+   if(!batch->stage_one()){out.status=CountStatus::Unavailable;return out;}
+   continue;
+  }
   if(p.rank.batch_member<batch->size()){
    ++out.cost.work_items;out.progressed=true;
    if(p.rank.scan<p.cfg.slots){

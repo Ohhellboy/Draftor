@@ -30,7 +30,17 @@ class App {
  // Busy/manual_save_accepted means ownership passed to this App. Input epoch
  // invalidation cannot revoke it; media/document failures are reported visibly.
  ds::OperationResult requestSave(uint32_t now);
+ bool documentWriteFailed()const noexcept;
+ bool leaveQuestion()const noexcept{return leave_.command!=Command::None;}
+ unsigned leaveChoice()const noexcept{return leave_.choice;}
+ bool previewPanel()const noexcept{
+  return session.conflict()&&!filesOpen()&&!leaveQuestion()&&!previewHidden_&&
+         manager.state().pending==ds::PendingAction::None;
+ }
+ const char* saveWarning()const noexcept;
+ bool manualSaveNeeded()const noexcept;
  bool manualSavePending()const noexcept{return manualSave_.pending;}
+ bool manualSaveWaiting()const noexcept{return manualSave_.pending&&!manualSave_.running;}
 
  void disconnected() noexcept;
  void allocationFailed();
@@ -80,7 +90,7 @@ class App {
  bool renameOpen()const noexcept{return renaming_;}
  ds::DocumentId renameId()const noexcept{return renameId_;}
  bool imeTextTargetAvailable()const noexcept {
-  return ready_&&!transfer_active_&&!commandBarrier()&&!statsOpen()&&
+  return ready_&&!transfer_active_&&!commandBarrier()&&!statsOpen()&&!leaveQuestion()&&!session.conflict()&&
     (renameOpen()||(session.hasCurrent()&&!filesOpen()));
  }
  // Rename is the same horizontal modal in either body layout.
@@ -195,15 +205,32 @@ class App {
  uint64_t queuedSession_=0,queuedFocus_=0;
  uint32_t queuedRevision_=0;
 
+ struct LeaveQuestion {
+  Command command=Command::None;
+  unsigned choice=2;
+  uint64_t session=0,revision=0,mount=0;
+  ds::DocumentId target{};
+ } leave_;
+ bool previewHidden_=false;
+ void answerLeave(uint8_t key,uint32_t now);
  void execute(Command,uint32_t);
  void result(ds::OperationResult);
+ void saveResult(ds::OperationResult);
+ struct WriteFailure {
+  ds::DocumentId id{};
+  uint64_t session=0,mount=0;
+  bool unresolved=false,manual=false;
+ } writeFailure_;
+ uint32_t restoreHintStart_=0;
+ static constexpr const char* noSnapshot_="没有可恢复的版本";
  void cacheCurrentName();
  static void afterInstall(void*)noexcept;
  struct ManualSaveRequest {
   ds::DocumentId id{};
   uint64_t session=0,mount=0,revision_epoch=0;
   uint32_t requested_revision=0,started_revision=0;
-  bool pending=false,running=false;
+  uint64_t started_view=0;
+  bool pending=false,running=false,newer_view=false;
  } manualSave_;
  bool manualSaveIdentityValid()const noexcept;
  ds::OperationResult startRequestedSave(uint32_t now);

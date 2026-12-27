@@ -21,7 +21,11 @@ class CooperativeHeaderReader {
   bool service();
   bool active() const noexcept;
   Status status() const noexcept { return status_; }
+  std::size_t fileSize() const noexcept {return file_size_;}
   Status readStatus() const noexcept { return read_status_; }
+  std::string_view prefix() const noexcept {
+    return {reinterpret_cast<const char*>(bytes_.data()), at_};
+  }
   bool lastStepWasStorage() const noexcept { return last_step_storage_; }
   const RecordHeader& header() const noexcept { return header_; }
 
@@ -42,9 +46,26 @@ class CooperativeHeaderReader {
   Status after_close_status_ = Status::Ok;
   RecordHeader header_{};
   std::array<std::uint8_t, RecordStore::kHeaderBytes> bytes_{};
+  std::size_t file_size_=0;
   std::size_t wanted_ = 0U;
   std::size_t at_ = 0U;
   bool last_step_storage_ = false;
+};
+
+// One explicit decision about two complete MANUAL records. Empty for
+// ordinary rotation and for a byte-identical retry. Never persisted.
+struct ManualReplacement {
+  RecordHeader target{}, retained{};
+  std::uint8_t slot = 0;
+  bool active() const noexcept { return target.generation != 0; }
+  static bool matches(const RecordHeader& a, const RecordHeader& b) noexcept {
+    return a.generation == b.generation && a.payload_size == b.payload_size &&
+           a.payload_crc == b.payload_crc;
+  }
+  bool matches(const ManualReplacement& other) const noexcept {
+    return slot == other.slot && matches(target, other.target) &&
+           matches(retained, other.retained);
+  }
 };
 
 class CooperativeRecordWriter {
@@ -52,13 +73,41 @@ class CooperativeRecordWriter {
   inline static constexpr std::size_t kChunkBytes = 512U;
   inline static constexpr std::size_t kMaxPayloadParts = 3U;
 
+  // In-memory evidence of a short first header on a previously empty lane.
+  // The document owner discards it on rebinding. Never accept a partial record.
+  struct InterruptedHeader {
+    std::array<char, RecordStore::kHeaderBytes> bytes{};
+    std::size_t size = RecordStore::kHeaderBytes;
+    bool matches(std::string_view value) const noexcept {
+      return size < bytes.size() && value == std::string_view(bytes.data(), size);
+    }
+  };
+
+  // The owner scopes this receipt to one document, session and mount.
+  // No file paths or borrowed text survive a failed write.
+  struct ManualReceipt {
+    std::uint64_t generation = 0, revision = 0;
+    std::uint32_t crc = 0;
+    std::uint8_t slot = 0;
+    bool closed = false;
+  };
+  void trackManual(ManualReceipt* receipt, std::uint64_t revision, bool promote,
+                   const ManualReplacement& replacement) noexcept {
+    // The owning background job outlives its writer.
+    replacement_ = replacement.active() ? &replacement : nullptr;
+    promote_=promote;
+    receipt_=receipt;
+    revision_=revision;
+  }
+
   // requested_generation == 0 selects max(valid A/B)+1.  Parts remain
   // caller-owned and must stay immutable until the writer finishes.
   Status start(draftor::memory::String base, RecordKind kind,
                std::uint64_t requested_generation,
                const std::string_view* payload_parts,
                std::size_t part_count, MediumSession session,
-               std::uint64_t trusted_generation = 0U);
+               std::uint64_t trusted_generation = 0U,
+               InterruptedHeader* first_write = nullptr);
   OperationResult service(StoragePort& storage);
   bool active() const noexcept;
   bool complete() const noexcept { return state_ == State::Done; }
@@ -80,7 +129,7 @@ class CooperativeRecordWriter {
     PeekA,
     PeekBStart,
     PeekB,
-    SelectSlot,
+    SelectSlot, ProbeOpen, ProbeSize, ProbeRead, ProbeCheck, ProbeClose,
     DirectoryPlan,
     DirectoryExists,
     DirectoryOpen,
@@ -126,6 +175,12 @@ class CooperativeRecordWriter {
   MediumSession session_{};
   std::uint64_t requested_generation_ = 0U;
   std::uint64_t trusted_generation_ = 0U;
+  InterruptedHeader* first_write_ = nullptr;
+  ManualReceipt* receipt_ = nullptr;
+  const ManualReplacement* replacement_ = nullptr;
+  std::uint64_t revision_ = 0;
+  bool checking_retry_ = false, rewrite_same_ = false, promote_ = false;
+  Status prefix_status_ = Status::Ok;
   std::uint64_t generation_ = 0U;
   std::uint32_t running_crc_ = 0xFFFFFFFFU;
   std::uint32_t payload_crc_ = 0U;
@@ -141,9 +196,13 @@ class CooperativeRecordWriter {
   bool directory_planned_=false;
   std::size_t expected_size_ = 0U;
   CooperativeHeaderReader header_reader_{};
-  Status slot_status_[2] = {Status::NotFound, Status::NotFound};
-  Status slot_read_status_[2] = {Status::NotFound, Status::NotFound};
-  RecordHeader slot_header_[2]{};
+  SlotEvidence slots_[2]{};
+  bool retry_[2]{}, probe_retry_=false;
+  std::uint8_t probe_slot_=0, utf_left_=0;
+  std::size_t probe_at_=0, probe_need_=0, probed_=0;
+  std::uint32_t text_crc_=0, expected_crc_=0, utf_code_=0, utf_min_=0;
+  std::size_t cursor_=0, anchor_=0;
+  Status checkBlock();
   std::array<std::uint8_t, kChunkBytes> verify_buffer_{};
   std::size_t storage_steps_ = 0U;
   std::size_t cpu_steps_ = 0U;

@@ -37,7 +37,8 @@ class CandidateWindow {
  size_t page_=0,slot_=0,scan_row_=0,want_row_=0,want_col_=0;
  bool expanded_=false,exact_=false,choosing_=false;
  std::uint8_t occupied_columns_=1; // last complete, current V window; never building_.count
- bool find_profile_=false;
+ // R2.2 TEST_ONLY. Issued only for an accepted body edit. Lifetime ends at tickDone.
+ bool find_profile_=false,body_first_=false;
  bool horizontalSeven()const{return !vertical_&&!find_profile_;}
  size_t rowLimit()const{return find_profile_?6:7;}
  bool vertical_=false,vertical_seen_=false,stage_expanded_=false,repacking_=false,locating_=false;
@@ -77,13 +78,13 @@ class CandidateWindow {
  public:
  CandidateWindow(Composition& c,const s3host::FontPort& f):c_(c),font_(f){}
  hanime_extension::Status tryPrefix(size_t prefix,uint32_t action=0);
- void query(size_t prefix=0,uint32_t action=0);
+ void query(size_t prefix=0,uint32_t action=0,bool body_edit=false);
  bool planningLimited()const;
  void recheck();
  // Retire choice authority on an explicit mode return without claiming a
  // new LCD presentation. Physical generation remains a diagnostic fact.
  void retirePresentedChoices(){frame_.count=0;previous_.count=0;}
- void cancel();void service(bool allow_prefetch=false);
+ void cancel();void service(bool allow_prefetch=false,bool foreground_edit=false);
  // Spatial regrouping over the existing query and bounded materialized text.
  // It does not call query_next/choose_prefix or alter candidate identity.
  bool setPacking(bool vertical,bool find);

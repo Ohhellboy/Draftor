@@ -81,9 +81,17 @@ Status FileManagerModel::requestTrashSelected() {
   state_.trash_id = selectedMetadata()->id; state_.trash_session = session_.sessionSerial();
   state_.pending = PendingAction::TrashSelected; state_.last_status = Status::ConfirmationRequired; return state_.last_status;
 }
-Status FileManagerModel::requestBodyRestore(const RestoreCommand command) {
+Status FileManagerModel::planManualPoint(ManualReplacement& approved) {
+  const bool consent=state_.pending==PendingAction::Replace;
+  if (!consent && state_.pending!=PendingAction::None) return Status::Busy;
+  const auto status=session_.prepareManualPoint(&state_.restore_token,consent,&approved);
+  if (status==Status::ConfirmationRequired) state_.pending=PendingAction::Replace;
+  else if (consent) cancelConfirmation();
+  return status;
+}
+Status FileManagerModel::requestBodyRestore(const RestoreCommand command,bool previous) {
   session_.cancelRestore(&state_.restore_token);
-  const Status status = session_.prepareRestore(command, &state_.restore_token);
+  const Status status = session_.prepareRestore(command, &state_.restore_token,previous);
   state_.pending = status == Status::ConfirmationRequired ? PendingAction::RestoreBody : PendingAction::None;
   if (state_.pending == PendingAction::None) {
     session_.cancelRestore(&state_.restore_token);
@@ -102,7 +110,7 @@ OperationResult FileManagerModel::confirm(const std::uint32_t now_ms) {
   state_.pending = PendingAction::None;
   session_.cancelRestore(&state_.restore_token);
   state_.last_status = result.status;
-  if (result || result.status == Status::Partial) (void)refresh();
+  if (result || result.status == Status::Partial || !session_.hasCurrent()) (void)refresh();
   return result;
 }
 void FileManagerModel::cancelConfirmation() noexcept {

@@ -22,7 +22,7 @@ struct ListResult {
   bool has_more = false;
 };
 
-enum class CooperativeOpenMode : std::uint8_t { Read, Write };
+enum class CooperativeOpenMode : std::uint8_t { Read, Write, RewriteSame };
 
 struct CooperativeIoResult {
   Status status = Status::Conflict;

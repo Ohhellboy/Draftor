@@ -84,7 +84,7 @@ bool output_has_text(OutputStatus s) {
 }
 OutputStatus OutputReader::begin(PagedSharedResource& r,const SharedActivationHandle& activation,
     RuntimeLexemeRef ref,const StableLexemeKey& key,OutputRequest request,
-    char* names,std::size_t f,char* destination,std::size_t l) {
+    char* names,std::size_t f,char* destination,std::size_t l,const UserLexicon* users) {
   if (!names || !destination || !f || !l || request.form.size()>f ||
       (!request.form.empty() && !is_valid_utf8(request.form)) ||
       (request.invocation!=OutputInvocation::Profile && request.invocation!=OutputInvocation::Explicit &&
@@ -94,6 +94,16 @@ OutputStatus OutputReader::begin(PagedSharedResource& r,const SharedActivationHa
   names_=names; f_=f; destination_=destination; l_=l;
   matches_=0; relation_index_=0; payload_=kNoSharedString; length_=0;
   capacity_={};
+  users_=users;user_epoch_=users?users->identity:nullptr;
+  if (ref>r.info().sections[0].count) {
+    if (!users || !users->current(r)) return OutputStatus::Stale;
+    user_text_=users->text(ref,key);
+    if (user_text_.empty() || user_text_.size()>sizeof owned_user_) return OutputStatus::Stale;
+    std::memcpy(owned_user_,user_text_.data(),user_text_.size());
+    user_text_={owned_user_,user_text_.size()};
+    phase_=Phase::UserCopy;
+    return status_=OutputStatus::Pending;
+  }
   phase_=Phase::LexemeStart; status_=OutputStatus::Pending;
   reuse_=r.output_reuse_cache(); reuse_slot_=reuse_position_=0; reuse_revision_=0;
   if (reuse_) {++reuse_->stats.lookups; phase_=Phase::ReuseLookup;}
@@ -109,7 +119,7 @@ OutputStep OutputReader::advance(const WorkBudget& budget) {
   auto b=budget;
   OutputStep out;
   if (!budget_valid(b)) {out.status=OutputStatus::InvalidRequest; return out;}
-  if (!resource_ || !resource_->activation_is_current(activation_)) {out.status=OutputStatus::Stale; return out;}
+  if (!resource_ || (users_ && (user_epoch_!=users_->identity || !users_->current(*resource_))) || !resource_->activation_is_current(activation_)) {out.status=OutputStatus::Stale; return out;}
   if (reuse_ && resource_->output_reuse_cache()!=reuse_) {
     out.status=OutputStatus::ReadError; phase_=Phase::Done; status_=out.status; reuse_=nullptr; return out;
   }
@@ -136,6 +146,15 @@ OutputStep OutputReader::advance(const WorkBudget& budget) {
 #endif
   out.cost={0,0,1};
   switch (phase_) {
+    case Phase::UserCopy:
+      if (user_text_.size()>l_) {finish(OutputStatus::TooLarge);break;}
+      if (request_.form=="product-default-traditional") {finish(OutputStatus::Blocked);break;}
+      // R2 source-preserve availability is 7 (all three invocations).
+      destination_[length_]=user_text_[length_];
+      if (++length_==user_text_.size())
+        finish(request_.form.empty()?OutputStatus::Default:
+               request_.form=="source-preserve"?OutputStatus::Exact:OutputStatus::FallbackDefault);
+      break;
     case Phase::ReuseLookup:
       if (reuse_slot_==reuse_->config.entries) {
         ++reuse_->stats.misses; phase_=Phase::LexemeStart;

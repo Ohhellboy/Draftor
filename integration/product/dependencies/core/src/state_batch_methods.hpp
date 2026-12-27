@@ -1,7 +1,8 @@
+// Modified 2026-12-21: ECD + manual R1.1 integration (TEST_ONLY).
 // Included after StateV3::Impl. Shared traversal remains under original budgets.
 StateIoTicket StateV3::begin_batch(StateBatch& batch){
  auto& p=*impl_;auto& m=*batch.p_;
- if(!ready())return {};
+ if(!ready()||batch.staging())return {};
  auto t=begin_lookup(StateReadRole::RankLookup,m.members[0].key);
  if(!t.activation)return t;
  m.meta=p.meta[p.active];m.file=p.active;m.physical=p.physical_revision;m.activation=t.activation;m.revision=t.revision;m.restart();
@@ -37,20 +38,47 @@ StateStep StateV3::advance_batch(const StateIoTicket& t,StateBatch& batch,const 
     else{m.scan=0;m.phase=M::Collect;}break;
    case M::Collect:
     if(m.scan<m.size){if(!m.members[m.scan].ram)m.order[m.n++]=std::uint16_t(m.scan);++m.scan;}
-    else{m.width=1;m.base=0;m.phase=M::SortStart;}break;
+    else{
+     // With at most three merge levels, retain the original small-batch path.
+     // After Collect, scan delimits the unsorted prefix until TailRead.
+     m.scan=m.n;m.width=m.n>8?0:1;m.base=0;
+     m.suffix_in_scratch=m.joining=false;m.phase=M::SortStart;
+    }break;
    case M::SortStart:
+    // One adjacent comparison per work item. Strict runs preserve right-first ties.
+    if(!m.width){
+     if(m.scan>1){
+      const auto i=m.scan-1;
+      if(m.members[m.order[i-1]].key<m.members[m.order[i]].key){--m.scan;break;}
+     }
+     if(m.scan)--m.scan;
+     if(m.scan>m.n-m.n/2)m.scan=m.n; // Short suffix: sort the whole batch.
+     m.width=m.scan?1:m.n;break;
+    }
+    if(m.joining){std::swap(m.order,m.scratch);m.joining=false;m.width=m.n;}
     if(m.width>=m.n){m.tail=m.meta.tails;m.transfer.reset();m.phase=M::TailRead;break;}
-    if(m.base>=m.n){std::swap(m.order,m.scratch);m.width*=2;m.base=0;break;}
-    m.left=m.base;m.middle=std::min(m.base+m.width,m.n);m.right=m.middle;
-    m.end=std::min(m.base+2*m.width,m.n);m.out=m.base;m.phase=M::SortMerge;break;
-   case M::SortMerge:
+    if(m.width>=m.scan){
+     m.left=m.out=0;m.middle=m.right=m.scan;m.end=m.n;
+     m.joining=true;m.phase=M::SortMerge;break;
+    }
+    if(m.base>=m.scan){
+     std::swap(m.order,m.scratch);m.suffix_in_scratch=!m.suffix_in_scratch;
+     m.width*=2;m.base=0;break;
+    }
+    m.left=m.base;m.middle=std::min(m.base+m.width,m.scan);m.right=m.middle;
+    m.end=std::min(m.base+2*m.width,m.scan);m.out=m.base;m.phase=M::SortMerge;break;
+   case M::SortMerge:{
     if(m.out==m.end){m.base=m.end;m.phase=M::SortStart;break;}
-    if(m.left==m.middle)m.scratch[m.out++]=m.order[m.right++];
+    // On odd passes the preserved suffix is already in the destination.
+    // right - out == middle - left: writes cannot overwrite an unread right item.
+    const auto* rhs=m.joining&&m.suffix_in_scratch?m.scratch:m.order;
+    if(m.left==m.middle)m.scratch[m.out++]=rhs[m.right++];
     else if(m.right==m.end)m.scratch[m.out++]=m.order[m.left++];
     else{++p.counters.batch_sort_steps;
-     if(m.members[m.order[m.left]].key<m.members[m.order[m.right]].key)m.scratch[m.out++]=m.order[m.left++];
-     else m.scratch[m.out++]=m.order[m.right++];
+     if(m.members[m.order[m.left]].key<m.members[rhs[m.right]].key)m.scratch[m.out++]=m.order[m.left++];
+     else m.scratch[m.out++]=rhs[m.right++];
     }break;
+   }
    case M::TailRead:{
     if(!m.tail||!m.n){m.scan=m.out=0;m.phase=M::Compact;break;}
     const auto pos=m.transfer.pos;

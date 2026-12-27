@@ -1,4 +1,5 @@
 #pragma once
+#include "hanime/user_lexicon.hpp"
 #include "hanime/paged_shared_resource.hpp"
 
 namespace hanime {
@@ -72,7 +73,7 @@ class OutputReader {
   ~OutputReader() { cancel(); }
   OutputStatus begin(PagedSharedResource&, const SharedActivationHandle&, RuntimeLexemeRef,
                      const StableLexemeKey&, OutputRequest, char* names, std::size_t f,
-                     char* destination, std::size_t l);
+                     char* destination, std::size_t l, const UserLexicon* users=nullptr);
   OutputStep advance(const WorkBudget&);
   void cancel();
   const OutputCosts& costs() const { return costs_; } // Cumulative, across begin calls.
@@ -80,7 +81,11 @@ class OutputReader {
   // aggregate shape and status semantics stay source-compatible.
   OutputCapacityRequirement capacity_requirement() const { return capacity_; }
  private:
-  enum class Phase { LexemeStart, LexemeRead, RelationStart, RelationRead, SelectorStart,
+  const UserLexicon* users_{};
+  std::shared_ptr<const void> user_epoch_;
+  char owned_user_[24]{};
+  std::string_view user_text_;
+  enum class Phase { UserCopy, LexemeStart, LexemeRead, RelationStart, RelationRead, SelectorStart,
                      SelectorRead, NameStart, NameRead, Compare, Decide, TextStart, TextRead,
 #if HANIME_TEXT_CHAIN
                      DefaultTextStart,

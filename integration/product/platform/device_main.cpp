@@ -27,6 +27,9 @@ namespace rd=s3app::runtime_diag;
 #include "input_route.hpp"
 #include <Arduino.h>
 #include "board_config.hpp"
+#if DRAFTOR_POWER_L1
+#include "power_adc.hpp"
+#endif
 #if DRAFTOR_BOARD == ESP32S3_OSPTEK_ST7306
 #include <SD.h>
 #else
@@ -80,6 +83,7 @@ namespace rd=s3app::runtime_diag;
 #include "presentation_frame.hpp"
 #include "vertical_hud.hpp"
 #include "editor_hud.hpp"
+#include "word_display.hpp"
 #include <ffconf.h>
 #include <esp_idf_version.h>
 #include <cstdarg>
@@ -140,6 +144,25 @@ r2::LearningControls learningControls;
 uint32_t lastSaveTurn=0;
 ime_device::LoadingStatus loadingStatus;
 ime_device::DisplaySchedule displaySchedule;
+#if DRAFTOR_POWER_L1
+draftor::power::Adc batteryAdc;
+draftor::power::State battery;
+void serviceBattery(std::uint32_t now){
+ if(!battery.due(now))return;
+ const auto start=micros();
+ const auto reading=batteryAdc.measure();
+ const bool changed=battery.finish(now,millis(),reading);
+ const auto elapsed=std::uint32_t(micros()-start);
+ if(changed)app->dirtyDisplay=true;
+ // Existing best-effort stability queue. No serial wait or TF write.
+ using namespace s3app::stability;
+ if(reading.result==draftor::power::Result::Valid)
+  event(Kind::PowerSample,elapsed,reading.raw,reading.mv);
+ else
+  event(Kind::PowerFailure,elapsed,reading.error,battery.unavailable);
+ event(Kind::PowerDisplay,unsigned(battery.level),changed,battery.lastSuccessMs);
+}
+#endif
 struct InitScheduling {uint64_t turns=0,slices=0,blocked_by_keys=0,save_turns=0,save_deferred=0;uint32_t max_slice_us=0,max_turn_us=0;} initSchedule;
 struct ImeTiming {uint64_t request_us=0,first_raw_us=0,last_raw_us=0;uint32_t serial=0,raw_serial=0;bool ready_pending=false,frame_pending=false;} imeTiming;
 constexpr uint32_t TfRuntimeHz=HANIME_TF_RUNTIME_HZ;
@@ -561,7 +584,12 @@ void draw(){
   }else if(app->statsOpen()){
    s3app::display::statistics(app->statsReport(),menuFont16,menuFill,menuAux,menuContent);
   }else{
-   s3app::editor_hud::title(app->currentName,vertical,metadataFont,[](int x,int y){lcd.pixel(x,y,black);});
+   const auto titlePixel=[](int x,int y){lcd.pixel(x,y,black);};
+#if DRAFTOR_POWER_L1
+   s3app::editor_hud::title(app->currentName,vertical,metadataFont,titlePixel,battery.level);
+#else
+   s3app::editor_hud::title(app->currentName,vertical,metadataFont,titlePixel);
+#endif
    if(vertical){
     const s3app::VerticalPaintPort port{
      [](void*,draftor::vertical::Rect r,s3app::VerticalColor c){lcd.fillRect(r.x,r.y,r.width,r.height,c==s3app::VerticalColor::White?white:c==s3app::VerticalColor::Red?Color::Red:black);},
@@ -667,6 +695,16 @@ void draw(){
  }else if(ble.phase==keyboard::Phase::Ready&&imeVisible){char caption[64];ime->editCaption(caption,sizeof(caption));label(caption,8,383);}
  else if(!menuPage)label(keyboard::phaseName(ble.phase),8,383);
  // R1_MENU_FOOTER_END
+#if BGIME_L2_R1_TEST_ONLY
+ uint64_t manualTicket=0;
+ if(editorPage&&ime&&!app->findOpen()&&ble.phase!=keyboard::Phase::Pairing){
+  manualTicket=ime->manualPaintTicket();
+  s3app::WordPaint(font,
+   [](int x,int y,int w,int h,bool k){lcd.fillRect(x,y,w,h,k?black:white);},
+   [](int x,int y,bool k){lcd.pixel(x,y,k?black:white);}
+  ).draw(ime->lexiconPage(),vertical);
+ }
+#endif
  // Local trust must remain actionable even when pairing starts on a menu or
  // Find page. Use the existing footer, without opening a management screen.
  const bool localPromptPainted=ble.local_confirmation&&pairingFrame.mode==keyboard::PickerMode::Confirm&&pairingFrame.confirmationToken==ble.epoch;
@@ -688,6 +726,10 @@ void draw(){
  const auto previousImeFrame=ime&&ime->window()?ime->window()->onScreenGeneration():0;
  const auto publication=app?ime_device::publishActivePresentation(*app,ime,presentation,verticalFrame.ime,findFrame):ime_device::PresentationPublication{};
  if(app&&!publication.accepted){app->candidateVisual.complete(false);return;}
+#if BGIME_L2_R1_TEST_ONLY
+ // Issued only after both successful LCD transfer/reuse and layout receipt.
+ if(ime)ime->manualPresented(!fatal&&!localPromptPainted?manualTicket:0,lcd_completed_us);
+#endif
  if(app)app->candidateVisual.complete(true);
  if(app)app->fileFramePresented(lcd_completed_us,app->progressDrawing()||app->commandBarrier());
  // Publish one matching route/frame pair immediately after the LCD update,
@@ -1051,7 +1093,7 @@ void deviceSetup(){
 #if defined(DRAFTOR_WS_SDMMC40_TEST_ONLY)
  // A single bounded receipt per boot, after namespace admission. No polling,
  // task, UART traffic, resource edits or document-format changes. Preserve
- // prior boot readings and cap the file at 2048 bytes for this finite trial.
+ // prior boot readings. Modified 2026-12-21: allow two more boots after 1872 B.
  {
   const int actual=tfVolume.actualKHz(),card=tfVolume.cardKHz();
   char receipt[256];
@@ -1063,7 +1105,7 @@ void deviceSetup(){
    if(auto* f=std::fopen("/sd/WAVESHARE_R7_L1_AREV1_DOC_TEST_20261112/WS_SDMMC40_BOOT.txt","ab")){
     if(std::fseek(f,0,SEEK_END)==0){
      const long size=std::ftell(f);
-     if(size>=0&&size+bytes<=2048&&std::fwrite(receipt,1,std::size_t(bytes),f)==std::size_t(bytes)){
+     if(size>=0&&size+bytes<=4096&&std::fwrite(receipt,1,std::size_t(bytes),f)==std::size_t(bytes)){
       if(std::fflush(f)==0)fsync(fileno(f));
      }
     }
@@ -1079,7 +1121,7 @@ void deviceSetup(){
   std::array<uint8_t,16> uid{};uint64_t efuse=ESP.getEfuseMac();memcpy(uid.data(),&efuse,sizeof(efuse));uint64_t entropy=uint64_t(esp_random())<<32|esp_random();
   app=new(allocation)s3app::App(storage,uid,entropy,font);
   app->setProgressHook([](void*){draw();},nullptr);auto r=app->startup(millis());app->deferFileCommands(true);logLine("[STARTUP] status=%s stage=%s\n",hanime::documents::statusMessage(r.status),r.stage);
-  if(!r)fatal="Document startup failed";
+  if(!r)fatal=r.status==hanime::documents::Status::IoError?"Read failed. Check TF and retry":"Document startup failed";
   else {
   auto resourceBlock=draftor::memory::allocate(sizeof(ime_device::Resources));if(!resourceBlock)throw std::bad_alloc();
   imeResources=new(resourceBlock)ime_device::Resources(ime_device::CandidateResourceRoot);
@@ -1310,6 +1352,11 @@ void deviceLoop(){
   }
   if(ime&&ime->raw().empty())imeTiming.frame_pending=false;
  }
+#if DRAFTOR_POWER_L1
+ // After this turn's input and services, before the existing display decision.
+ // USB/WLAN transfer owners defer a due group without consuming the attempt.
+ if(app&&!fatal&&app->ready()&&!usbActive()&&!wifiBlocked())serviceBattery(millis());
+#endif
  const bool candidateReady=ime_device::candidatePublicationPending(ime,app);
  const bool acceptedBody=ime&&ime->acceptedAction()!=lastBodyFrameAction&&ime->acceptedDocumentCurrent();
  if(displaySchedule.due(millis(),!app||app->dirtyDisplay||fatal,keyboard::pending(),candidateReady||acceptedBody||(app&&app->presentationPending())))draw();

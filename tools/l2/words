@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+for runner in "${PYTHON_L2:-}" /Library/Frameworks/Python.framework/Versions/3.14/bin/python3 python3 python3.13 python3.12 python3.11 python3.10 python3.9; do
+  if [ -n "$runner" ] && "$runner" -B -c 'import sys,fcntl;sys.exit(sys.version_info < (3,9))' 2>/dev/null; then
+    exec "$runner" -B "$here/words.py" "$@"
+  fi
+done
+echo "需要 macOS 或 Linux 和 Python 3.9 以上。可用 PYTHON_L2 指定解释器路径。" >&2
+exit 2

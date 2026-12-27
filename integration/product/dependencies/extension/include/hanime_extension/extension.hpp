@@ -42,6 +42,7 @@ struct Config {
   hanime::CountSource* learning_counts{nullptr};
   bool apply_learning{false};
   hanime::RankRule rank_rule{};
+  const hanime::UserLexicon* users{nullptr};
   std::size_t rank_replay_capacity{0}; // Optional full-range replay; 0 disables.
   hanime::SparseCorrections* sparse_corrections{nullptr}; // Optional complete derived correction owner.
   bool exact_from_base_order{false}; // All authenticated base rows, then dynamic scoring.
@@ -207,6 +208,8 @@ class Composition {
  private:
   friend class Submission;
   friend class ime_device::CandidateWindow;
+  // R2.2 TEST_ONLY. Private, read-only phase check for this live operation.
+  bool is_rank_step(const Operation&) const noexcept;
   Status select_explicit(const Selection&, std::size_t global_ordinal, hanime::OutputRequest = {});
   Status select_impl(const Selection&, hanime::OutputRequest, bool explicit_nonfirst);
   bool begin_submission();
