@@ -3,7 +3,7 @@
 <title>Core · bgIME 开发者文档</title><meta name="description" content="资源挂载与验证、候选查询与呈现、输出状态及单候选提交。">
 <meta name="theme-color" content="#f7f5ef"><link rel="canonical" href="https://draftor.tcssn.org/bgime/api/core/">
 <link rel="icon" href="/bgime/assets/favicon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/bgime/assets/site.css">
-<script type="module" src="/bgime/assets/site.js"></script></head>
+<script type="module" src="/bgime/assets/site.js?v=268d18a59f61d2177fc5799d36ca3ad8ff026552"></script></head>
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar"><a class="brand" href="/bgime/"><img src="/bgime/assets/goose.png" width="37" height="37" alt="" aria-hidden="true"><span>bgIME<small>开发者文档</small></span></a>
 <div class="header-actions"><button class="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span>搜索文档</span><kbd>Ctrl / ⌘ K</kbd></button>
@@ -20,13 +20,13 @@
 <p class="nav-group">学习与资源</p><a class="nav-link" href="/bgime/learning/">选词学习</a>
 <a class="nav-link" href="/bgime/resources/">词库与资源</a>
 <p class="nav-group">项目</p><a class="nav-link" href="/bgime/about/">版本与许可</a></nav>
-<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
+<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3.1<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
 <main id="main" tabindex="-1"><div class="breadcrumb">bgIME / API 参考</div><article class="prose"><h1 id="core"><span id="资源-候选与提交" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>Core</h1><details class="mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录（折叠）"><a href="#%E8%B5%84%E6%BA%90%E8%AF%BB%E5%8F%96%E4%B8%8E%E6%8C%82%E8%BD%BD">资源读取与挂载</a><a href="#%E5%80%99%E9%80%89%E4%BC%9A%E8%AF%9D%E4%B8%8E%E6%96%87%E5%AD%97%E5%87%86%E5%85%A5">候选会话与文字准入</a><a href="#%E6%9F%A5%E8%AF%A2-%E5%8F%91%E5%B8%83%E4%B8%8E%E5%8F%96%E5%AD%97">查询、发布与取字</a><a href="#%E5%80%99%E9%80%89%E6%9F%A5%E8%AF%A2%E4%B8%8E%E6%8F%90%E4%BA%A4%E7%A4%BA%E4%BE%8B">候选查询与提交示例</a><a href="#%E7%BF%BB%E9%A1%B5-%E5%8F%96%E6%B6%88%E4%B8%8E%E8%BF%87%E6%9C%9F">翻页、取消与过期</a><a href="#%E7%A1%AE%E8%AE%A4%E6%8F%90%E4%BA%A4%E4%B8%8E%E9%87%8D%E8%AF%95">确认提交与重试</a><a href="#%E9%A2%84%E7%AE%97%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F">预算与生命周期</a></nav></details>
-<p>Core 通过 <code>CandidateSession</code> 完成完整编码查询、候选呈现和单候选提交。资源打开及运行示例见 <a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_minimal/main.cpp">host_minimal/main.cpp</a>。需要逐键拼音或多个词组合时，在这些资源之上使用 <a href="/bgime/api/composition/">Composition 与 Submission</a>。</p>
+<p>Core 通过 <code>CandidateSession</code> 完成完整编码查询、候选呈现和单候选提交。资源打开及运行示例见 <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_minimal/main.cpp">host_minimal/main.cpp</a>。需要逐键拼音或多个词组合时，在这些资源之上使用 <a href="/bgime/api/composition/">Composition 与 Submission</a>。</p>
 <p>Core 的下列类型均位于 <code>hanime</code> 命名空间。资源声明需要 <code>&lt;hanime/core.hpp&gt;</code> 和 <code>&lt;hanime/paged_shared_resource.hpp&gt;</code>；候选与提交声明需要 <code>&lt;hanime/candidate_session.hpp&gt;</code>。后者也引入本页使用的资源、预算和输出类型。</p>
 <h2 id="资源读取与挂载"><span id="资源读取与打开" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>资源读取与挂载</h2>
 <p><code>ResourceReader</code> 的 <code>size()</code> 返回文件字节数，<code>read(offset, destination, byte_count)</code> 按偏移写入调用者提供的缓冲区，完整读取成功才返回 <code>true</code>。<code>healthy()</code> 是不进行 I/O 的有效性检查。更复杂的读者可以实现 <code>read_budgeted()</code>：它返回 <code>Pending</code>、<code>Ready</code> 或 <code>Error</code> 及实际 <code>WorkCost</code>；在 <code>Ready</code> 前，目标缓冲区要继续有效且不能展示给用户。</p>
-<p>Host 示例使用 <a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/host_resource_file.hpp">HostResourceFile</a>。构造时传入路径、单次读取上限及统计对象，并检查 <code>valid()</code>；统计对象的生命周期也需覆盖文件读者。</p>
+<p>Host 示例使用 <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/host_resource_file.hpp">HostResourceFile</a>。构造时传入路径、单次读取上限及统计对象，并检查 <code>valid()</code>；统计对象的生命周期也需覆盖文件读者。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <thead>
 <tr>
@@ -60,7 +60,7 @@
 </ul>
 <p><strong>挂载代次</strong> <code>MountEpoch</code> 标识当前资源挂载周期。更换存储或资源时由宿主管理新代次及读者有效性，不能把旧候选带进新挂载。示例固定使用 <code>1</code>，因为它的一次进程运行只使用不可变测试文件。</p>
 <p>校验只在 <code>InProgress</code> 时继续推进。其他非 <code>Ready</code> 状态需要处理错误；预算不足时调整预算，资源损坏或不匹配时更换正确资源，不要把失败当成空词库。共享校验光标与创建它的当前资源激活绑定。</p>
-<p>源码：<a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/core.hpp">ResourceReader 与 PagedSchemeIndex</a> · <a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/paged_shared_resource.hpp">PagedSharedResource</a>。</p>
+<p>源码：<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/core.hpp">ResourceReader 与 PagedSchemeIndex</a> · <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/paged_shared_resource.hpp">PagedSharedResource</a>。</p>
 <h2 id="候选会话与文字准入"><span id="创建候选会话与文字准入" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>候选会话与文字准入</h2>
 <p><code>CandidateSession(PagedSchemeIndex&amp; index, PagedSharedResource&amp; shared, CommitCountSource&amp; counts, TextCommitSink&amp; sink, const SessionConfig&amp; config = {})</code> 借用方案索引、共享资源、计数及提交通知源、文本接收器。上述对象的生命周期必须覆盖会话。创建后检查 <code>valid()</code>，再完成文字准入：<code>begin_text_access()</code> → 多次 <code>advance_text_access(budget)</code> → <code>TextAccessStatus::Ready</code>。</p>
 <p><code>bool valid() const</code> 检查构造结果；<code>TextAccessStatus begin_text_access()</code> 发起准入，<code>TextAccessStep advance_text_access(const WorkBudget&amp; budget)</code> 返回本步状态、成本和容量信息，<code>bool text_access_ready() const</code> 可检查是否完成。</p>
@@ -162,7 +162,7 @@
 <blockquote>
 <p><code>CandidateViewPage</code> 的候选数组、文字池和 <code>string_view</code> 仅在同步 <code>present()</code> 回调期间有效。异步 UI 应复制文字，并把选择句柄与那一帧显示内容一起保存。</p>
 </blockquote>
-<p>源码：<a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/candidate_session.hpp">candidate_session.hpp</a> · <a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/bounded_output.hpp">输出状态</a>。</p>
+<p>源码：<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/candidate_session.hpp">candidate_session.hpp</a> · <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/bounded_output.hpp">输出状态</a>。</p>
 <h2 id="候选查询与提交示例"><span id="从查询到提交的调用示例" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>候选查询与提交示例</h2>
 <p>以下示例提取自 <code>host_minimal</code>，处理第一页候选。先用该示例的 <code>Resources</code> 打开并校验文件，再创建 <code>NoLearning</code>、<code>DemoDocument</code> 和 <code>CandidateSession</code>，完成文字准入。会话配置至少允许一个候选，编码和文字容量需容纳资源中的数据；示例采用 <code>SessionConfig{4, 1, 1, 64, 64, 32}</code>。这些所有者必须晚于会话销毁，下面的控制对象又必须先于会话销毁。</p>
 <pre><span class="code-label">cpp</span><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;hanime/candidate_session.hpp&gt;</span></span>
@@ -359,7 +359,7 @@
 <p>线程分配和回调用时测量由宿主负责。缓冲区、页数和预算需要在目标硬件上共同验证；增加每步预算可能让一次界面响应等待更久。</p>
 </article>
 <nav class="page-turn" aria-label="章节翻页"><a href="/bgime/api/"><small>← 上一篇</small>接口索引</a><a class="next" href="/bgime/api/composition/"><small>下一篇 →</small>Composition / Submission</a></nav>
-<footer class="article-footer">本文档适用于 Draftor Alpha 3 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/f18939f8880e2278c231739d553fbf983c19e0f6">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
+<footer class="article-footer">本文档适用于 Draftor Alpha 3.1 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/268d18a59f61d2177fc5799d36ca3ad8ff026552">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
 <aside class="toc"><nav aria-label="本页目录"><p>本页内容</p><a href="#%E8%B5%84%E6%BA%90%E8%AF%BB%E5%8F%96%E4%B8%8E%E6%8C%82%E8%BD%BD">资源读取与挂载</a><a href="#%E5%80%99%E9%80%89%E4%BC%9A%E8%AF%9D%E4%B8%8E%E6%96%87%E5%AD%97%E5%87%86%E5%85%A5">候选会话与文字准入</a><a href="#%E6%9F%A5%E8%AF%A2-%E5%8F%91%E5%B8%83%E4%B8%8E%E5%8F%96%E5%AD%97">查询、发布与取字</a><a href="#%E5%80%99%E9%80%89%E6%9F%A5%E8%AF%A2%E4%B8%8E%E6%8F%90%E4%BA%A4%E7%A4%BA%E4%BE%8B">候选查询与提交示例</a><a href="#%E7%BF%BB%E9%A1%B5-%E5%8F%96%E6%B6%88%E4%B8%8E%E8%BF%87%E6%9C%9F">翻页、取消与过期</a><a href="#%E7%A1%AE%E8%AE%A4%E6%8F%90%E4%BA%A4%E4%B8%8E%E9%87%8D%E8%AF%95">确认提交与重试</a><a href="#%E9%A2%84%E7%AE%97%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F">预算与生命周期</a></nav></aside></div>
 <dialog class="search-dialog" aria-labelledby="search-title"><div class="search-top"><label id="search-title" for="search-input">搜索 bgIME 文档</label><button type="button" class="search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div>
 <input id="search-input" type="search" placeholder="输入关键词或接口名，例如：学习、confirm" autocomplete="off" spellcheck="false" aria-controls="search-results">

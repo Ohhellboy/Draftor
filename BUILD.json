@@ -1,81 +1,71 @@
 {
   "schema": "draftor-public-release/1",
-  "profile": "R14_ONE_CLICK_INSTALL",
-  "version": "R14-public-383342d0e5df",
-  "sourceCommit": "383342d0e5df6aae030010f4ff09787d88b58afa",
-  "previousPages": "350b7a81c118d34af31152c381f557248fae43a7",
-  "previousVersion": "R13.2-public-be3ca2c906e5",
-  "realUsbAvailable": true,
-  "simulation": false,
-  "release": "v0.1.0-alpha.3",
-  "appSha256": "165782a52c59f677579f92a0b35e950eed5f041df349813c37bff1e9ad5680bd",
-  "successRequires": [
-    "independent write verification",
-    "successful serial close"
+  "profile": "R15_WAVESHARE_ALPHA_3_1",
+  "version": "R15-public-a59e7f5ba33c",
+  "sourceCommit": "a59e7f5ba33c23cc77c3fe97cd71fadd617e0331",
+  "baseSourceCommit": "383342d0e5df6aae030010f4ff09787d88b58afa",
+  "previousPages": "28119e6b46290d1408d95dd8b9005e9d542f3814",
+  "release": "v0.1.0-alpha.3.1",
+  "tagObject": "669f0c949950659a3de9766620e24807d54da899",
+  "releaseCommit": "268d18a59f61d2177fc5799d36ca3ad8ff026552",
+  "productCommit": "7f071f805ec8df877710cc7cca8a8a5599e479fe",
+  "appSha256": "713db0211a04af75df5415e14749876eb6e2d374704d348775a11a5bb95958c3",
+  "appBytes": 4167920,
+  "firmwareDirectory": "firmware/alpha-3.1-713db0211a04/",
+  "assets": [
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Firmware.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Firmware.zip",
+      "bytes": 3055386,
+      "sha256": "34e6098fffe3dd79a5aba34af3bb4cb24a70345a836af02cfdaf4dd7652fd6a6"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Source.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Source.zip",
+      "bytes": 8335906,
+      "sha256": "1654e9c74094ad0a6005b6096e02e63de8d0f817d2694af9789626af2dbeb06d"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_MANIFEST.json",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_MANIFEST.json",
+      "bytes": 2618,
+      "sha256": "7bc1944536901c14ee72c1bbf108a26df28efd9c4cae9fdd1bf82ef793d89ef6"
+    },
+    {
+      "name": "SHA256SUMS",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/SHA256SUMS",
+      "bytes": 362,
+      "sha256": "2f0639a7f462acd6eaa3ea6382df76254313808c0684d503529508c70fb082e3"
+    }
   ],
-  "progress": {
-    "download": "actual received decoded bytes",
-    "write": "ROM-acknowledged payload bytes / sum of image bytes; excludes padding"
-  },
-  "productionReplacement": "OWNER_APPROVED_PROMOTION",
-  "publicationAuthorization": {
-    "date": "2026-12-10",
-    "source": "explicit user instruction in this conversation",
-    "instruction": "我烧录了一遍，成功了。可以上线替换掉之前的那个网站了"
-  },
-  "promotedBuild": {
-    "version": "R14-candidate-383342d0e5df",
-    "pagesCommit": "350b7a81c118d34af31152c381f557248fae43a7",
-    "path": "candidates/r14-20261205/",
-    "installerBytesUnchanged": true,
-    "diagnosticOriginType": "https-candidate",
-    "note": "The tested bundle is promoted byte-for-byte; its embedded build and diagnostic labels retain the original candidate identity."
-  },
-  "windowsPhysicalDevice": "PENDING",
-  "priorMacPhysicalDevice": {
-    "sourceCommit": "9314e4a512abd2c897cf78368159cef1b9d3d515",
-    "status": "PASS_USER_REPORTED",
-    "reportedAt": "2026-12-09",
-    "browser": "Chrome",
-    "install": "PASS",
-    "unpluggedNormalBoot": "PASS",
-    "tfResourcesLoaded": "PASS",
-    "currentVersionHardwareRerun": false
-  },
-  "latestPhysicalDeviceReport": {
-    "sourceCommit": "383342d0e5df6aae030010f4ff09787d88b58afa",
-    "reportedAt": "2026-12-10",
-    "status": "PASS_USER_REPORTED",
-    "install": "PASS",
-    "platform": "NOT_SEPARATELY_SPECIFIED_IN_LATEST_REPORT",
-    "priorTestingContext": "Mac Chrome",
-    "normalBoot": "NOT_SEPARATELY_RECONFIRMED_IN_LATEST_REPORT",
-    "tfResourcesLoaded": "NOT_SEPARATELY_RECONFIRMED_IN_LATEST_REPORT"
-  },
   "tfShare": {
     "url": "https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk",
     "code": "dkfk"
   },
-  "hardwareDiagram": {
-    "source": "https://docs.waveshare.net/ESP32-S3-RLCD-4.2/",
-    "boot": 1,
-    "pwr": 2,
-    "key": 3,
-    "view": "front, USB/TF edge up; buttons on left; TF left of USB",
-    "officialPhotosVisuallyChecked": true
-  },
-  "installation": {
-    "page": "index.html",
-    "windowsHelp": "help/windows-port.html",
-    "powerOnHelp": "help/power-on.html",
-    "sourceArchive": "sources/Draftor_Web_R14_source.zip"
-  },
-  "checksums": {
-    "path": "SITE_SHA256SUMS",
-    "scope": "All root-site files except SITE_SHA256SUMS and candidates/; candidate keeps its own checksum manifest."
-  },
-  "rollback": {
-    "previousPages": "350b7a81c118d34af31152c381f557248fae43a7",
-    "method": "Restore only this publication's changed root paths from previousPages; leave later unrelated changes intact."
-  }
+  "runtime": [
+    {
+      "name": "Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "bytes": 60546074,
+      "sha256": "460096846036bd01c941bc07ab98e6db4e130a247563e44fa3cb01d12a9c6636"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "bytes": 1831828,
+      "sha256": "05da4128d132c0673ae28bf9a1f35d3997a017cd1995d51d38051dc15f55c3eb"
+    }
+  ],
+  "upgradeFrom": "v0.1.0-alpha.3",
+  "update": "Verified bootloader, B layout and active app0 only. Write App sectors only. No erase fallback.",
+  "fresh": "Explicit first installation. Full internal flash erase and four verified images.",
+  "successRequires": [
+    "independent write verification",
+    "successful serial close"
+  ],
+  "realUsbAvailable": true,
+  "simulation": false,
+  "deviceScope": "App accepted on one writing device. Browser installation and first migration were not tested on hardware.",
+  "sourceArchive": "sources/Draftor_Web_R15_source.zip",
+  "releaseLockSha256": "987864e628f2a24ae93e9223222e0202676975caa64d9152972eefec0466e493"
 }

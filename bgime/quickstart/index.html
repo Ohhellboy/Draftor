@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>快速开始 · bgIME 开发者文档</title><meta name="description" content="Alpha 3 源码、Host 构建环境、示例选型及运行输出。">
+<title>快速开始 · bgIME 开发者文档</title><meta name="description" content="Alpha 3.1 源码、Host 构建环境、示例选型及运行输出。">
 <meta name="theme-color" content="#f7f5ef"><link rel="canonical" href="https://draftor.tcssn.org/bgime/quickstart/">
 <link rel="icon" href="/bgime/assets/favicon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/bgime/assets/site.css">
-<script type="module" src="/bgime/assets/site.js"></script></head>
+<script type="module" src="/bgime/assets/site.js?v=268d18a59f61d2177fc5799d36ca3ad8ff026552"></script></head>
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar"><a class="brand" href="/bgime/"><img src="/bgime/assets/goose.png" width="37" height="37" alt="" aria-hidden="true"><span>bgIME<small>开发者文档</small></span></a>
 <div class="header-actions"><button class="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span>搜索文档</span><kbd>Ctrl / ⌘ K</kbd></button>
@@ -20,7 +20,7 @@
 <p class="nav-group">学习与资源</p><a class="nav-link" href="/bgime/learning/">选词学习</a>
 <a class="nav-link" href="/bgime/resources/">词库与资源</a>
 <p class="nav-group">项目</p><a class="nav-link" href="/bgime/about/">版本与许可</a></nav>
-<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
+<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3.1<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
 <main id="main" tabindex="-1"><div class="breadcrumb">bgIME / 开始使用</div><article class="prose"><h1 id="快速开始">快速开始</h1><details class="mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录（折叠）"><a href="#%E7%A4%BA%E4%BE%8B%E9%80%89%E5%9E%8B">示例选型</a><a href="#%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82">环境要求</a><a href="#%E8%8E%B7%E5%8F%96%E6%BA%90%E7%A0%81">获取源码</a><a href="#%E7%BC%96%E8%AF%91%E4%B8%8E%E8%BF%90%E8%A1%8C">编译与运行</a><a href="#%E8%BE%93%E5%87%BA%E8%AF%B4%E6%98%8E">输出说明</a><a href="#%E7%A4%BA%E4%BE%8B%E7%BB%93%E6%9E%84">示例结构</a><a href="#%E5%90%8E%E7%BB%AD%E6%AD%A5%E9%AA%A4">后续步骤</a><a href="#%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5">故障排查</a></nav></details>
 <p>Host 示例使用 C++17 和 POSIX 文件适配器，构建时生成独立的人工测试资源。三个示例互相独立，按所需接入路径选择，不要求依次运行。</p>
 <h2 id="示例选型">示例选型</h2>
@@ -52,16 +52,16 @@
 <p>不需要 ESP32 SDK、开发板、字体或完整的正式词库。终端应使用 UTF-8 显示中文输出。</p>
 <h2 id="获取源码"><span id="获取对应源码" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>获取源码</h2>
 <p>以下命令创建 <code>Draftor-bgime</code> 目录，并检出对应的发布标签：</p>
-<pre><span class="code-label">bash</span><code class="language-bash">git <span class="hljs-built_in">clone</span> --branch v0.1.0-alpha.3 --depth 1 \
+<pre><span class="code-label">bash</span><code class="language-bash">git <span class="hljs-built_in">clone</span> --branch v0.1.0-alpha.3.1 --depth 1 \
   https://github.com/Ohhellboy/Draftor.git Draftor-bgime
 <span class="hljs-built_in">cd</span> Draftor-bgime
 git rev-parse HEAD
 </code></pre>
 <p>最后一条命令应输出：</p>
-<pre><span class="code-label">输出</span><code class="language-text">f18939f8880e2278c231739d553fbf983c19e0f6
+<pre><span class="code-label">输出</span><code class="language-text">268d18a59f61d2177fc5799d36ca3ad8ff026552
 </code></pre>
 <p>标签检出后的 detached HEAD 状态不影响编译；修改示例前可创建工作分支。使用独立目录，避免改变已有工作的仓库状态。</p>
-<p>也可以从 <a href="https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3">Alpha 3 发布页</a>取得源码包；以下命令的工作目录始终是包含 <code>ime/</code> 和 <code>integration/</code> 的源码根目录。</p>
+<p>也可以从 <a href="https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1">Alpha 3.1 发布页</a>取得源码包；以下命令的工作目录始终是包含 <code>ime/</code> 和 <code>integration/</code> 的源码根目录。</p>
 <h2 id="编译与运行"><span id="编译并运行" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>编译与运行</h2>
 <p>使用新的构建目录，依次配置、编译程序与测试资源，再运行示例：</p>
 <pre><span class="code-label">bash</span><code class="language-bash">cmake -S ime/bgime/examples/host_minimal \
@@ -88,9 +88,9 @@ final UTF-8 document=&quot;原型机原型机&quot; sink_calls=2
 demo checks: OK
 </code></pre>
 <p><code>candidate[0]</code> 是第一页第一个候选。两个方案取得相同的稳定词条身份；<code>paths</code> 表示命中该身份的映射路径数，不是同文候选的数量。<code>sink_calls=2</code> 表示应用的文字接收器被成功调用了两次。</p>
-<p><code>learning: unavailable</code> 表示本示例禁用了学习：它使用 <code>NoLearning</code> 和 <code>ScoringMode::BaseOnly</code>，不读个人次数，也不保存用户状态。Alpha 3 产品已启用共享选词学习；记录条件和所需接入工作见<a href="/bgime/learning/">选词学习</a>。</p>
+<p><code>learning: unavailable</code> 表示本示例禁用了学习：它使用 <code>NoLearning</code> 和 <code>ScoringMode::BaseOnly</code>，不读个人次数，也不保存用户状态。Alpha 3.1 产品已启用共享选词学习；记录条件和所需接入工作见<a href="/bgime/learning/">选词学习</a>。</p>
 <h2 id="示例结构"><span id="沿着示例读代码" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>示例结构</h2>
-<p><a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_minimal/main.cpp">host_minimal/main.cpp</a> 的调用顺序如下：</p>
+<p><a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_minimal/main.cpp">host_minimal/main.cpp</a> 的调用顺序如下：</p>
 <ol>
 <li><code>Resources</code> 打开共享词库和两个方案索引，检查命名空间、资源包配对和内容有效性。</li>
 <li><code>admit_text()</code> 检查会话配置的缓冲区是否足以读取资源中的文字。</li>
@@ -142,7 +142,7 @@ demo checks: OK
 </table></div>
 </article>
 <nav class="page-turn" aria-label="章节翻页"><a href="/bgime/"><small>← 上一篇</small>概述</a><a class="next" href="/bgime/schemes/"><small>下一篇 →</small>输入方案与示例</a></nav>
-<footer class="article-footer">本文档适用于 Draftor Alpha 3 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/f18939f8880e2278c231739d553fbf983c19e0f6">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
+<footer class="article-footer">本文档适用于 Draftor Alpha 3.1 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/268d18a59f61d2177fc5799d36ca3ad8ff026552">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
 <aside class="toc"><nav aria-label="本页目录"><p>本页内容</p><a href="#%E7%A4%BA%E4%BE%8B%E9%80%89%E5%9E%8B">示例选型</a><a href="#%E7%8E%AF%E5%A2%83%E8%A6%81%E6%B1%82">环境要求</a><a href="#%E8%8E%B7%E5%8F%96%E6%BA%90%E7%A0%81">获取源码</a><a href="#%E7%BC%96%E8%AF%91%E4%B8%8E%E8%BF%90%E8%A1%8C">编译与运行</a><a href="#%E8%BE%93%E5%87%BA%E8%AF%B4%E6%98%8E">输出说明</a><a href="#%E7%A4%BA%E4%BE%8B%E7%BB%93%E6%9E%84">示例结构</a><a href="#%E5%90%8E%E7%BB%AD%E6%AD%A5%E9%AA%A4">后续步骤</a><a href="#%E6%95%85%E9%9A%9C%E6%8E%92%E6%9F%A5">故障排查</a></nav></aside></div>
 <dialog class="search-dialog" aria-labelledby="search-title"><div class="search-top"><label id="search-title" for="search-input">搜索 bgIME 文档</label><button type="button" class="search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div>
 <input id="search-input" type="search" placeholder="输入关键词或接口名，例如：学习、confirm" autocomplete="off" spellcheck="false" aria-controls="search-results">

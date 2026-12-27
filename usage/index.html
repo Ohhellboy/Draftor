@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>操作手册 · 草稿机</title>
+  <link rel="stylesheet" href="/assets/install-31.css">
+</head>
+<body><header><a href="/">草稿机 <span>Draftor</span></a><span class="candidate">微雪 · Alpha 3.1</span></header><main><article class="installation reference"><p class="trail"><a href="/">返回安装页</a>　<a href="/#upgrade">从 Alpha 3 升级</a>　<a href="/card/">只换卡</a></p><h1>草稿机 Alpha 3.1 操作手册</h1>
+<p><strong>简体中文</strong> · <a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/USAGE.md">English</a></p>
+<p>适用于微雪 ESP32-S3-RLCD-4.2 非触控版。<a href="/">安装与升级</a> · <a href="/keyboard/">快捷键速查</a> · <a href="/keyboard/#by-key">同一个键在不同界面的作用</a></p>
+<h2>1. 常用按键</h2>
+<p><code>Ctrl+J</code> 表示同时按。<code>F9</code> → <code>E</code> 表示先按 <code>F9</code>，再按 <code>E</code>。若键盘顶行默认调节音量或亮度，按住 <code>Fn</code> 再按对应功能键。</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>按键</th>
+<th>结果或条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>切换中英文</td>
+<td><code>Caps Lock</code></td>
+<td>先完成或取消组字</td>
+</tr>
+<tr>
+<td>切换中文方案</td>
+<td><code>Ctrl+空格</code> 或 <code>Cmd+空格</code></td>
+<td>看底栏的「双」「全」「五」</td>
+</tr>
+<tr>
+<td>选择文字</td>
+<td><code>Shift+方向键</code></td>
+<td>在正文中扩展或缩小选区</td>
+</tr>
+<tr>
+<td>收录新词</td>
+<td><code>Ctrl+J</code></td>
+<td>正文全拼或小鹤双拼，2 至 8 个连续汉字</td>
+</tr>
+<tr>
+<td>管理用户词</td>
+<td><code>Ctrl+Shift+J</code></td>
+<td>打开「我的词库」</td>
+</tr>
+<tr>
+<td>文内查找</td>
+<td><code>Ctrl+F</code> 或 <code>Cmd+F</code></td>
+<td>打开或关闭查找框</td>
+</tr>
+<tr>
+<td>打开文档列表</td>
+<td><code>F2</code></td>
+<td>选中文稿后按 <code>R</code> 改名，<code>F1</code> 看帮助</td>
+</tr>
+<tr>
+<td>切换横竖排</td>
+<td><code>F4</code></td>
+<td>改变正文排版方向</td>
+</tr>
+<tr>
+<td>手动保存</td>
+<td><code>F6</code>、<code>Ctrl+S</code> 或 <code>Cmd+S</code></td>
+<td>在正文保存，保持学习开关状态</td>
+</tr>
+<tr>
+<td>查看手动稿</td>
+<td><code>F7</code></td>
+<td>先核对版本，再确认</td>
+</tr>
+<tr>
+<td>找回保护稿</td>
+<td><code>F8</code></td>
+<td>有保护稿时可用</td>
+</tr>
+<tr>
+<td>暂停或恢复学习</td>
+<td><code>Ctrl+F6</code></td>
+<td>只切换选词学习</td>
+</tr>
+<tr>
+<td>传输文稿</td>
+<td><code>F9</code> 或 <code>F10</code></td>
+<td>分别打开 USB 菜单或本地 Wi-Fi 页面</td>
+</tr>
+</tbody>
+</table>
+<h2>2. 中文输入与用户造词</h2>
+<h3>切换输入方式</h3>
+<p>横排和竖排写作时，顶部显示文稿名，右上角用格数提示大致电量。底栏的 <code>En</code>、双、全、五分别表示英文直接输入、小鹤双拼、全拼、五笔86。</p>
+<p>输入中文编码后，按屏幕上的编号选字词，或按空格选中当前候选。横排使用逗号、句号查看上一组、下一组，竖排分别查看下一列、上一列。选完整个词后，可以紧接着输入逗号或句号。按 <code>Esc</code> 可逐步退出选词和组字。</p>
+<h3>把「鹿邮」收进词库</h3>
+<p>在正文切到全拼或小鹤双拼，横竖排均可。收录范围为 2 至 8 个连续汉字，避开空格和标点。选择以下一种方式打开「收入本机」。</p>
+<ul>
+<li><strong>立即收录</strong>　连续选入「鹿」「邮」。两个字都进入正文后，先别移动光标，按 <code>Ctrl+J</code>。默认取最后两个字。要取更多字，按相应的数字键，例如四字词按 <code>4</code>。</li>
+<li><strong>选择收录</strong>　用 <code>Shift+方向键</code> 选中正文里已有的「鹿邮」，再按 <code>Ctrl+J</code>。字数由选区决定。</li>
+</ul>
+<ol>
+<li><strong>核对读音。</strong> 每个字都用不带声调的全拼，这里是 <code>lu</code> 和 <code>you</code>。用方向键移到要改的字，按空格或 <code>Tab</code> 移到下一字。</li>
+<li><strong>确认收录。</strong> 等页面显示正确的词和读音后，按一次 <code>Enter</code>。首次收录成功时显示「已收入本机」。确认前按 <code>Esc</code> 取消。</li>
+<li><strong>再次输入。</strong> 回到正文，若原文仍被选中，先按 <code>Esc</code> 取消选区，以免替换原文。移到要插入的位置，输入全拼 <code>luyou</code> 或小鹤双拼 <code>luyz</code>，按「鹿邮」旁的编号选入。</li>
+</ol>
+<h3>查词和修改读音</h3>
+<p>在正文使用全拼或小鹤双拼时，结束组字，按 <code>Ctrl+Shift+J</code> 打开「我的词库」。上下选词，左右翻页，<code>Enter</code> 查看详情。按 <code>Ctrl+F</code> 输入全拼或小鹤双拼编码，<code>Enter</code> 查下一处，<code>Esc</code> 返回列表。</p>
+<p>选中本机收录的词，按 <code>R</code> 修改读音。核对各字的全拼后按 <code>Enter</code>，看到「读音已修改」即完成。按 <code>Esc</code> 取消。</p>
+<h3>清除学习记录或移出整个词</h3>
+<p>在正文用全拼或小鹤双拼输入时，先确认选词学习已开启。假设「鹿邮」排在第 <code>1</code> 位。</p>
+<table>
+<thead>
+<tr>
+<th>在哪里操作</th>
+<th>按键</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正文候选区</td>
+<td><code>Ctrl+1</code></td>
+<td>只清除「鹿邮」的学习记录，仍可选用这个词。</td>
+</tr>
+<tr>
+<td>正文候选区</td>
+<td><code>Alt+1</code></td>
+<td>打开「移出整个词」确认页。用户词和系统词都适用，限 2 至 8 个连续汉字。</td>
+</tr>
+<tr>
+<td>「我的词库」</td>
+<td><code>D</code></td>
+<td>选中用户词后，按此键打开「移出整个词」确认页。</td>
+</tr>
+</tbody>
+</table>
+<p>按 <code>Ctrl+候选编号</code> 或 <code>Alt+候选编号</code> 时，请用词旁显示的数字。移出前请核对词语、读音和来源，按 <code>Enter</code> 确认，按 <code>Esc</code> 取消。</p>
+<p>确认移出后，这个词的所有读音都会从正文拼音候选中隐藏，共享学习记录清零。已经写进文稿的文字和系统词库原文件保留。</p>
+<h2>3. 保存、关机和恢复</h2>
+<h3>写完怎么关机？</h3>
+<p>结束组字和文件传输，回到正文。<strong>底栏完整显示「已保存」后即可关机。</strong> 自动保存完成后也一样，无需再按键。看到「未保存」「等待保存」或「保存中…」时，请保持供电。</p>
+<h3>什么时候按 F6？</h3>
+<p>想保留一份可以找回的手动稿时，按 <code>F6</code>、<code>Ctrl+S</code> 或 <code>Cmd+S</code>。即使自动保存已经完成，仍可把当前位置和正文保存为手动稿。继续编辑后，自动保存会更新当前文稿，保留手动稿。</p>
+<p>草稿机会一并处理待写入的学习记录和用户词库。若出现「文稿已存，学习保存失败」或「正文已存，位置待存，按 F6」，请保留当前页面，按提示排除故障，回到正文按 <code>F6</code> 重试。若提示替换，请先核对版本。</p>
+<h3>暂停或恢复选词学习</h3>
+<p>在正文按 <code>Ctrl+F6</code>，显示「学习已暂停」。再按一次显示「学习已开启」。这个键不发起手动保存。保存也不会改变学习开关状态。部分键盘需要按 <code>Fn+Ctrl+F6</code>。</p>
+<p>暂停期间，原有偏好暂不参与排序，新的选择也不计入学习。「我的词库」里的词仍然可以使用。恢复后，原有偏好重新生效，暂停期间的选择不补记。</p>
+<h3>查看手动稿和找回保护稿</h3>
+<ol>
+<li>在当前文稿按 <code>F7</code>，核对手动稿的编号和开头。若有较早的手动稿，按 <code>Tab</code> 切换。<code>Esc</code> 取消，<code>Enter</code> 读取所选版本。</li>
+<li>检查正文和光标位置。想保留这份手动稿，按 <code>F6</code> 保存。只想比较时，先不要编辑或保存。</li>
+<li>有保护稿时，按 <code>F8</code> 查看提示。核对稿件后按 <code>Enter</code> 找回，或按 <code>Esc</code> 取消。找回后按 <code>F6</code>，等底栏显示「已保存」。</li>
+</ol>
+<p><strong>先看保护稿提示。</strong> 若显示「保留原 F8 保护稿」，<code>F8</code> 找回的是原有保护稿。若显示「将替换原 F8 保护稿」，确认后原保护稿会被替换。还需要它时，按 <code>Esc</code> 取消，先用 <code>F8</code> 找回。</p>
+<p>若提示「请先存当前稿，再按 F8」，按 <code>F6</code> 保存当前改动，确认保存完成后再按 <code>F8</code>。</p>
+<h3>离开刚恢复的手动稿</h3>
+<p>若屏幕询问「离开前，保留刚恢复的手动稿吗？」，用上下键选择，按 <code>Enter</code> 确认。</p>
+<table>
+<thead>
+<tr>
+<th>选项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保留为当前版本</td>
+<td>保存恢复的手动稿，再继续原操作</td>
+</tr>
+<tr>
+<td>放弃这次恢复</td>
+<td>重开最近已存稿，未保存的改动不会由此找回</td>
+</tr>
+<tr>
+<td>返回编辑</td>
+<td>留在当前稿，稍后决定。按 <code>Esc</code> 也可返回</td>
+</tr>
+</tbody>
+</table>
+<h3>看到「版本冲突」时</h3>
+<p>若手动稿和自动稿需要核对，先在只读预览中按 <code>Tab</code> 切换，<code>Esc</code> 查看全文。可按 <code>F2</code> 暂时离开。确定保留哪一份后，让它显示在屏幕上，按 <code>F6</code> 保存。成功后可按 <code>F8</code> 找回另一份。遇到替换提示，先看清将被替换的版本。</p>
+<h2>4. 键盘、排版与文稿管理</h2>
+<h3>怎样看电量格数？</h3>
+<p><strong>电池格数是按照电池电压折算的估值，无法做到精确，请务必留意。</strong> 四格不一定表示已充满，每格也不固定对应 25%。</p>
+<p>首次读数低于 3.60 V 时显示一格。电压达到 3.60 V、3.80 V、3.95 V 时，分别显示两格、三格、四格。之后通常每 5 分钟检查一次。为避免反复跳格，电压在分界值附近小幅波动时，图标会保持原样。问号表示暂时没有可用读数。</p>
+<h3>切换横排和竖排</h3>
+<p>按 <code>F4</code> 切换。移动光标和选择文字时，方向键按屏幕上的排版方向移动。<code>Home</code> 和 <code>End</code> 按换行符划分的逻辑行定位，自动折行不另算一行。</p>
+<h3>键盘配对和回连</h3>
+<p>使用支持低功耗蓝牙（BLE）的键盘。首次连接时让键盘进入配对模式。多信道键盘通常要长按信道键。底栏若显示六位配对码，请在键盘上输入并按 <code>Enter</code>。若提示在机身确认，按机身提示操作。</p>
+<p>回连时选回原信道。换键盘前，先断开当前键盘。草稿机最多记住三把键盘，第四把配对成功后才会替换最早的一份记录。</p>
+<h3>文档列表、回收站和改名</h3>
+<p>按 <code>F2</code> 打开文档列表。上下选稿，左右翻页，按 <code>Enter</code> 打开。按 <code>N</code> 新建。按 <code>D</code> 或 <code>Delete</code> 后要确认才会移入回收站。按 <code>T</code> 打开回收站，选中文稿按 <code>Enter</code> 将它移回列表，文稿不会随即打开。</p>
+<p>选中文稿后按 <code>R</code> 改名。在改名框里，字母用于输入文件名。用中文输入时先选词，选好的文字进入文件名框。再按 <code>Enter</code> 确认整个名字。按 <code>Esc</code> 会放弃本次改名，原名不变。</p>
+<p>在文档列表或回收站按 <code>F1</code> 查看当前界面的帮助，左右键翻页，<code>Esc</code> 关闭。完整操作见<a href="/keyboard/#files">快捷键速查</a>。</p>
+<h3>文内查找</h3>
+<p>结束组字后按 <code>Ctrl+F</code> 或 <code>Cmd+F</code>。输入中文或英文，选中的中文字只会进入查找框。结束组字后，<code>Enter</code> 查下一处，<code>Shift+Enter</code> 查上一处。越过文稿边界后会回绕。<code>Ctrl+I</code> 切换英文大小写匹配。</p>
+<p>横排用左右键，竖排用上下键。按住 <code>Shift</code> 移动可选择部分文字。按 <code>Ctrl+A</code> 或 <code>Cmd+A</code> 全选查询。输入会替换选区，<code>Backspace</code> 或 <code>Delete</code> 可删除选区。</p>
+<p>有未完成的组字时，按 <code>Esc</code> 先取消组字。再按一次关闭查找。查找只定位文字，不能批量替换正文。</p>
+<h2>5. 通过 USB 导入、导出文稿</h2>
+<p>用草稿机的 USB 数据接口连接电脑后，可以像使用 U 盘一样交换 TXT 文稿，不需要联网。</p>
+<p>导入暂存区容量为 512 KiB。使用 USB 之前先关闭草稿机的 Wi-Fi 热点。</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>电脑上看到的内容</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>导出</td>
+<td>一个只读磁盘，其中有当前文稿的 <code>DOCUMENT.TXT</code></td>
+<td>把草稿机上的文字复制到电脑。</td>
+</tr>
+<tr>
+<td>导入（Inbox）</td>
+<td>一个临时可写磁盘</td>
+<td>先接收电脑上的 TXT，再在草稿机上导入为新稿。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>无论导入还是导出，结束时都要先在电脑上安全弹出磁盘，再退出草稿机的 USB 界面。</strong></p>
+<h3>导出到电脑</h3>
+<ol>
+<li>用 USB 数据线连接草稿机和电脑。</li>
+<li>在草稿机上按 <code>F9</code>，再按 <code>E</code>。</li>
+<li>等待电脑显示新的 USB 磁盘，打开它。</li>
+<li>将其中的 <code>DOCUMENT.TXT</code> 复制到电脑。</li>
+<li>在电脑上安全弹出这个磁盘。</li>
+<li>回到草稿机，按屏幕提示退出。如果仍停留在 USB 界面，可按 <code>Esc</code> 返回。</li>
+</ol>
+<p>电脑只能读取当前文稿的文本副本，无法浏览整张 TF 卡。</p>
+<p><strong>导出的文件不会与草稿机实时同步。</strong> 在电脑上修改复制出来的 TXT，不会改变草稿机中的原稿。</p>
+<h3>从电脑导入</h3>
+<ol>
+<li>用 USB 数据线连接草稿机和电脑。</li>
+<li>在草稿机上按 <code>F9</code>，再按 <code>I</code>。</li>
+<li>等待电脑显示 Inbox 磁盘，将需要导入的 <code>.txt</code> 文件复制进去。</li>
+<li>复制完成后，<strong>在电脑上安全弹出 Inbox 磁盘</strong>。</li>
+<li>草稿机会检查收到的文件，并显示可以导入的 TXT。用 <code>↑</code>、<code>↓</code> 选择文件，按 <code>Enter</code> 导入。</li>
+<li>导入成功后，按 <code>Enter</code> 打开新稿；按 <code>Esc</code> 则返回原文稿，不切换到新稿。</li>
+</ol>
+<p>若结果页显示「创建结果待确认」并列出操作编号，按 <code>R</code> 核对本次结果。先确认新稿是否已经创建，避免重复导入。</p>
+<p><strong>导入会另建一篇草稿，不覆盖你原来的文稿。</strong> 只有明确选择打开新稿时，才会切换正在编辑的文稿。</p>
+<p>Inbox 只是临时收件处。文件复制进去后，还需要在草稿机上完成导入。否则退出传输或设备断电后，尚未导入的文件可能丢失。电脑正在写入 Inbox 时，不要拔线或断电。</p>
+<p>重要文稿请在电脑上保留原文件，不要把临时收件处当作唯一备份。</p>
+<h2>6. 通过本地 Wi-Fi 传输文稿</h2>
+<p>本地 Wi-Fi 传输为实验功能。草稿机可以开启自己的 Wi-Fi 热点，让手机浏览器访问本地传输页面，导入、导出文稿。不需要场地的 Wi-Fi 网络，也不需要云端账号。</p>
+<h3>连接手机</h3>
+<p>Wi-Fi 在开机时默认关闭。先完成或取消当前中文输入，等待保存结束。正在使用 USB 传输时，先按上一节的方法退出。</p>
+<ol>
+<li>按 <code>F10</code> 打开本地热点页面。</li>
+<li>在连接二维码页面，用手机扫码连接草稿机的热点。</li>
+<li>按 <code>Tab</code> 切换到网址二维码页面，再用手机打开本地传输网页。</li>
+<li>在手机浏览器中进行文稿导入或导出。</li>
+</ol>
+<p>二维码不方便扫描时，可以按 <code>P</code> 查看手动连接信息，按照屏幕上的热点和地址连接。</p>
+<p>通过 Wi-Fi 导入的文稿也会另存为新稿，不直接覆盖或切换当前正在编辑的文稿。</p>
+<h3>返回写作与关闭热点</h3>
+<p>按 <code>Esc</code> 可以返回写作，<strong>但热点仍然开启</strong>。</p>
+<p>结束传输后，需要关闭热点时，按 <code>F10</code> 回到 Wi-Fi 页面，再按 <code>O</code>。</p>
+<p>USB 和 Wi-Fi 文稿传输不能同时使用。需要改用 USB 时，先关闭 Wi-Fi 热点。</p>
+<h2>7. 遇到问题怎么办</h2>
+<p>如果出现保存错误、异常重启、内存错误，或者屏幕提示 <code>HALT</code> 等停止信息，先停止继续输入或重复执行当前操作。</p>
+<p>记下屏幕提示，以及出错前做了什么。方便时可以拍照。原因不明时，不要反复强制重启，尤其是在保存或传输过程中。也不要为了排查问题格式化 TF 卡、删除文稿目录或覆盖原有资源。</p>
+<p>需要反馈问题时，可以到 <a href="https://github.com/Ohhellboy/Draftor/issues">GitHub Issues</a> 说明开发板型号、固件版本、操作步骤和实际现象。<strong>不需要上传私人文稿、完整输入日志或 Flash 备份。</strong> 提供截图或诊断信息前，请先检查其中是否含有私人文字或设备信息。</p>
+<p>Alpha 3.1 仍是测试版本，重要文稿请定期导出并另存备份。其他限制和隐私说明见<a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/KNOWN_ISSUES.md">已知问题</a>。</p>
+<hr>
+<p><a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/README.md">项目首页</a> · <a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/RELEASE_NOTES.zh-CN.md">发行说明</a> · <a href="/">安装指南</a> · <a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/HARDWARE.md">硬件接线</a></p>
+</article><nav class="more" aria-label="帮助与信息"><a href="/usage/">操作手册</a><a href="/keyboard/" target="_blank" rel="noopener">按键速查</a><a href="/help/power-on.html" target="_blank" rel="noopener">开机与连接键盘</a><a href="/bgime/">bgIME 开发者文档</a><a href="/branding/">名称与标识使用政策</a></nav></main><footer><span id="version">微雪 Alpha 3.1</span><a href="/sources/Draftor_Web_R15_source.zip">网站源码与许可</a><a href="/docs/alpha-3.1.html">发行清单与历史版本</a></footer></body></html>

@@ -1,0 +1,140 @@
+{
+  "board": "WAVESHARE_RLCD42",
+  "controller": "ST7305",
+  "chip": "esp32s3",
+  "flashBytes": 16777216,
+  "slotCapacity": 4194304,
+  "blankFlashMd5": "d5929b7a5ad99f511fc83d7d0b48b85f",
+  "version": "v0.1.0-alpha.3.1",
+  "commit": "268d18a59f61d2177fc5799d36ca3ad8ff026552",
+  "tagObject": "669f0c949950659a3de9766620e24807d54da899",
+  "label": "DRAFTOR_ALPHA_3_1_ON_MFIX1_CR2_JOINT_R2_WS_ROT180_TEST_ONLY",
+  "upgradeFrom": {
+    "version": "v0.1.0-alpha.3",
+    "commit": "f18939f8880e2278c231739d553fbf983c19e0f6",
+    "slot": 0,
+    "files": {
+      "app.bin": {
+        "offset": 65536,
+        "bytes": 4021152,
+        "sha256": "165782a52c59f677579f92a0b35e950eed5f041df349813c37bff1e9ad5680bd",
+        "md5": "21695d723c88f0d43e84ae33f8eb848b"
+      },
+      "bootloader.bin": {
+        "offset": 0,
+        "bytes": 19968,
+        "sha256": "31b3c1be45dc5a76aa85c82540d6787b675e711eaf11021a5eea7e36f469c6de",
+        "md5": "51ea0a64aa9692776750b237b2a34821"
+      },
+      "partitions.bin": {
+        "offset": 32768,
+        "bytes": 3072,
+        "sha256": "a172a8ae4cd0db329d6de2635991e3f6e3feb374e0ee9dcab78d9d7b360df6c9",
+        "md5": "c0dc7c8326c9350832563a1aeb6abc13"
+      },
+      "boot_app0.bin": {
+        "offset": 57344,
+        "bytes": 8192,
+        "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+        "md5": "e6327541e2dc394ca2c3b3280ac0f39f"
+      }
+    }
+  },
+  "files": {
+    "app.bin": {
+      "offset": 65536,
+      "bytes": 4167920,
+      "sha256": "713db0211a04af75df5415e14749876eb6e2d374704d348775a11a5bb95958c3",
+      "md5": "ee4293320437c8b2368d83ae34688682"
+    },
+    "bootloader.bin": {
+      "offset": 0,
+      "bytes": 19968,
+      "sha256": "31b3c1be45dc5a76aa85c82540d6787b675e711eaf11021a5eea7e36f469c6de",
+      "md5": "51ea0a64aa9692776750b237b2a34821"
+    },
+    "partitions.bin": {
+      "offset": 32768,
+      "bytes": 3072,
+      "sha256": "a172a8ae4cd0db329d6de2635991e3f6e3feb374e0ee9dcab78d9d7b360df6c9",
+      "md5": "c0dc7c8326c9350832563a1aeb6abc13"
+    },
+    "boot_app0.bin": {
+      "offset": 57344,
+      "bytes": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+      "md5": "e6327541e2dc394ca2c3b3280ac0f39f"
+    }
+  },
+  "documents": {
+    "FIRMWARE_MANIFEST.json": {
+      "bytes": 1440,
+      "sha256": "ee8be72f1af1206c3608939fa2ecd98909cb861b2b3b13a76c1ab7922f531a66"
+    },
+    "WAVESHARE_RLCD42.json": {
+      "bytes": 1440,
+      "sha256": "ee8be72f1af1206c3608939fa2ecd98909cb861b2b3b13a76c1ab7922f531a66"
+    },
+    "TF_RESOURCES.json": {
+      "bytes": 5747,
+      "sha256": "cbd05cec22120a827a1511e87a832c8500aa61d393da1c0cb8ffa992ae663083"
+    },
+    "RELEASE_PAIR.json": {
+      "bytes": 4976,
+      "sha256": "57c9d1cfad514b67211fcaddb6cf2478b99151996d18d7b4c8930d11fc56de71"
+    },
+    "BUILD_IDENTITY.json": {
+      "bytes": 3146,
+      "sha256": "65f088fae91d7d171ce374bcd8bea85cd7b84cdb2aed8f540e062d7eb6a88d01"
+    },
+    "MANIFEST.json": {
+      "bytes": 2618,
+      "sha256": "7bc1944536901c14ee72c1bbf108a26df28efd9c4cae9fdd1bf82ef793d89ef6"
+    },
+    "SHA256SUMS": {
+      "bytes": 362,
+      "sha256": "2f0639a7f462acd6eaa3ea6382df76254313808c0684d503529508c70fb082e3"
+    }
+  },
+  "assets": [
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Firmware.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Firmware.zip",
+      "bytes": 3055386,
+      "sha256": "34e6098fffe3dd79a5aba34af3bb4cb24a70345a836af02cfdaf4dd7652fd6a6"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Source.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Source.zip",
+      "bytes": 8335906,
+      "sha256": "1654e9c74094ad0a6005b6096e02e63de8d0f817d2694af9789626af2dbeb06d"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_MANIFEST.json",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_MANIFEST.json",
+      "bytes": 2618,
+      "sha256": "7bc1944536901c14ee72c1bbf108a26df28efd9c4cae9fdd1bf82ef793d89ef6"
+    },
+    {
+      "name": "SHA256SUMS",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/SHA256SUMS",
+      "bytes": 362,
+      "sha256": "2f0639a7f462acd6eaa3ea6382df76254313808c0684d503529508c70fb082e3"
+    }
+  ],
+  "runtime": [
+    {
+      "name": "Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "bytes": 60546074,
+      "sha256": "460096846036bd01c941bc07ab98e6db4e130a247563e44fa3cb01d12a9c6636"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "bytes": 1831828,
+      "sha256": "05da4128d132c0673ae28bf9a1f35d3997a017cd1995d51d38051dc15f55c3eb"
+    }
+  ],
+  "directory": "firmware/alpha-3.1-713db0211a04/"
+}

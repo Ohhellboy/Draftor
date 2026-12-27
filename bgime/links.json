@@ -37,7 +37,7 @@
   },
   {
     "from": "index.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/PERFORMANCE.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/PERFORMANCE.md"
   },
   {
     "from": "quickstart.md",
@@ -49,7 +49,7 @@
   },
   {
     "from": "quickstart.md",
-    "url": "https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3"
+    "url": "https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1"
   },
   {
     "from": "quickstart.md",
@@ -61,7 +61,7 @@
   },
   {
     "from": "quickstart.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_minimal/main.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_minimal/main.cpp"
   },
   {
     "from": "quickstart.md",
@@ -85,11 +85,11 @@
   },
   {
     "from": "schemes.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_composition/main.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_composition/main.cpp"
   },
   {
     "from": "schemes.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_composition/CMakeLists.txt"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_composition/CMakeLists.txt"
   },
   {
     "from": "schemes.md",
@@ -97,19 +97,19 @@
   },
   {
     "from": "schemes.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/wubi_product.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/wubi_product.cpp"
   },
   {
     "from": "schemes.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_wubi86/main.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_wubi86/main.cpp"
   },
   {
     "from": "schemes.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_wubi86/fixture.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_wubi86/fixture.cpp"
   },
   {
     "from": "schemes.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_wubi86/CMakeLists.txt"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_wubi86/CMakeLists.txt"
   },
   {
     "from": "schemes.md",
@@ -117,7 +117,7 @@
   },
   {
     "from": "schemes.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/wubi_product.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/wubi_product.cpp"
   },
   {
     "from": "schemes.md",
@@ -162,6 +162,10 @@
   {
     "from": "integration.md",
     "url": "/bgime/learning/"
+  },
+  {
+    "from": "integration.md",
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/device_ime.cpp"
   },
   {
     "from": "integration.md",
@@ -217,43 +221,43 @@
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/core.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/core.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/paged_shared_resource.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/paged_shared_resource.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/candidate_session.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/candidate_session.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/bounded_output.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/bounded_output.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/include/hanime_extension/extension.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/include/hanime_extension/extension.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/include/hanime_extension/submission.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/include/hanime_extension/submission.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/wubi/include/hanime_wubi/wubi.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/wubi/include/hanime_wubi/wubi.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/bounded_user_state.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/bounded_user_state.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/state_v3.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/state_v3.hpp"
   },
   {
     "from": "api.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
   },
   {
     "from": "api.md",
@@ -261,7 +265,7 @@
   },
   {
     "from": "api-core.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_minimal/main.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_minimal/main.cpp"
   },
   {
     "from": "api-core.md",
@@ -269,15 +273,15 @@
   },
   {
     "from": "api-core.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/host_resource_file.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/host_resource_file.hpp"
   },
   {
     "from": "api-core.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/core.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/core.hpp"
   },
   {
     "from": "api-core.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/paged_shared_resource.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/paged_shared_resource.hpp"
   },
   {
     "from": "api-core.md",
@@ -285,11 +289,11 @@
   },
   {
     "from": "api-core.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/candidate_session.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/candidate_session.hpp"
   },
   {
     "from": "api-core.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/bounded_output.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/bounded_output.hpp"
   },
   {
     "from": "api-core.md",
@@ -297,7 +301,7 @@
   },
   {
     "from": "api-composition.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/ime/bgime/examples/host_composition/main.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/ime/bgime/examples/host_composition/main.cpp"
   },
   {
     "from": "api-composition.md",
@@ -309,7 +313,7 @@
   },
   {
     "from": "api-composition.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/include/hanime_extension/extension.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/include/hanime_extension/extension.hpp"
   },
   {
     "from": "api-composition.md",
@@ -321,19 +325,19 @@
   },
   {
     "from": "api-composition.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/include/hanime_extension/submission.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/include/hanime_extension/submission.hpp"
   },
   {
     "from": "api-composition.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/src/submission.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/src/submission.cpp"
   },
   {
     "from": "api-composition.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
   },
   {
     "from": "api-wubi.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/wubi/include/hanime_wubi/wubi.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/wubi/include/hanime_wubi/wubi.hpp"
   },
   {
     "from": "api-wubi.md",
@@ -349,11 +353,11 @@
   },
   {
     "from": "api-wubi.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/wubi_product.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/wubi_product.cpp"
   },
   {
     "from": "api-wubi.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/device_ime.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/device_ime.cpp"
   },
   {
     "from": "api-wubi.md",
@@ -365,47 +369,51 @@
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/src/composition.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/src/composition.cpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/candidate_window.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/candidate_window.cpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/src/composition_commit.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/src/composition_commit.cpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/src/submission.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/src/submission.cpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/host_state_files.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/host_state_files.hpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/daily_learning.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/KEYBOARD.zh-CN.md"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/learning_trial.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/daily_learning.cpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/score_policy.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/learning_trial.cpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/scripts/build_s3.py"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/score_policy.hpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/r2_storage.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/scripts/build_s3.py"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/platform/device_main.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/r2_storage.hpp"
+  },
+  {
+    "from": "learning.md",
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/platform/device_main.cpp"
   },
   {
     "from": "learning.md",
@@ -413,27 +421,27 @@
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/bounded_user_state.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/bounded_user_state.hpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/state_v3.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/state_v3.hpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/learning_trial.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/learning_trial.cpp"
   },
   {
     "from": "learning.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/device_ime.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/device_ime.cpp"
   },
   {
     "from": "resources.md",
-    "url": "https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3"
+    "url": "https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1"
   },
   {
     "from": "resources.md",
@@ -445,7 +453,7 @@
   },
   {
     "from": "resources.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/release/alpha3/TF_RESOURCES.json"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/release/alpha3.1/TF_RESOURCES.json"
   },
   {
     "from": "resources.md",
@@ -461,23 +469,23 @@
   },
   {
     "from": "resources.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/verified_resource.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/verified_resource.hpp"
   },
   {
     "from": "resources.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/resource_release.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/resource_release.cpp"
   },
   {
     "from": "resources.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/tf_resources.cpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/tf_resources.cpp"
   },
   {
     "from": "resources.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/tools/generate_learning_index.py"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/tools/generate_learning_index.py"
   },
   {
     "from": "resources.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/RESOURCE_STATUS.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/RESOURCE_STATUS.md"
   },
   {
     "from": "resources.md",
@@ -485,31 +493,51 @@
   },
   {
     "from": "resources.md",
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/user_lexicon.hpp"
+  },
+  {
+    "from": "resources.md",
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/include/hanime_extension/extension.hpp"
+  },
+  {
+    "from": "resources.md",
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
+  },
+  {
+    "from": "resources.md",
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/l2_words.cpp"
+  },
+  {
+    "from": "resources.md",
+    "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/SHA256SUMS"
+  },
+  {
+    "from": "resources.md",
     "url": "/"
   },
   {
     "from": "resources.md",
-    "url": "/guide.html"
+    "url": "/#upgrade"
   },
   {
     "from": "resources.md",
-    "url": "/guide.html#tf"
+    "url": "/#card-title"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/CMakeLists.txt"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/CMakeLists.txt"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/extension/CMakeLists.txt"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/CMakeLists.txt"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/composition_commit.hpp"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/VERSIONING.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/VERSIONING.md"
   },
   {
     "from": "about.md",
@@ -533,59 +561,59 @@
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/ALPHA3_VALIDATION.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/ALPHA3_1_VALIDATION.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/PERFORMANCE.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/PERFORMANCE.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/RELEASE_NOTES.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/RELEASE_NOTES.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/WAVESHARE_A3_HISTORY.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/WAVESHARE_A3_HISTORY.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/LICENSE"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/LICENSE"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/NOTICE"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/NOTICE"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/RESOURCE_STATUS.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/RESOURCE_STATUS.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/THIRD_PARTY.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/THIRD_PARTY.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/LICENSE_INVENTORY.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/LICENSE_INVENTORY.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/FONT_DISTRIBUTION.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/FONT_DISTRIBUTION.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/FONT_DISTRIBUTION.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/FONT_DISTRIBUTION.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/RESOURCE_STATUS.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/RESOURCE_STATUS.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/LICENSE_INVENTORY.md"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/LICENSE_INVENTORY.md"
   },
   {
     "from": "about.md",
-    "url": "https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/RESOURCE_FILES.json"
+    "url": "https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/RESOURCE_FILES.json"
   },
   {
     "from": "about.md",

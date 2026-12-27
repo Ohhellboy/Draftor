@@ -3,7 +3,7 @@
 <title>宿主集成 · bgIME 开发者文档</title><meta name="description" content="资源访问、输入路由、串行调度、候选生命周期与文本提交。">
 <meta name="theme-color" content="#f7f5ef"><link rel="canonical" href="https://draftor.tcssn.org/bgime/integration/">
 <link rel="icon" href="/bgime/assets/favicon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/bgime/assets/site.css">
-<script type="module" src="/bgime/assets/site.js"></script></head>
+<script type="module" src="/bgime/assets/site.js?v=268d18a59f61d2177fc5799d36ca3ad8ff026552"></script></head>
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar"><a class="brand" href="/bgime/"><img src="/bgime/assets/goose.png" width="37" height="37" alt="" aria-hidden="true"><span>bgIME<small>开发者文档</small></span></a>
 <div class="header-actions"><button class="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span>搜索文档</span><kbd>Ctrl / ⌘ K</kbd></button>
@@ -20,8 +20,8 @@
 <p class="nav-group">学习与资源</p><a class="nav-link" href="/bgime/learning/">选词学习</a>
 <a class="nav-link" href="/bgime/resources/">词库与资源</a>
 <p class="nav-group">项目</p><a class="nav-link" href="/bgime/about/">版本与许可</a></nav>
-<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
-<main id="main" tabindex="-1"><div class="breadcrumb">bgIME / 开始使用</div><article class="prose"><h1 id="宿主集成"><span id="接入自己的程序" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>宿主集成</h1><details class="mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录（折叠）"><a href="#%E6%8E%A5%E5%85%A5%E8%B7%AF%E5%BE%84">接入路径</a><a href="#%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E4%B8%8E%E9%AA%8C%E8%AF%81">资源加载与验证</a><a href="#%E8%BE%93%E5%85%A5%E4%BA%8B%E4%BB%B6%E8%B7%AF%E7%94%B1">输入事件路由</a><a href="#%E6%9F%A5%E8%AF%A2%E8%B0%83%E5%BA%A6">查询调度</a><a href="#%E5%80%99%E9%80%89%E5%91%88%E7%8E%B0%E4%B8%8E%E9%80%89%E6%8B%A9">候选呈现与选择</a><a href="#%E6%96%87%E6%9C%AC%E6%8F%90%E4%BA%A4">文本提交</a><a href="#%E4%BA%94%E7%AC%94%E7%BB%84%E5%90%88%E8%B7%AF%E5%BE%84%E8%BF%81%E7%A7%BB">五笔组合路径迁移</a><a href="#%E5%AE%BF%E4%B8%BB%E9%80%82%E9%85%8D%E6%8E%A5%E5%8F%A3">宿主适配接口</a><a href="#%E5%AD%A6%E4%B9%A0%E6%8E%A5%E5%85%A5%E8%A6%81%E6%B1%82">学习接入要求</a></nav></details>
+<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3.1<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
+<main id="main" tabindex="-1"><div class="breadcrumb">bgIME / 开始使用</div><article class="prose"><h1 id="宿主集成"><span id="接入自己的程序" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>宿主集成</h1><details class="mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录（折叠）"><a href="#%E6%8E%A5%E5%85%A5%E8%B7%AF%E5%BE%84">接入路径</a><a href="#%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E4%B8%8E%E9%AA%8C%E8%AF%81">资源加载与验证</a><a href="#%E8%BE%93%E5%85%A5%E4%BA%8B%E4%BB%B6%E8%B7%AF%E7%94%B1">输入事件路由</a><a href="#%E6%9F%A5%E8%AF%A2%E8%B0%83%E5%BA%A6">查询调度</a><a href="#%E5%80%99%E9%80%89%E5%91%88%E7%8E%B0%E4%B8%8E%E9%80%89%E6%8B%A9">候选呈现与选择</a><a href="#%E6%96%87%E6%9C%AC%E6%8F%90%E4%BA%A4">文本提交</a><a href="#%E4%BA%94%E7%AC%94%E7%BB%84%E5%90%88%E8%B7%AF%E5%BE%84%E8%BF%81%E7%A7%BB">五笔组合路径迁移</a><a href="#%E5%AE%BF%E4%B8%BB%E9%80%82%E9%85%8D%E6%8E%A5%E5%8F%A3">宿主适配接口</a><a href="#user-lexicon-view">微雪版的用户词库视图</a><a href="#%E5%AD%A6%E4%B9%A0%E6%8E%A5%E5%85%A5%E8%A6%81%E6%B1%82">学习接入要求</a></nav></details>
 <p>宿主需提供资源访问、输入事件路由与任务调度、候选呈现、文本接收及提交结果处理。启用学习时，还需提供可写个人状态存储与后台调度，并处理公开选词资格入口的接入缺口。</p>
 <h2 id="接入路径"><span id="先选接入入口" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>接入路径</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
@@ -131,7 +131,7 @@ cmake --build build/bgime-core --target hanime_core
 <li><strong>重新连接编辑事件。</strong> 将追加、删除转换为 <code>edit_raw()</code> 的字节区间，再调用 <code>query_next()</code>。Wubi 解码器可以复用于输入校验，但原始编码由组合对象持有；必须让校验结果与实际编辑一致。编辑会废弃 DirectExact 的原有已选成员，不能把旧选择直接搬到新编码上。</li>
 <li><strong>更新候选显示和选择。</strong> 将 Core 页与 <code>SelectionHandle</code> 改为组合页、<code>read_text()</code> 和 <code>Selection</code>。界面可继续使用复制后的 UTF-8 字符串，但需要重新绑定当前输入、页面和选择句柄。旧类型的句柄不能转换后复用。</li>
 <li><strong>更新提交与取消。</strong> 选择完成后检查 <code>AllSelected</code>，再准备和确认 <code>Submission</code> 事务。重新连接准备期间的 <code>Busy</code>、取消、重试及 <code>UnknownOutcome</code> 处理。原先绑定层发出的自动提交请求不再存在，宿主需单独实现触发条件和上下文检查。</li>
-<li><strong>单独安排学习。</strong> 使用公开 <code>select()</code> 能完成普通输入与提交；Alpha 3 的非首选学习还缺少通用公开资格入口，不能仅设置 <code>apply_learning</code> 就完成。存储、状态调度和保存也要按<a href="/bgime/learning/">学习章节</a>接入。</li>
+<li><strong>单独安排学习。</strong> 使用公开 <code>select()</code> 能完成普通输入与提交；Alpha 3.1 的非首选学习还缺少通用公开资格入口，不能仅设置 <code>apply_learning</code> 就完成。存储、状态调度和保存也要按<a href="/bgime/learning/">学习章节</a>接入。</li>
 </ol>
 <p>配对且仍有效的只读词库文件、平台 <code>ResourceReader</code> 和 <code>TextCommitSink</code> 实现通常可以复用；重新创建对象时仍要遵守挂载代次和所有者生命周期。旧的会话缓冲区、候选帧和提交句柄不随迁移继承。若已有个人状态，先核对词条命名空间与计数所有者的一致性，不按显示文字转换记录。</p>
 <h2 id="宿主适配接口"><span id="宿主需要提供的能力" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>宿主适配接口</h2>
@@ -172,14 +172,29 @@ cmake --build build/bgime-core --target hanime_core
 </tbody>
 </table></div>
 <p>资源读者、共享资源、计数源和文本接收器的生命周期必须覆盖使用它们的会话。组合提交适配器先于 <code>Composition</code> 销毁；不要从显示或提交回调递归调用引擎。</p>
+<h2 id="user-lexicon-view">微雪版的用户词库视图</h2>
+<p>Draftor 只在正文的全拼和小鹤双拼会话中接入用户词库。宿主取得词形，供用户逐字核对全拼并保存。bgIME 按输入方案和编码查询匹配项。</p>
+<p>创建组合和提交对象前，给两者指定同一份用户词库视图。下例将 <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/device_ime.cpp">device_ime.cpp</a> 中的赋值语句放在函数中，便于单独检查。</p>
+<pre><span class="code-label">cpp</span><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;hanime_extension/extension.hpp&gt;</span></span>
+<span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;hanime/composition_commit.hpp&gt;</span></span>
+
+<span class="hljs-function"><span class="hljs-keyword">template</span>&lt;<span class="hljs-keyword">class</span> Words&gt;
+<span class="hljs-type">void</span> <span class="hljs-title">bind_dictionary</span><span class="hljs-params">(hanime_extension::Config&amp; config,
+                     hanime::CompositionConfig&amp; commit_config,
+                     Words&amp; words_)</span> </span>{
+    config.users=commit_config.users=words_.<span class="hljs-built_in">view</span>();
+}
+</code></pre>
+<p><code>UserLexicon::lookup</code> 按输入方案和完整编码返回匹配项。提交时，<code>text</code> 根据运行时引用和稳定词条键取得文字。修改用户词库前，先结束使用旧视图的查询和提交。切换视图后，重新取得候选。</p>
+<p>草稿机通过候选窗口记录用户的主动选择。其他宿主只调用公开的 <code>Composition::select()</code>，无法判断一次选择是否符合草稿机的学习条件。</p>
 <h2 id="学习接入要求"><span id="接入学习前还要确认什么" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>学习接入要求</h2>
-<p><code>BoundedUserState</code> 和 <code>StateV3</code> 已提供共享计数与持久化能力。Alpha 3 的产品学习还依赖显式选择非首选候选的事件资格，并不是每次提交都增加次数。当前通用公开接口没有暴露与 Draftor 候选窗口等价的资格签发入口。</p>
+<p><code>BoundedUserState</code> 和 <code>StateV3</code> 已提供共享计数与持久化能力。Alpha 3.1 的产品学习还依赖显式选择非首选候选的事件资格，并不是每次提交都增加次数。当前通用公开接口没有暴露与 Draftor 候选窗口等价的资格签发入口。</p>
 <p>基本输入与学习接入分开配置。除可写计数源外，还需解决选词资格入口、共享状态的存储与调度及保存失败处理，见<a href="/bgime/learning/">选词学习</a>。</p>
 <p>接口声明与调用示例见<a href="/bgime/api/">接口索引</a>。</p>
 </article>
 <nav class="page-turn" aria-label="章节翻页"><a href="/bgime/schemes/"><small>← 上一篇</small>输入方案与示例</a><a class="next" href="/bgime/api/"><small>下一篇 →</small>接口索引</a></nav>
-<footer class="article-footer">本文档适用于 Draftor Alpha 3 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/f18939f8880e2278c231739d553fbf983c19e0f6">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
-<aside class="toc"><nav aria-label="本页目录"><p>本页内容</p><a href="#%E6%8E%A5%E5%85%A5%E8%B7%AF%E5%BE%84">接入路径</a><a href="#%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E4%B8%8E%E9%AA%8C%E8%AF%81">资源加载与验证</a><a href="#%E8%BE%93%E5%85%A5%E4%BA%8B%E4%BB%B6%E8%B7%AF%E7%94%B1">输入事件路由</a><a href="#%E6%9F%A5%E8%AF%A2%E8%B0%83%E5%BA%A6">查询调度</a><a href="#%E5%80%99%E9%80%89%E5%91%88%E7%8E%B0%E4%B8%8E%E9%80%89%E6%8B%A9">候选呈现与选择</a><a href="#%E6%96%87%E6%9C%AC%E6%8F%90%E4%BA%A4">文本提交</a><a href="#%E4%BA%94%E7%AC%94%E7%BB%84%E5%90%88%E8%B7%AF%E5%BE%84%E8%BF%81%E7%A7%BB">五笔组合路径迁移</a><a href="#%E5%AE%BF%E4%B8%BB%E9%80%82%E9%85%8D%E6%8E%A5%E5%8F%A3">宿主适配接口</a><a href="#%E5%AD%A6%E4%B9%A0%E6%8E%A5%E5%85%A5%E8%A6%81%E6%B1%82">学习接入要求</a></nav></aside></div>
+<footer class="article-footer">本文档适用于 Draftor Alpha 3.1 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/268d18a59f61d2177fc5799d36ca3ad8ff026552">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
+<aside class="toc"><nav aria-label="本页目录"><p>本页内容</p><a href="#%E6%8E%A5%E5%85%A5%E8%B7%AF%E5%BE%84">接入路径</a><a href="#%E8%B5%84%E6%BA%90%E5%8A%A0%E8%BD%BD%E4%B8%8E%E9%AA%8C%E8%AF%81">资源加载与验证</a><a href="#%E8%BE%93%E5%85%A5%E4%BA%8B%E4%BB%B6%E8%B7%AF%E7%94%B1">输入事件路由</a><a href="#%E6%9F%A5%E8%AF%A2%E8%B0%83%E5%BA%A6">查询调度</a><a href="#%E5%80%99%E9%80%89%E5%91%88%E7%8E%B0%E4%B8%8E%E9%80%89%E6%8B%A9">候选呈现与选择</a><a href="#%E6%96%87%E6%9C%AC%E6%8F%90%E4%BA%A4">文本提交</a><a href="#%E4%BA%94%E7%AC%94%E7%BB%84%E5%90%88%E8%B7%AF%E5%BE%84%E8%BF%81%E7%A7%BB">五笔组合路径迁移</a><a href="#%E5%AE%BF%E4%B8%BB%E9%80%82%E9%85%8D%E6%8E%A5%E5%8F%A3">宿主适配接口</a><a href="#user-lexicon-view">微雪版的用户词库视图</a><a href="#%E5%AD%A6%E4%B9%A0%E6%8E%A5%E5%85%A5%E8%A6%81%E6%B1%82">学习接入要求</a></nav></aside></div>
 <dialog class="search-dialog" aria-labelledby="search-title"><div class="search-top"><label id="search-title" for="search-input">搜索 bgIME 文档</label><button type="button" class="search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div>
 <input id="search-input" type="search" placeholder="输入关键词或接口名，例如：学习、confirm" autocomplete="off" spellcheck="false" aria-controls="search-results">
 <p id="search-status" role="status" aria-live="polite">支持中文与接口名。多个关键词用空格分隔。</p><ol id="search-results"></ol></dialog>

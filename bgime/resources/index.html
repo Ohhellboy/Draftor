@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>词库与资源 · bgIME 开发者文档</title><meta name="description" content="正式资源结构、身份配对、文件校验、个人状态与获取条件。">
+<title>词库与资源 · bgIME 开发者文档</title><meta name="description" content="正式资源结构、身份配对、文件校验、个人状态、用户词库与获取条件。">
 <meta name="theme-color" content="#f7f5ef"><link rel="canonical" href="https://draftor.tcssn.org/bgime/resources/">
 <link rel="icon" href="/bgime/assets/favicon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/bgime/assets/site.css">
-<script type="module" src="/bgime/assets/site.js"></script></head>
+<script type="module" src="/bgime/assets/site.js?v=268d18a59f61d2177fc5799d36ca3ad8ff026552"></script></head>
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar"><a class="brand" href="/bgime/"><img src="/bgime/assets/goose.png" width="37" height="37" alt="" aria-hidden="true"><span>bgIME<small>开发者文档</small></span></a>
 <div class="header-actions"><button class="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span>搜索文档</span><kbd>Ctrl / ⌘ K</kbd></button>
@@ -20,12 +20,12 @@
 <p class="nav-group">学习与资源</p><a class="nav-link" href="/bgime/learning/">选词学习</a>
 <a class="nav-link active" href="/bgime/resources/" aria-current="page">词库与资源</a>
 <p class="nav-group">项目</p><a class="nav-link" href="/bgime/about/">版本与许可</a></nav>
-<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
-<main id="main" tabindex="-1"><div class="breadcrumb">bgIME / 学习与资源</div><article class="prose"><h1 id="词库与资源"><span id="词库与配套资源" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>词库与资源</h1><details class="mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录（折叠）"><a href="#%E6%B5%8B%E8%AF%95%E8%B5%84%E6%BA%90%E4%B8%8E%E6%AD%A3%E5%BC%8F%E8%B5%84%E6%BA%90">测试资源与正式资源</a><a href="#%E8%B5%84%E6%BA%90%E8%8E%B7%E5%8F%96%E4%B8%8E%E6%91%98%E8%A6%81">资源获取与摘要</a><a href="#%E8%B5%84%E6%BA%90%E7%BB%93%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E7%BB%91%E5%AE%9A">资源结构与身份绑定</a><a href="#%E8%B5%84%E6%BA%90%E6%A0%A1%E9%AA%8C%E4%B8%8E%E8%AF%BB%E5%8F%96">资源校验与读取</a><a href="#%E4%B8%AA%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E6%B4%BE%E7%94%9F%E7%B4%A2%E5%BC%95">个人状态与派生索引</a><a href="#draftor-%E8%AE%BE%E5%A4%87%E5%AE%89%E8%A3%85">Draftor 设备安装</a></nav></details>
-<p>Alpha 3 使用 format4 共享词库、独立方案索引及 format 301 通用学习位置索引。词库与验证材料为只读资源；个人计数与派生索引使用单独的可写状态文件。各文件按资源身份配对，不能仅凭后缀互换。</p>
+<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3.1<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
+<main id="main" tabindex="-1"><div class="breadcrumb">bgIME / 学习与资源</div><article class="prose"><h1 id="词库与资源"><span id="词库与配套资源" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>词库与资源</h1><details class="mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录（折叠）"><a href="#%E6%B5%8B%E8%AF%95%E8%B5%84%E6%BA%90%E4%B8%8E%E6%AD%A3%E5%BC%8F%E8%B5%84%E6%BA%90">测试资源与正式资源</a><a href="#%E8%B5%84%E6%BA%90%E8%8E%B7%E5%8F%96%E4%B8%8E%E6%91%98%E8%A6%81">资源获取与摘要</a><a href="#%E8%B5%84%E6%BA%90%E7%BB%93%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E7%BB%91%E5%AE%9A">资源结构与身份绑定</a><a href="#%E8%B5%84%E6%BA%90%E6%A0%A1%E9%AA%8C%E4%B8%8E%E8%AF%BB%E5%8F%96">资源校验与读取</a><a href="#%E4%B8%AA%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E6%B4%BE%E7%94%9F%E7%B4%A2%E5%BC%95">个人状态与派生索引</a><a href="#personal-directory">微雪版的用户词库与学习记录</a><a href="#draftor-%E8%AE%BE%E5%A4%87%E5%AE%89%E8%A3%85">Draftor 设备安装</a></nav></details>
+<p>Alpha 3.1 使用 format4 共享词库、独立方案索引及 format 301 通用学习位置索引。词库与验证材料为只读资源；个人计数与派生索引使用单独的可写状态文件。各文件按资源身份配对，不能仅凭后缀互换。</p>
 <h2 id="测试资源与正式资源"><span id="测试词库与正式词库" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>测试资源与正式资源</h2>
 <p>三个 Host 示例在构建时自动生成小型测试资源。Core 与组合示例使用已有 <code>small_fixture.cpp</code>，五笔示例使用独立的人工条目。它们使用隔离的命名空间，既不代表真实词库覆盖，也不应与用户个人记录混用。</p>
-<p>正式资源保存更多词条及实际方案编码。Alpha 3 沿用 format4 的共享词库和三种方案索引，并增加通用学习位置索引。正式资源需配套下载并核对身份。文件可获取不代表再分发许可已完备；构建材料与许可范围见后文。</p>
+<p>正式资源保存更多词条及实际方案编码。Alpha 3.1 沿用 format4 的共享词库和三种方案索引，并沿用 Alpha 3 的通用学习位置索引。正式资源需配套下载并核对身份。文件可获取不代表再分发许可已完备；构建材料与许可范围见后文。</p>
 <h2 id="资源获取与摘要"><span id="下载对应文件" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>资源获取与摘要</h2>
 <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <thead>
@@ -37,14 +37,14 @@
 </thead>
 <tbody>
 <tr>
-<td>Alpha 3 源码</td>
-<td><a href="https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3">发布页</a> 或快速开始中的固定标签</td>
+<td>Alpha 3.1 源码</td>
+<td><a href="https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1">发布页</a> 或快速开始中的固定标签</td>
 <td>引擎、产品集成、示例与生成工具</td>
 </tr>
 <tr>
 <td>format4 运行词库与既有正文字体</td>
 <td><a href="https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip">Alpha 2.1 Resources.zip</a></td>
-<td>Alpha 3 继续使用这套共享词库、方案索引和正文字体</td>
+<td>Alpha 3.1 继续使用这套共享词库、方案索引和正文字体</td>
 </tr>
 <tr>
 <td>Alpha 3 通用学习索引</td>
@@ -53,13 +53,13 @@
 </tr>
 <tr>
 <td>精确文件身份与 TF 相对路径</td>
-<td><a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/release/alpha3/TF_RESOURCES.json">TF_RESOURCES.json</a></td>
+<td><a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/release/alpha3.1/TF_RESOURCES.json">TF_RESOURCES.json</a></td>
 <td>按文件核对字节大小、SHA-256、角色和来源</td>
 </tr>
 <tr>
 <td>Alpha 3 下载包摘要</td>
 <td><a href="https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/SHA256SUMS">SHA256SUMS</a></td>
-<td>核对 Alpha 3 发布附件</td>
+<td>核对 Alpha 3 学习索引包</td>
 </tr>
 </tbody>
 </table></div>
@@ -71,7 +71,7 @@
 <p><a href="/bgime/quickstart/">Host 示例</a>不依赖这两个正式资源包。它们是 Draftor 的产品安装资源，不构成已完成独立授权与安装流程的通用 SDK；再分发前需核对<a href="/bgime/about/">许可与来源说明</a>。</p>
 </blockquote>
 <h2 id="资源结构与身份绑定"><span id="文件之间的关系" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>资源结构与身份绑定</h2>
-<p>Alpha 3 共享资源包 ID 为 <code>17304919664082782091</code>，词库格式为 <code>4</code>。在 Draftor TF 卡中，主要词库目录为 <code>HANIME/IME/B_SHORT_TEXT_20261018/</code>；独立宿主可配置其他路径，但必须保留资源之间的配对身份。</p>
+<p>Alpha 3.1 共享资源包 ID 为 <code>17304919664082782091</code>，词库格式为 <code>4</code>。在 Draftor TF 卡中，主要词库目录为 <code>HANIME/IME/B_SHORT_TEXT_20261018/</code>；独立宿主可配置其他路径，但必须保留资源之间的配对身份。</p>
 <div class="table-scroll" tabindex="0" role="region" aria-label="可横向滚动的表格"><table>
 <thead>
 <tr>
@@ -106,20 +106,25 @@
 </tr>
 </tbody>
 </table></div>
-<p>format4 目录中还有 <code>CANDIDATE_READY.json</code> 安装标记。完整安装应按清单逐项处理，不以这张表替代文件清单。原词库运行集的 14 个文件、正文字体、安装标记及两个学习索引文件都列在 Alpha 3 的 <code>TF_RESOURCES.json</code> 中。</p>
+<p>format4 目录中还有 <code>CANDIDATE_READY.json</code> 安装标记。完整安装应按清单逐项处理，不以这张表替代文件清单。原词库运行集的 14 个文件、正文字体、安装标记及两个学习索引文件都列在 Alpha 3.1 的 <code>TF_RESOURCES.json</code> 中。</p>
 <h2 id="资源校验与读取"><span id="校验与读取方式" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>资源校验与读取</h2>
 <p>小型示例走 <code>open()</code> 加 <code>advance_validation()</code> 的完整校验路径，并明确检查命名空间与包 ID。它不演示正式发布认证。</p>
 <p>产品使用固定的 <code>ResourceReleaseSpec</code>、<code>VerifiedResourceReader</code> 与验证页，对正式资源建立受约束的读取路径，再调用 <code>open_verified()</code>。更换资源时，需同步提供可信发行描述和配套验证材料。</p>
-<p>参考：<a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/core/include/hanime/verified_resource.hpp">verified_resource.hpp</a>、<a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/resource_release.cpp">产品固定资源身份</a>、<a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/tf_resources.cpp">产品资源加载</a>、<a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/tools/generate_learning_index.py">通用学习索引生成器</a>。重新生成历史混合词库或字体前，还需核对<a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/docs/RESOURCE_STATUS.md">资源来源与原始材料的缺口</a>；现有材料未覆盖全部资源的逐字节重建。</p>
+<p>参考：<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/verified_resource.hpp">verified_resource.hpp</a>、<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/resource_release.cpp">产品固定资源身份</a>、<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/tf_resources.cpp">产品资源加载</a>、<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/tools/generate_learning_index.py">通用学习索引生成器</a>。重新生成历史混合词库或字体前，还需核对<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/docs/RESOURCE_STATUS.md">资源来源与原始材料的缺口</a>；现有材料未覆盖全部资源的逐字节重建。</p>
 <h2 id="个人状态与派生索引"><span id="个人状态单独存放" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>个人状态与派生索引</h2>
 <p>个人学习计数由可写状态文件保存，不能写回正式词库。<code>a.hns</code>、<code>b.hns</code> 为状态文件，<code>a.hns.relations</code> 等为依赖个人记录及配对资源的派生索引。Alpha 3 的通用学习索引也不包含个人记录。为每个用户或独立环境规划状态路径，使用相同命名空间的统一计数所有者，并通过明确的打开、后台推进和关闭流程管理它。</p>
 <p>状态损坏、命名空间不兼容或存储不可用时，不应自动当作空文件覆盖。排序回退和保存失败的处理见<a href="/bgime/learning/">选词学习</a>。</p>
+<h2 id="personal-directory">微雪版的用户词库与学习记录</h2>
+<p>微雪版将学习记录和用户词库保存在 TF 卡的 <code>BGIME_L2_R1_STATE/</code> 下。<code>LOCAL.J01</code> 记录本机的收词、改词和移出操作。系统词库、字体和学习索引沿用 Alpha 3 的资源。</p>
+<p>卡上尚无新版个人数据时，草稿机会在首次启动时校验并继承兼容的 Alpha 3 学习记录。两版共用 <code>StateV3</code> 格式，按稳定词条键保留计数和清零结果。旧记录只读。卡上已有有效的新版记录时，以新版为准，两版互不同步。</p>
+<p><a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/user_lexicon.hpp">用户词库接口</a>　<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/extension/include/hanime_extension/extension.hpp">组合配置</a>　<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/core/include/hanime/composition_commit.hpp">提交配置</a>　<a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/l2_words.cpp">草稿机实现</a></p>
+<p><a href="https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/SHA256SUMS">微雪 Alpha 3.1 发行件摘要</a></p>
 <h2 id="draftor-设备安装"><span id="安装到草稿机" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>Draftor 设备安装</h2>
-<p>Draftor 设备安装使用<a href="/">安装网站</a>、<a href="/guide.html">操作指南</a>和<a href="/guide.html#tf">TF 资源步骤</a>。开发者文档描述引擎与接入约定，不替代设备安装或恢复流程。</p>
+<p>Draftor 设备安装使用<a href="/">安装网站</a>、<a href="/#upgrade">升级说明</a>和<a href="/#card-title">TF 资源步骤</a>。开发者文档描述引擎与接入约定，不替代设备安装或恢复流程。</p>
 </article>
 <nav class="page-turn" aria-label="章节翻页"><a href="/bgime/learning/"><small>← 上一篇</small>选词学习</a><a class="next" href="/bgime/about/"><small>下一篇 →</small>版本与许可</a></nav>
-<footer class="article-footer">本文档适用于 Draftor Alpha 3 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/f18939f8880e2278c231739d553fbf983c19e0f6">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
-<aside class="toc"><nav aria-label="本页目录"><p>本页内容</p><a href="#%E6%B5%8B%E8%AF%95%E8%B5%84%E6%BA%90%E4%B8%8E%E6%AD%A3%E5%BC%8F%E8%B5%84%E6%BA%90">测试资源与正式资源</a><a href="#%E8%B5%84%E6%BA%90%E8%8E%B7%E5%8F%96%E4%B8%8E%E6%91%98%E8%A6%81">资源获取与摘要</a><a href="#%E8%B5%84%E6%BA%90%E7%BB%93%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E7%BB%91%E5%AE%9A">资源结构与身份绑定</a><a href="#%E8%B5%84%E6%BA%90%E6%A0%A1%E9%AA%8C%E4%B8%8E%E8%AF%BB%E5%8F%96">资源校验与读取</a><a href="#%E4%B8%AA%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E6%B4%BE%E7%94%9F%E7%B4%A2%E5%BC%95">个人状态与派生索引</a><a href="#draftor-%E8%AE%BE%E5%A4%87%E5%AE%89%E8%A3%85">Draftor 设备安装</a></nav></aside></div>
+<footer class="article-footer">本文档适用于 Draftor Alpha 3.1 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/268d18a59f61d2177fc5799d36ca3ad8ff026552">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
+<aside class="toc"><nav aria-label="本页目录"><p>本页内容</p><a href="#%E6%B5%8B%E8%AF%95%E8%B5%84%E6%BA%90%E4%B8%8E%E6%AD%A3%E5%BC%8F%E8%B5%84%E6%BA%90">测试资源与正式资源</a><a href="#%E8%B5%84%E6%BA%90%E8%8E%B7%E5%8F%96%E4%B8%8E%E6%91%98%E8%A6%81">资源获取与摘要</a><a href="#%E8%B5%84%E6%BA%90%E7%BB%93%E6%9E%84%E4%B8%8E%E8%BA%AB%E4%BB%BD%E7%BB%91%E5%AE%9A">资源结构与身份绑定</a><a href="#%E8%B5%84%E6%BA%90%E6%A0%A1%E9%AA%8C%E4%B8%8E%E8%AF%BB%E5%8F%96">资源校验与读取</a><a href="#%E4%B8%AA%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E6%B4%BE%E7%94%9F%E7%B4%A2%E5%BC%95">个人状态与派生索引</a><a href="#personal-directory">微雪版的用户词库与学习记录</a><a href="#draftor-%E8%AE%BE%E5%A4%87%E5%AE%89%E8%A3%85">Draftor 设备安装</a></nav></aside></div>
 <dialog class="search-dialog" aria-labelledby="search-title"><div class="search-top"><label id="search-title" for="search-input">搜索 bgIME 文档</label><button type="button" class="search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div>
 <input id="search-input" type="search" placeholder="输入关键词或接口名，例如：学习、confirm" autocomplete="off" spellcheck="false" aria-controls="search-results">
 <p id="search-status" role="status" aria-live="polite">支持中文与接口名。多个关键词用空格分隔。</p><ol id="search-results"></ol></dialog>

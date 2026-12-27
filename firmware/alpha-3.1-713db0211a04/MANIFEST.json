@@ -1,0 +1,56 @@
+{
+  "tag": "v0.1.0-alpha.3.1",
+  "repository": "https://github.com/Ohhellboy/Draftor",
+  "release_url": "https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1",
+  "release_commit": "268d18a59f61d2177fc5799d36ca3ad8ff026552",
+  "tag_object": "669f0c949950659a3de9766620e24807d54da899",
+  "product_commit": "7f071f805ec8df877710cc7cca8a8a5599e479fe",
+  "target": "WAVESHARE_RLCD42",
+  "controller": "ST7305",
+  "rotation": 180,
+  "power_l1": true,
+  "app": {
+    "offset": 65536,
+    "bytes": 4167920,
+    "sha256": "713db0211a04af75df5415e14749876eb6e2d374704d348775a11a5bb95958c3"
+  },
+  "app_partition_bytes": 4194304,
+  "free_app_bytes": 26384,
+  "qualification": "https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/ALPHA3_1_VALIDATION.md",
+  "tf_manifest": "https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/release/alpha3.1/TF_RESOURCES.json",
+  "external_inputs": {
+    "runtime": {
+      "name": "Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "bytes": 60546074,
+      "sha256": "460096846036bd01c941bc07ab98e6db4e130a247563e44fa3cb01d12a9c6636"
+    },
+    "learning_index": {
+      "name": "Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "bytes": 1831828,
+      "sha256": "05da4128d132c0673ae28bf9a1f35d3997a017cd1995d51d38051dc15f55c3eb"
+    },
+    "build": {
+      "name": "Draftor_v0.1.0-alpha.2.1_BuildInputs.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_BuildInputs.zip",
+      "bytes": 470993697,
+      "sha256": "666edd63bcda953c71754e858526743d2f709cb0c784c65fc9a7071b4f9bf49e"
+    }
+  },
+  "assets": [
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Firmware.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Firmware.zip",
+      "bytes": 3055386,
+      "sha256": "34e6098fffe3dd79a5aba34af3bb4cb24a70345a836af02cfdaf4dd7652fd6a6"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Source.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3.1/Draftor_v0.1.0-alpha.3.1_WAVESHARE_RLCD42_Source.zip",
+      "bytes": 8335906,
+      "sha256": "1654e9c74094ad0a6005b6096e02e63de8d0f817d2694af9789626af2dbeb06d"
+    }
+  ],
+  "checksum_file": "SHA256SUMS"
+}

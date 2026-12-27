@@ -3,7 +3,7 @@
 <title>Wubi（五笔86） · bgIME 开发者文档</title><meta name="description" content="五笔编码规则、DirectQueryBinding 生命周期、候选输出与提交请求。">
 <meta name="theme-color" content="#f7f5ef"><link rel="canonical" href="https://draftor.tcssn.org/bgime/api/wubi/">
 <link rel="icon" href="/bgime/assets/favicon.png" type="image/png" sizes="64x64"><link rel="stylesheet" href="/bgime/assets/site.css">
-<script type="module" src="/bgime/assets/site.js"></script></head>
+<script type="module" src="/bgime/assets/site.js?v=268d18a59f61d2177fc5799d36ca3ad8ff026552"></script></head>
 <body><a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar"><a class="brand" href="/bgime/"><img src="/bgime/assets/goose.png" width="37" height="37" alt="" aria-hidden="true"><span>bgIME<small>开发者文档</small></span></a>
 <div class="header-actions"><button class="search-trigger" type="button" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"><span>搜索文档</span><kbd>Ctrl / ⌘ K</kbd></button>
@@ -20,9 +20,9 @@
 <p class="nav-group">学习与资源</p><a class="nav-link" href="/bgime/learning/">选词学习</a>
 <a class="nav-link" href="/bgime/resources/">词库与资源</a>
 <p class="nav-group">项目</p><a class="nav-link" href="/bgime/about/">版本与许可</a></nav>
-<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
+<div class="version-note"><span class="status-dot"></span> 适用于 Draftor Alpha 3.1<br><a href="/bgime/about/">版本与源码依据 <span aria-hidden="true">↗</span></a></div></aside>
 <main id="main" tabindex="-1"><div class="breadcrumb">bgIME / API 参考</div><article class="prose"><h1 id="wubi-五笔86"><span id="五笔接口" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>Wubi（五笔86）</h1><details class="mobile-toc"><summary>本页目录</summary><nav aria-label="本页目录（折叠）"><a href="#%E7%BC%96%E7%A0%81%E8%A7%84%E5%88%99%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F">编码规则与生命周期</a><a href="#%E7%BB%91%E5%AE%9A%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E6%BF%80%E6%B4%BB">绑定初始化与激活</a><a href="#%E7%BC%96%E7%A0%81%E7%BC%96%E8%BE%91%E4%B8%8E%E8%B0%83%E5%BA%A6">编码编辑与调度</a><a href="#%E5%80%99%E9%80%89%E5%91%88%E7%8E%B0-%E7%BF%BB%E9%A1%B5%E4%B8%8E%E9%80%89%E6%8B%A9">候选呈现、翻页与选择</a><a href="#%E6%BB%A1%E7%A0%81%E5%94%AF%E4%B8%80%E5%80%99%E9%80%89%E8%AF%B7%E6%B1%82">满码唯一候选请求</a><a href="#%E7%9B%B4%E6%8E%A5%E6%9F%A5%E8%AF%A2%E4%B8%8E%E6%8F%90%E4%BA%A4%E7%A4%BA%E4%BE%8B">直接查询与提交示例</a><a href="#%E5%AD%A6%E4%B9%A0%E6%8E%A5%E5%85%A5%E8%8C%83%E5%9B%B4">学习接入范围</a></nav></details>
-<p>Wubi 通过 <code>Wubi86Decoder</code> 维护编码，通过 <code>DirectQueryBinding</code> 将编码计划绑定至 Core 候选会话。候选取字、翻页、显示和最终文字提交仍使用 Core。头文件见 <a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/dependencies/wubi/include/hanime_wubi/wubi.hpp">wubi.hpp</a>，运行方法见<a href="/bgime/schemes/">五笔示例</a>。</p>
+<p>Wubi 通过 <code>Wubi86Decoder</code> 维护编码，通过 <code>DirectQueryBinding</code> 将编码计划绑定至 Core 候选会话。候选取字、翻页、显示和最终文字提交仍使用 Core。头文件见 <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/dependencies/wubi/include/hanime_wubi/wubi.hpp">wubi.hpp</a>，运行方法见<a href="/bgime/schemes/">五笔示例</a>。</p>
 <p>包含 <code>&lt;hanime_wubi/wubi.hpp&gt;</code>。五笔类型位于 <code>hanime::wubi</code>，Core 会话、状态和句柄位于 <code>hanime</code>。本页介绍直接查询路径；使用组合对象的五笔接入见<a href="/bgime/schemes/#%E4%BA%94%E7%AC%94%E6%8E%A5%E5%85%A5%E8%B7%AF%E5%BE%84">DirectQueryBinding 与 DirectExact 的比较</a>。</p>
 <h2 id="编码规则与生命周期">编码规则与生命周期</h2>
 <p><code>wubi86_profile</code> 的方案名为 <code>wubi86</code>，字母表为 <code>a</code>–<code>y</code>，普通编码上限为四码，并启用满码唯一候选的提交请求。使用其他五笔配置时，需要核对其字母表、编码长度和提交规则。</p>
@@ -94,7 +94,7 @@
 <h2 id="满码唯一候选请求">满码唯一候选请求</h2>
 <p><code>Step::request == CommitReason::AutoUniqueFullCode</code> 表示待宿主确认的提交请求。当前首屏必须满足满码、只有一个候选、没有更多候选、排序仍有效且输出文字有效等条件。多个映射路径若指向同一词条身份，不会因此变成多个候选。</p>
 <p>收到请求时，使用当次 <code>Step::selection</code> 和 <code>code_revision</code> 关联当前输入。由应用决定是否允许提交，允许后再调用 <code>confirm(selection, CommitReason::AutoUniqueFullCode)</code>。请求本身不会调用文本接收器。</p>
-<p>Draftor 在这些条件之外，还会检查自动提交资源、显示窗口、当前输入事件和编辑目标。完整的产品处理见 <a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/wubi_product.cpp">wubi_product.cpp</a> 和 <a href="https://github.com/Ohhellboy/Draftor/blob/f18939f8880e2278c231739d553fbf983c19e0f6/integration/product/src/device_ime.cpp">device_ime.cpp</a>。</p>
+<p>Draftor 在这些条件之外，还会检查自动提交资源、显示窗口、当前输入事件和编辑目标。完整的产品处理见 <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/wubi_product.cpp">wubi_product.cpp</a> 和 <a href="https://github.com/Ohhellboy/Draftor/blob/268d18a59f61d2177fc5799d36ca3ad8ff026552/integration/product/src/device_ime.cpp">device_ime.cpp</a>。</p>
 <h2 id="直接查询与提交示例"><span id="按键-显示和确认的调用示例" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>直接查询与提交示例</h2>
 <p>沿用 <code>host_wubi86</code> 的 <code>Resources</code>、<code>NoLearning</code> 和 <code>DemoDocument</code>：资源已经完整校验，<code>NoLearning</code> 提供固定计数所有者与命名空间，但不读取或记录个人次数。按顺序创建 <code>Wubi86Decoder</code>、<code>CandidateSession(index, shared, counts, sink, {4, 2, 1, 64, 64, 4})</code> 和 <code>DirectQueryBinding(decoder, session, index, shared, 1)</code>。完成会话文字准入、设置输出后，检查 <code>binding.activate() == SessionStatus::Ready</code>。绑定先销毁，随后才是会话、解码器及其他所有者。</p>
 <pre><span class="code-label">cpp</span><code class="language-cpp"><span class="hljs-meta">#<span class="hljs-keyword">include</span> <span class="hljs-string">&lt;hanime_wubi/wubi.hpp&gt;</span></span>
@@ -161,10 +161,10 @@
 <p>查询与提交中的循环是 CLI 示例的等待方式。界面程序应将每个 <code>binding.tick()</code> 安排到事件循环，保留本次查询状态；不要同时再调用 <code>session.tick()</code> 驱动同一个会话。达到宿主步数上限不会自动取消引擎工作。可对照<a href="/bgime/schemes/#%E4%BA%94%E7%AC%9486">真实运行输出</a>，观察请求出现前后 <code>sink_calls</code> 的变化。</p>
 <h2 id="学习接入范围"><span id="学习范围" data-legacy-anchor style="display:block;scroll-margin-top:var(--anchor-offset)" aria-hidden="true"></span>学习接入范围</h2>
 <p>绑定只把提交和学习通知委托给 Core，不拥有第二份个人计数。<code>host_wubi86</code> 明确使用基础排序和禁用的学习通知源，没有个人状态文件。</p>
-<p>Alpha 3 产品的五笔共享学习走 Draftor 的组合与选词资格路径。接入这套学习行为时，除计数源外还需要处理选词资格和共享状态的生命周期，详见<a href="/bgime/learning/">选词学习</a>。</p>
+<p>Alpha 3.1 产品的五笔共享学习走 Draftor 的组合与选词资格路径。接入这套学习行为时，除计数源外还需要处理选词资格和共享状态的生命周期，详见<a href="/bgime/learning/">选词学习</a>。</p>
 </article>
 <nav class="page-turn" aria-label="章节翻页"><a href="/bgime/api/composition/"><small>← 上一篇</small>Composition / Submission</a><a class="next" href="/bgime/learning/"><small>下一篇 →</small>选词学习</a></nav>
-<footer class="article-footer">本文档适用于 Draftor Alpha 3 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/f18939f8880e2278c231739d553fbf983c19e0f6">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
+<footer class="article-footer">本文档适用于 Draftor Alpha 3.1 中使用的 bgIME。<br><a href="https://github.com/Ohhellboy/Draftor/tree/268d18a59f61d2177fc5799d36ca3ad8ff026552">查看对应源码</a><span>·</span><a href="https://github.com/Ohhellboy/Draftor/issues">反馈文档问题</a><span>·</span><a href="/guide.html">草稿机操作指南</a></footer></main>
 <aside class="toc"><nav aria-label="本页目录"><p>本页内容</p><a href="#%E7%BC%96%E7%A0%81%E8%A7%84%E5%88%99%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F">编码规则与生命周期</a><a href="#%E7%BB%91%E5%AE%9A%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E6%BF%80%E6%B4%BB">绑定初始化与激活</a><a href="#%E7%BC%96%E7%A0%81%E7%BC%96%E8%BE%91%E4%B8%8E%E8%B0%83%E5%BA%A6">编码编辑与调度</a><a href="#%E5%80%99%E9%80%89%E5%91%88%E7%8E%B0-%E7%BF%BB%E9%A1%B5%E4%B8%8E%E9%80%89%E6%8B%A9">候选呈现、翻页与选择</a><a href="#%E6%BB%A1%E7%A0%81%E5%94%AF%E4%B8%80%E5%80%99%E9%80%89%E8%AF%B7%E6%B1%82">满码唯一候选请求</a><a href="#%E7%9B%B4%E6%8E%A5%E6%9F%A5%E8%AF%A2%E4%B8%8E%E6%8F%90%E4%BA%A4%E7%A4%BA%E4%BE%8B">直接查询与提交示例</a><a href="#%E5%AD%A6%E4%B9%A0%E6%8E%A5%E5%85%A5%E8%8C%83%E5%9B%B4">学习接入范围</a></nav></aside></div>
 <dialog class="search-dialog" aria-labelledby="search-title"><div class="search-top"><label id="search-title" for="search-input">搜索 bgIME 文档</label><button type="button" class="search-close" aria-label="关闭搜索">关闭 <kbd>Esc</kbd></button></div>
 <input id="search-input" type="search" placeholder="输入关键词或接口名，例如：学习、confirm" autocomplete="off" spellcheck="false" aria-controls="search-results">

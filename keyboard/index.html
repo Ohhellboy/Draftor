@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>按键速查 · 草稿机</title>
+  <link rel="stylesheet" href="/assets/install-31.css">
+</head>
+<body><header><a href="/">草稿机 <span>Draftor</span></a><span class="candidate">微雪 · Alpha 3.1</span></header><main><article class="installation reference"><p class="trail"><a href="/">返回安装页</a>　<a href="/#upgrade">从 Alpha 3 升级</a>　<a href="/card/">只换卡</a></p><h1>草稿机键盘操作速查 · 微雪 Alpha 3 与 Alpha 3.1</h1>
+<p><strong>简体中文</strong> · <a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/KEYBOARD.md">English</a></p>
+<p><code>+</code> 表示同时按，箭头连接的两步先后按，例如 <code>F9</code> → <code>E</code>。部分键盘要按住 <code>Fn</code> 才能发送功能键。<code>Ctrl</code> 与 <code>Cmd</code> 同时列出时可任选一种。</p>
+<p><a href="#by-key">按键反查</a> · <a href="#versions">升级前后先看这里</a> · <a href="#body">正文编辑与移动</a> · <a href="#ime">中文组字与候选</a> · <a href="#punct">中文正文标点</a> · <a href="#files">文档列表、回收站与帮助</a> · <a href="#fields">改名与文内查找</a> · <a href="#words">用户造词与我的词库</a> · <a href="#restore">保存与恢复提示</a> · <a href="#transfer">USB 与本地 Wi-Fi</a></p>
+<p><a id="versions"></a></p>
+<h2>升级前后先看这里</h2>
+<p>Alpha 3.1 结束输入和传输后，回到正文，等底栏完整显示「已保存」即可关机。自动保存也适用。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alpha 3 · 正文</td>
+<td><code>F6</code>、<code>Ctrl+S</code>、<code>Cmd+S</code></td>
+<td>保存当前文稿。学习开启时，另用下一行的按键完成学习记录保存。</td>
+</tr>
+<tr>
+<td>Alpha 3 · 学习开启</td>
+<td><code>Ctrl+F6</code></td>
+<td>结束输入和传输后按一次，保存并暂停学习。出现 <code>Saved; safe power off</code> 即可关机。</td>
+</tr>
+<tr>
+<td>Alpha 3 · 学习已暂停</td>
+<td><code>Ctrl+F6</code></td>
+<td>恢复学习。准备关机时无需再按。</td>
+</tr>
+<tr>
+<td>Alpha 3.1 · 正文</td>
+<td><code>F6</code>、<code>Ctrl+S</code>、<code>Cmd+S</code></td>
+<td>手动保存正文和位置，处理待写入记录。保存不改变学习开关。</td>
+</tr>
+<tr>
+<td>Alpha 3.1 · 正文</td>
+<td><code>Ctrl+F6</code></td>
+<td>暂停或恢复学习，不发起手动保存。</td>
+</tr>
+<tr>
+<td>Alpha 3.1 · 正文</td>
+<td><code>Ctrl+J</code>、<code>Ctrl+Shift+J</code></td>
+<td>全拼或小鹤双拼收词／管理词库。</td>
+</tr>
+<tr>
+<td>两版 · 正文</td>
+<td><code>F7</code>、<code>F8</code></td>
+<td><code>F7</code> 查看手动稿。有保护稿时，<code>F8</code> 可找回该稿。</td>
+</tr>
+<tr>
+<td>Alpha 3.1 · 手动稿确认页</td>
+<td><code>Tab</code></td>
+<td>有较早手动稿时，在两份手动稿之间切换。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="body"></a></p>
+<h2>正文编辑与移动</h2>
+<p>两版正文，未组字。<code>Page Up</code> 和 <code>Page Down</code> 没有绑定正文翻页。文件列表翻页用左右键。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正文</td>
+<td><code>←</code>、<code>→</code>、<code>↑</code>、<code>↓</code></td>
+<td>按排版方向移动光标。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Shift+方向键</code></td>
+<td>扩展或缩小文字选区。</td>
+</tr>
+<tr>
+<td>有选区</td>
+<td><code>Esc</code></td>
+<td>取消选区，保留文字。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Home</code>、<code>End</code></td>
+<td>到当前逻辑行首／行尾。自动折行不改变边界。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Shift+Home</code>、<code>Shift+End</code></td>
+<td>从当前位置选到逻辑行首／行尾。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+Home</code>、<code>Ctrl+End</code></td>
+<td>到文稿开头／结尾。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+Alt+↑</code>、<code>Ctrl+Alt+↓</code></td>
+<td>到文稿开头／结尾。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Backspace</code></td>
+<td>删除光标前的字符。有选区时删除选中文字。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Delete</code></td>
+<td>删除光标后的字符。有选区时删除选中文字。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Enter</code>、<code>Tab</code>、<code>空格</code></td>
+<td>分别插入换行、制表符、空格。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+A</code>、<code>Cmd+A</code></td>
+<td>全选文稿。</td>
+</tr>
+<tr>
+<td>有选区</td>
+<td><code>Ctrl+C</code>、<code>Cmd+C</code></td>
+<td>复制选中文字。</td>
+</tr>
+<tr>
+<td>有选区</td>
+<td><code>Ctrl+X</code>、<code>Cmd+X</code></td>
+<td>剪切选中文字。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+V</code>、<code>Cmd+V</code></td>
+<td>粘贴，替换选区。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+Z</code>、<code>Cmd+Z</code></td>
+<td>撤销。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+Shift+Z</code>、<code>Cmd+Shift+Z</code>、<code>Ctrl+Y</code></td>
+<td>重做。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+N</code>、<code>Cmd+N</code></td>
+<td>新建文稿。若有保留提示，先选择如何处理当前稿。</td>
+</tr>
+<tr>
+<td>无当前稿</td>
+<td><code>N</code></td>
+<td>新建文稿。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>F2</code>、<code>Ctrl+O</code>、<code>Cmd+O</code></td>
+<td>打开文档列表。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>F3</code></td>
+<td>打开统计。再按一次或按 <code>Esc</code> 关闭。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>F4</code></td>
+<td>切换横排和竖排。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="ime"></a></p>
+<h2>中文组字与候选</h2>
+<p>两版通用。按当前高亮行或列显示的编号选词。输入编码时，方向键和删除键优先处理组字。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>未组字</td>
+<td><code>Caps Lock</code></td>
+<td>切换中文与英文直接输入。</td>
+</tr>
+<tr>
+<td>中文输入</td>
+<td><code>Ctrl+空格</code>、<code>Cmd+空格</code></td>
+<td>切换全拼、小鹤双拼、五笔86。先结束当前组字。</td>
+</tr>
+<tr>
+<td>中文输入</td>
+<td><code>A–Z</code></td>
+<td>按输入方案键入编码。</td>
+</tr>
+<tr>
+<td>候选已显示</td>
+<td><code>1–7</code></td>
+<td>按当前组显示的编号选词。查找框最多 6 项。</td>
+</tr>
+<tr>
+<td>候选已显示</td>
+<td><code>空格</code>、<code>Enter</code></td>
+<td>选当前候选。还有未选部分时继续组字。</td>
+</tr>
+<tr>
+<td>横排 · 初始候选</td>
+<td><code>←</code></td>
+<td>进入编码编辑。</td>
+</tr>
+<tr>
+<td>横排 · 浏览候选</td>
+<td><code>←</code>、<code>→</code></td>
+<td>选择上一项／下一项。</td>
+</tr>
+<tr>
+<td>横排 · 浏览候选</td>
+<td><code>↑</code>、<code>↓</code></td>
+<td>移到上一行／下一行。</td>
+</tr>
+<tr>
+<td>横排 · 候选</td>
+<td>逗号 <code>,</code> 或 <code>-</code></td>
+<td>上一组。</td>
+</tr>
+<tr>
+<td>横排 · 候选</td>
+<td>句号键 <code>.</code> 或 <code>=</code></td>
+<td>下一组。</td>
+</tr>
+<tr>
+<td>竖排 · 初始候选</td>
+<td><code>↑</code></td>
+<td>进入编码编辑。</td>
+</tr>
+<tr>
+<td>竖排 · 浏览候选</td>
+<td><code>↑</code>、<code>↓</code></td>
+<td>在列内选上一项／下一项。</td>
+</tr>
+<tr>
+<td>竖排 · 候选</td>
+<td><code>←</code></td>
+<td>展开候选，展开后到下一列。</td>
+</tr>
+<tr>
+<td>竖排 · 候选</td>
+<td>逗号 <code>,</code> 或 <code>-</code></td>
+<td>下一列。</td>
+</tr>
+<tr>
+<td>竖排 · 候选</td>
+<td>句号键 <code>.</code> 或 <code>=</code></td>
+<td>上一列。</td>
+</tr>
+<tr>
+<td>横排 · 编辑编码</td>
+<td><code>←</code>、<code>→</code>、<code>↓</code></td>
+<td>左右移动，按下键载入所指范围的候选。</td>
+</tr>
+<tr>
+<td>竖排 · 编辑编码</td>
+<td><code>↑</code>、<code>↓</code>、<code>←</code></td>
+<td>上下移动，按左键载入所指范围的候选。</td>
+</tr>
+<tr>
+<td>普通组字</td>
+<td><code>Backspace</code></td>
+<td>删除末尾编码。</td>
+</tr>
+<tr>
+<td>编辑编码</td>
+<td><code>Backspace</code>、<code>Delete</code></td>
+<td>删除编码光标前／后的字符。</td>
+</tr>
+<tr>
+<td>编辑编码</td>
+<td><code>空格</code>、<code>可见编号</code></td>
+<td>按空格选当前项，或按编号选词。编码编辑时 <code>Enter</code> 不负责提交。</td>
+</tr>
+<tr>
+<td>正文组字</td>
+<td><code>Esc</code></td>
+<td>逐步返回编码或取消组字，未提交的字母可能暂时保留。</td>
+</tr>
+<tr>
+<td>提交未生效</td>
+<td><code>空格</code>、<code>Esc</code></td>
+<td>仅在提示可重试时，空格重试，<code>Esc</code> 返回编辑。结果待确认时避免重复提交。</td>
+</tr>
+<tr>
+<td>正文 · 学习开启</td>
+<td><code>Ctrl+1</code> 至 <code>Ctrl+7</code></td>
+<td>按可见编号清除对应词条的共享学习记录。词条保留。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="punct"></a></p>
+<h2>中文正文标点</h2>
+<p>两版中文正文，未组字。按物理键位列出。指定引号方向须用左 <code>Alt</code>。改名框和查找框不套用这张标点表。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基本标点</td>
+<td><code>,</code>、<code>.</code>、<code>;</code>、<code>Shift+;</code></td>
+<td>依次输入 ， 。 ； ：</td>
+</tr>
+<tr>
+<td>句末标点</td>
+<td><code>Shift+1</code>、<code>Shift+/</code></td>
+<td>依次输入 ！ ？</td>
+</tr>
+<tr>
+<td>顿号</td>
+<td><code>\</code> 或英式 <code>#</code> 键位</td>
+<td>输入 、</td>
+</tr>
+<tr>
+<td>括号</td>
+<td><code>Shift+9</code>、<code>Shift+0</code></td>
+<td>输入 （ ）</td>
+</tr>
+<tr>
+<td>方括号</td>
+<td><code>[</code>、<code>]</code></td>
+<td>输入 【 】</td>
+</tr>
+<tr>
+<td>直角引号</td>
+<td><code>Shift+[</code>、<code>Shift+]</code></td>
+<td>输入 「 」</td>
+</tr>
+<tr>
+<td>书名号</td>
+<td><code>Shift+,</code>、<code>Shift+.</code></td>
+<td>输入 《 》</td>
+</tr>
+<tr>
+<td>省略号、破折号</td>
+<td><code>Shift+6</code>、<code>Shift+-</code></td>
+<td>分别输入 …… 和 ——</td>
+</tr>
+<tr>
+<td>自动配对方向</td>
+<td><code>'</code>、<code>Shift+'</code></td>
+<td>按光标前相应引号的个数判断，依次为单引号或双引号。</td>
+</tr>
+<tr>
+<td>指定双引号</td>
+<td><code>左 Alt+[</code>、<code>左 Alt+]</code></td>
+<td>输入 “ ”</td>
+</tr>
+<tr>
+<td>指定单引号</td>
+<td><code>左 Alt+Shift+[</code>、<code>左 Alt+Shift+]</code></td>
+<td>输入 ‘ ’</td>
+</tr>
+<tr>
+<td>双直角引号</td>
+<td><code>左 Alt+Shift+,</code>、<code>左 Alt+Shift+.</code></td>
+<td>输入 『 』</td>
+</tr>
+</tbody>
+</table>
+<p><a id="files"></a></p>
+<h2>文档列表、回收站与帮助</h2>
+<p>两版通用。改名、移入回收站和打开作用于选中项。读取保存版和导出作用于当前打开的文稿。需要保存时先返回正文。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>列表或回收站</td>
+<td><code>↑</code>、<code>↓</code></td>
+<td>选择上／下一篇。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>←</code>、<code>→</code></td>
+<td>上一页／下一页。</td>
+</tr>
+<tr>
+<td>文档列表</td>
+<td><code>Enter</code></td>
+<td>打开选中文稿。</td>
+</tr>
+<tr>
+<td>文档列表</td>
+<td><code>N</code></td>
+<td>新建文稿。</td>
+</tr>
+<tr>
+<td>文档列表</td>
+<td><code>R</code></td>
+<td>为选中文稿改名。</td>
+</tr>
+<tr>
+<td>文档列表</td>
+<td><code>D</code>、<code>Delete</code></td>
+<td>请求移入回收站。<code>Enter</code> 确认，<code>Esc</code> 取消。</td>
+</tr>
+<tr>
+<td>文档列表</td>
+<td><code>T</code></td>
+<td>进入回收站。</td>
+</tr>
+<tr>
+<td>回收站</td>
+<td><code>Enter</code></td>
+<td>把选中文稿移回列表，保持关闭。</td>
+</tr>
+<tr>
+<td>回收站</td>
+<td><code>T</code>、<code>Esc</code></td>
+<td>返回文档列表。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>Ctrl+O</code>、<code>Cmd+O</code></td>
+<td>回到普通文档列表。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>L</code></td>
+<td>请求读取当前打开文稿的最近保存版。核对后再确认。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>F7</code>、<code>F8</code></td>
+<td>请求当前稿的手动稿／保护稿。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>U</code>、<code>I</code>、<code>W</code></td>
+<td>分别导出当前稿、导入 TXT、打开 Wi-Fi。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>F9</code>、<code>F10</code></td>
+<td>分别打开 USB 菜单、Wi-Fi 页面。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>F4</code></td>
+<td>切换正文横竖排。</td>
+</tr>
+<tr>
+<td>列表或回收站</td>
+<td><code>F1</code>、<code>Ctrl+/</code>、<code>Cmd+/</code></td>
+<td>打开本界面的快捷键帮助。</td>
+</tr>
+<tr>
+<td>帮助页</td>
+<td><code>←</code>、<code>→</code>、<code>Esc</code></td>
+<td>左右翻页，<code>Esc</code> 关闭帮助。</td>
+</tr>
+<tr>
+<td>文档列表</td>
+<td><code>Esc</code>、<code>F2</code></td>
+<td>返回写作。</td>
+</tr>
+<tr>
+<td>回收站</td>
+<td><code>F2</code></td>
+<td>关闭文档列表。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="fields"></a></p>
+<h2>改名与文内查找</h2>
+<p>两版通用。先看光标在哪个输入框，再看是否正在组字。字母不会触发文档列表的命令。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>改名框</td>
+<td><code>←</code>、<code>→</code>、<code>Home</code>、<code>End</code></td>
+<td>前后移动，或到文件名开头／结尾。</td>
+</tr>
+<tr>
+<td>改名框</td>
+<td><code>Shift+←</code>、<code>Shift+→</code>、<code>Shift+Home</code>、<code>Shift+End</code></td>
+<td>扩展或缩小文件名选区。</td>
+</tr>
+<tr>
+<td>改名框</td>
+<td><code>Ctrl+A</code>、<code>Cmd+A</code></td>
+<td>全选文件名。</td>
+</tr>
+<tr>
+<td>改名框</td>
+<td><code>Backspace</code>、<code>Delete</code></td>
+<td>分别向前、向后删除。有选区则删除选区。</td>
+</tr>
+<tr>
+<td>改名框</td>
+<td><code>R</code>、<code>D</code>、<code>N</code>、<code>T</code></td>
+<td>按当前输入方式输入文字或编码。</td>
+</tr>
+<tr>
+<td>改名框</td>
+<td><code>Enter</code></td>
+<td>有组字时先选词。组字完成后再按一次，确认整个文件名。</td>
+</tr>
+<tr>
+<td>改名框</td>
+<td><code>Esc</code></td>
+<td>取消整个改名操作，保留原文件名。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>Ctrl+F</code>、<code>Cmd+F</code></td>
+<td>结束组字后打开查找。</td>
+</tr>
+<tr>
+<td>查找框 · 横排</td>
+<td><code>←</code>、<code>→</code></td>
+<td>移动查询光标，按住 <code>Shift</code> 同时选择。</td>
+</tr>
+<tr>
+<td>查找框 · 竖排</td>
+<td><code>↑</code>、<code>↓</code></td>
+<td>移动查询光标，按住 <code>Shift</code> 同时选择。</td>
+</tr>
+<tr>
+<td>查找框</td>
+<td><code>Home</code>、<code>End</code></td>
+<td>到查询开头／结尾，按住 <code>Shift</code> 扩选。</td>
+</tr>
+<tr>
+<td>查找框</td>
+<td><code>Ctrl+A</code>、<code>Cmd+A</code></td>
+<td>全选查询文字。</td>
+</tr>
+<tr>
+<td>查找框</td>
+<td><code>Backspace</code>、<code>Delete</code></td>
+<td>删除前／后一个字符或选区。</td>
+</tr>
+<tr>
+<td>查找框</td>
+<td><code>Enter</code>、<code>Shift+Enter</code></td>
+<td>组字结束后查下一处／上一处。越过边界后回绕。</td>
+</tr>
+<tr>
+<td>查找框</td>
+<td><code>Ctrl+I</code></td>
+<td>切换英文大小写匹配。</td>
+</tr>
+<tr>
+<td>查找框</td>
+<td><code>Esc</code>、<code>Ctrl+F</code>、<code>Cmd+F</code></td>
+<td>有未完成组字时先取消组字。没有组字时关闭查找。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="words"></a></p>
+<h2>用户造词与我的词库</h2>
+<p>仅微雪 Alpha 3.1 的正文全拼和小鹤双拼。按 <code>Ctrl+编号</code> 只清除学习记录。移出整个词前另有确认页。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>刚连续输入汉字</td>
+<td><code>Ctrl+J</code></td>
+<td>不移动光标，取最后两字，打开「收入本机」。</td>
+</tr>
+<tr>
+<td>立即收录</td>
+<td><code>2–8</code></td>
+<td>更改从末尾取用的字数，不能超过连续输入的字数。</td>
+</tr>
+<tr>
+<td>已有选区</td>
+<td><code>Ctrl+J</code></td>
+<td>取选中的 2 至 8 个连续汉字。先用 <code>Shift+方向键</code> 选好。</td>
+</tr>
+<tr>
+<td>核对读音</td>
+<td><code>←</code>、<code>↑</code></td>
+<td>移到上一字。</td>
+</tr>
+<tr>
+<td>核对读音</td>
+<td><code>→</code>、<code>↓</code>、<code>空格</code>、<code>Tab</code></td>
+<td>移到下一字。</td>
+</tr>
+<tr>
+<td>核对读音</td>
+<td><code>A–Z</code>、<code>Backspace</code></td>
+<td>输入无声调全拼或删去末尾字母。</td>
+</tr>
+<tr>
+<td>核对读音</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>看清词和读音后确认／取消。</td>
+</tr>
+<tr>
+<td>正文 · 组字已结束</td>
+<td><code>Ctrl+Shift+J</code></td>
+<td>打开「我的词库」。</td>
+</tr>
+<tr>
+<td>我的词库</td>
+<td><code>↑</code>、<code>↓</code>、<code>←</code>、<code>→</code></td>
+<td>上下选词，左右翻页。</td>
+</tr>
+<tr>
+<td>我的词库</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>查看详情／返回上一级。</td>
+</tr>
+<tr>
+<td>我的词库</td>
+<td><code>Ctrl+F</code></td>
+<td>打开词库查找框。</td>
+</tr>
+<tr>
+<td>词库查找</td>
+<td><code>A–Z</code>、<code>←</code>、<code>→</code></td>
+<td>输入全拼或小鹤双拼编码，左右移动光标。</td>
+</tr>
+<tr>
+<td>词库查找</td>
+<td><code>Ctrl+A</code>、<code>Backspace</code>、<code>Delete</code></td>
+<td>全选，或删除前／后一个字母或选区。</td>
+</tr>
+<tr>
+<td>词库查找</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>查下一项／回到词库列表。</td>
+</tr>
+<tr>
+<td>本机收录词</td>
+<td><code>R</code></td>
+<td>修改读音，在核对页确认或取消。</td>
+</tr>
+<tr>
+<td>我的词库</td>
+<td><code>D</code></td>
+<td>选中用户词，打开「移出整个词」确认页。</td>
+</tr>
+<tr>
+<td>正文 · 学习开启</td>
+<td><code>Alt+1</code> 至 <code>Alt+7</code></td>
+<td>按词旁的编号打开移出确认页。用户词和系统词都适用，限 2 至 8 个连续汉字。</td>
+</tr>
+<tr>
+<td>移出整个词</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>确认／取消。确认后，该词的所有读音都从正文拼音候选中隐藏，共享学习记录清零。已写文字保留。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="restore"></a></p>
+<h2>保存与恢复提示</h2>
+<p>以下为微雪 Alpha 3.1。手动保存用 <code>F6</code>、<code>Ctrl+S</code> 或 <code>Cmd+S</code>。<code>F7</code> 查看手动稿。若有保护稿，<code>F8</code> 可找回该稿。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手动稿确认页</td>
+<td><code>Tab</code></td>
+<td>若有较早手动稿，在最新与较早手动稿间切换。</td>
+</tr>
+<tr>
+<td>读取确认页</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>按提示读取／取消。若会替换原保护稿，先核对内容。</td>
+</tr>
+<tr>
+<td>恢复手动稿后</td>
+<td><code>F6</code></td>
+<td>核对正文和位置后保留为当前版本。</td>
+</tr>
+<tr>
+<td>恢复手动稿后</td>
+<td><code>F8</code></td>
+<td>若有保护稿，先核对版本。找回后按 <code>F6</code> 保存。</td>
+</tr>
+<tr>
+<td>离开保留提示</td>
+<td><code>↑</code>、<code>↓</code></td>
+<td>选择保留、放弃本次恢复或返回编辑。放弃会重开最近已存稿。</td>
+</tr>
+<tr>
+<td>离开保留提示</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>执行所选操作／返回编辑。</td>
+</tr>
+<tr>
+<td>替换确认页</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>确认替换提示中的版本／取消并保留原件。</td>
+</tr>
+<tr>
+<td>版本冲突</td>
+<td><code>Tab</code></td>
+<td>切换手动稿与自动稿的只读预览。</td>
+</tr>
+<tr>
+<td>版本冲突</td>
+<td><code>Esc</code>、<code>Enter</code></td>
+<td>切换全文与预览说明。</td>
+</tr>
+<tr>
+<td>版本冲突</td>
+<td><code>F7</code>、<code>F2</code></td>
+<td>选择查看手动稿／暂时离开。</td>
+</tr>
+<tr>
+<td>版本冲突</td>
+<td><code>F6</code></td>
+<td>保留眼前的版本。成功后可用 <code>F8</code> 找回另一稿。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="transfer"></a></p>
+<h2>USB 与本地 Wi-Fi</h2>
+<p>两版通用。USB 和本地 Wi-Fi 传输不能同时使用。使用 USB 前请关闭热点。结束 USB 传输时先在电脑安全弹出。</p>
+<table>
+<thead>
+<tr>
+<th>所在界面或状态</th>
+<th>按键</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正文</td>
+<td><code>F9</code></td>
+<td>打开 USB 传输菜单。</td>
+</tr>
+<tr>
+<td>USB 菜单</td>
+<td><code>E</code>、<code>U</code></td>
+<td>导出当前稿，电脑只读磁盘内为 <code>DOCUMENT.TXT</code>。</td>
+</tr>
+<tr>
+<td>USB 菜单</td>
+<td><code>I</code></td>
+<td>打开临时 Inbox，容量 512 KiB。</td>
+</tr>
+<tr>
+<td>电脑安全弹出后</td>
+<td><code>↑</code>、<code>↓</code>、<code>Enter</code></td>
+<td>选择收到的 TXT，按回车导入为新稿。</td>
+</tr>
+<tr>
+<td>导入成功</td>
+<td><code>Enter</code>、<code>Esc</code></td>
+<td>打开新稿／返回原文稿。</td>
+</tr>
+<tr>
+<td>创建结果待确认</td>
+<td><code>R</code></td>
+<td>有操作号时核对本次结果，避免重复导入。</td>
+</tr>
+<tr>
+<td>USB 界面</td>
+<td><code>Esc</code></td>
+<td>取消或退出。磁盘已挂载时先在电脑安全弹出。</td>
+</tr>
+<tr>
+<td>正文</td>
+<td><code>F10</code></td>
+<td>打开本地 Wi-Fi 页面。热点开着时重新进入。</td>
+</tr>
+<tr>
+<td>Wi-Fi 页面</td>
+<td><code>Tab</code></td>
+<td>切换连接热点和打开网址的二维码。</td>
+</tr>
+<tr>
+<td>Wi-Fi 页面</td>
+<td><code>P</code></td>
+<td>查看手动连接信息，再按返回连接码。</td>
+</tr>
+<tr>
+<td>Wi-Fi 页面</td>
+<td><code>Esc</code></td>
+<td>返回写作，热点保持开启。</td>
+</tr>
+<tr>
+<td>Wi-Fi 页面</td>
+<td><code>O</code></td>
+<td>关闭热点。已退出页面时，先按 <code>F10</code>。</td>
+</tr>
+</tbody>
+</table>
+<p><a id="by-key"></a></p>
+<h2>同一个键在不同界面的作用</h2>
+<p>两版共用的按键不另标版本。带「3.1」的操作仅见于 Alpha 3.1。完整条件和确认步骤见各界面的表格。</p>
+<table>
+<thead>
+<tr>
+<th>按键</th>
+<th>所在界面</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R</code></td>
+<td>文档列表</td>
+<td>给选中的文稿改名</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>我的词库 · 3.1</td>
+<td>修改本机收录词的读音</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>USB 创建结果待确认</td>
+<td>有操作号时核对本次导入结果</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>改名或查找框</td>
+<td>输入字母或编码</td>
+</tr>
+<tr>
+<td><code>R</code></td>
+<td>词库查找框 · 3.1</td>
+<td>输入查询码中的字母 r</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>文档列表</td>
+<td>请求把选中文稿移入回收站</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>我的词库 · 3.1</td>
+<td>打开用户词的移出确认页</td>
+</tr>
+<tr>
+<td><code>Delete</code></td>
+<td>正文、改名或查找框</td>
+<td>删除选区或光标后的字符</td>
+</tr>
+<tr>
+<td><code>Delete</code></td>
+<td>文档列表</td>
+<td>请求移入回收站</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>正文，未组字</td>
+<td>换行</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>候选选择</td>
+<td>选词或提交</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>文档列表</td>
+<td>打开文稿</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>回收站</td>
+<td>移回列表，不打开</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>改名框，已结束组字</td>
+<td>保存整个文件名</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>查找框，已结束组字</td>
+<td>查下一处</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>正文</td>
+<td>插入制表符</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>核对读音 · 3.1</td>
+<td>移到下一字</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>手动稿确认页 · 3.1</td>
+<td>有较早手动稿时切换版本</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>版本冲突 · 3.1</td>
+<td>切换自动稿和手动稿预览</td>
+</tr>
+<tr>
+<td><code>Tab</code></td>
+<td>Wi-Fi 页面</td>
+<td>切换二维码</td>
+</tr>
+<tr>
+<td><code>Ctrl+F6</code></td>
+<td>Alpha 3 · 学习开启</td>
+<td>保存并暂停学习，再按恢复</td>
+</tr>
+<tr>
+<td><code>Ctrl+F6</code></td>
+<td>Alpha 3.1 · 正文</td>
+<td>只暂停或恢复学习</td>
+</tr>
+<tr>
+<td><code>Ctrl+F</code></td>
+<td>正文</td>
+<td>文内查找</td>
+</tr>
+<tr>
+<td><code>Ctrl+F</code></td>
+<td>我的词库 · 3.1</td>
+<td>按编码查词</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>改名框</td>
+<td>放弃整个改名操作</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>查找框</td>
+<td>先取消组字，未组字时关闭查找</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Wi-Fi 页面</td>
+<td>返回写作，热点仍开。按 <code>O</code> 才关闭热点</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/RELEASE_NOTES.zh-CN.md">更新说明</a> · <a href="/">安装与升级</a> · <a href="/usage/">操作手册</a> · <a href="/keyboard/">快捷键速查</a></p>
+</article><nav class="more" aria-label="帮助与信息"><a href="/usage/">操作手册</a><a href="/keyboard/" target="_blank" rel="noopener">按键速查</a><a href="/help/power-on.html" target="_blank" rel="noopener">开机与连接键盘</a><a href="/bgime/">bgIME 开发者文档</a><a href="/branding/">名称与标识使用政策</a></nav></main><footer><span id="version">微雪 Alpha 3.1</span><a href="/sources/Draftor_Web_R15_source.zip">网站源码与许可</a><a href="/docs/alpha-3.1.html">发行清单与历史版本</a></footer></body></html>
