@@ -11,7 +11,7 @@ Project-owned source uses Apache License 2.0. Independently licensed modules, th
 - [Repository](https://github.com/Ohhellboy/Draftor): Default-branch source and project overview.
 - [Releases](https://github.com/Ohhellboy/Draftor/releases): Maintainer-published releases, firmware and matching resources; use the release instructions for the selected hardware.
 - [Draftor website](https://draftor.tcssn.org/): Official installation entry and device guidance.
-- [bgIME developer documentation](https://draftor.tcssn.org/bgime/): Engine overview, Host examples and integration reference for Draftor Alpha 3.
+- [bgIME developer documentation](https://draftor.tcssn.org/bgime/): Engine overview, Host examples and integration reference for Draftor Alpha 3.1.
 - [bgIME discovery index](https://draftor.tcssn.org/bgime/llms.txt): Engine architecture, API and learning links.
 
 ## Hardware, installation and development

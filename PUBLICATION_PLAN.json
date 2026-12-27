@@ -1,11 +1,11 @@
 {
-  "version": "v0.1.0-alpha.3",
-  "product": "Draftor Alpha 3",
+  "version": "v0.1.0-alpha.3.1",
+  "product": "Draftor Alpha 3.1",
   "first_target": "WAVESHARE_RLCD42",
   "channel": "prerelease",
-  "production_commit": "f398ec3839bafca8122d11e94dee4e135d941b62",
-  "qualification": "docs/ALPHA3_VALIDATION.md",
-  "tag_url": "https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3",
+  "production_commit": "7f071f805ec8df877710cc7cca8a8a5599e479fe",
+  "qualification": "docs/ALPHA3_1_VALIDATION.md",
+  "tag_url": "https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1",
   "historical_releases": "preserved",
   "future_targets": [
     "ESP32S3_OSPTEK_ST7306",

@@ -8,7 +8,7 @@ bgIME（大鹅中文输入法引擎，Big Goose Input Method Engine）是一套�
 
 它支持全拼、小鹤双拼和五笔86。不同输入方案使用各自的编码规则，同时共用词条资源、候选查询和文本提交机制。词库可以存放在TF卡中，按需读取，从而在内存有限的单片机上实现中文输入。
 
-目前，bgIME 已应用于开源写作设备 [Draftor（草稿机）](../../README.md)。微雪版 Draftor Alpha 3 已接入选词学习：全拼、小鹤双拼和五笔86共享个人选词习惯。引擎核心可以独立编译，仓库中也提供了命令行示例，供其他项目参考和集成。
+目前，bgIME 已应用于开源写作设备 [Draftor（草稿机）](../../README.md)。引擎核心可以独立编译，仓库里也有供其他项目参考的命令行示例。
 
 [官方开发者文档](https://draftor.tcssn.org/bgime/) · [名称与标识使用政策](../../TRADEMARKS.md)
 
@@ -19,6 +19,32 @@ bgIME（大鹅中文输入法引擎，Big Goose Input Method Engine）是一套�
 「大鹅」或 Big Goose 得名于汉字「鹅」的多种写法。在 Unicode 中，「鹅」「鵝」「鵞」「䳗」「䳘」和「𨿍」（左我右隹）分别拥有独立的码位。而据[《异体字字典》](https://dict.variants.moe.edu.tw/dictView.jsp?ID=52649)记载，「鵝」还有11种异体字形。
 
 bgIME 没有将它们全部收录的技术野心，但是「鹅」字所代表的文字多样性，成为大鹅输入法引擎的命名来源。（声明：这与引擎设计者本身遭受家鹅、天鹅攻击的经历没有任何关系。）
+
+## 微雪版 Draftor Alpha 3.1 的用户词库
+
+### 收词和查询
+
+Draftor 在正文的全拼和小鹤双拼模式下提供用户造词。宿主从刚输入的文字或当前选区取得 2 至 8 个连续汉字，逐字核对无声调全拼后，将词形和读音存入用户词库。两种取词方式共用后续的存储和查询流程。
+
+| 词形 | 读音 | 全拼查询码 | 小鹤双拼查询码 |
+|---|---|---|---|
+| 鹿邮 | `lu you` | `luyou` | `luyz` |
+
+两种查询码指向同一词条。改名框、查找框和五笔86正文输入不提供这项收词操作。
+
+### 选词学习
+
+收词决定一个词能否参与查询。收录本身不增加学习次数。用户主动选择非首位候选，宿主接受该词并写入正文后，符合条件的选择才计入学习。
+
+全拼、小鹤双拼和五笔86按词条共享学习记录。各方案的候选集合可能不同，同一词条的排名也可能不同。清除学习记录会取消该词的学习偏好，词条仍保留。
+
+### Draftor 的存储与启动
+
+微雪版将用户词库和学习记录保存在 TF 卡上。卡上尚无新版个人数据时，Alpha 3.1 首次启动会继承兼容的 Alpha 3 学习记录。已有有效的新版记录时，继续使用新版，保留清零结果。
+
+按键、开机继承和文稿保存由 Draftor 管理。其他宿主可以自行安排输入界面和存储时机。
+
+[接入说明](https://draftor.tcssn.org/bgime/integration/) · [草稿机操作手册](../../docs/USAGE.zh-CN.md) · [快捷键速查](../../docs/KEYBOARD.zh-CN.md)
 
 ## Draftor Alpha 2 中的 bgIME 改进
 
@@ -133,7 +159,7 @@ bgIME 将共享输入能力与不同输入方案分开组织。
 
 | 组件 | 版本 |
 |---|---|
-| [Draftor](https://github.com/Ohhellboy/Draftor/releases) | Alpha 3（微雪首批） |
+| [Draftor](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1) | Alpha 3.1（微雪版） |
 | bgIME Core | `0.13.1-rc.1` |
 | Core 公开 API | `0.13.0` |
 | Core CMake 库版本 | `0.13.1` |
@@ -145,6 +171,8 @@ bgIME 将共享输入能力与不同输入方案分开组织。
 Core 的源码目录与 CMake 目标仍使用 `HanIME` 命名。
 
 ### 词库和索引
+
+微雪版 Alpha 3.1 沿用 Alpha 3 的[词库与字体](https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip)和[学习索引](https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip)。用户词库与共用资源分开保存，目录见[安装指南](../../docs/INSTALL.zh-CN.md)。
 
 Draftor Alpha 2 和 Alpha 2.1 使用同一套 **format4** 配套资源，资源目录为：
 
@@ -168,9 +196,12 @@ bgIME 自有源码采用 **Apache License 2.0**，见 [LICENSE](../../LICENSE) �
 
 共享稳定词条身份相关技术已提交中国发明专利申请。
 
-目前还有一些功能处于开发阶段：
+### 支持范围
 
-- 微雪版 Draftor Alpha 3 已提供基于选词次数的共享学习。学习策略与保存快捷键仍可能继续调整。
+- 全拼、小鹤双拼和五笔86继续共享同一词条的学习记录。微雪 Alpha 3.1 的用户词库用于正文的全拼和小鹤双拼。
+
+### 接入限制
+
 - 输入方案目前通过现有模块接口集成，通用插件 ABI 尚未提供。
 - 现有 Host 文件适配器使用 POSIX API，接入其他平台需要实现相应的平台适配。
 

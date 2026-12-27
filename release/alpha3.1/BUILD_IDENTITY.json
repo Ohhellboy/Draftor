@@ -1,0 +1,100 @@
+{
+  "product_commit": "7f071f805ec8df877710cc7cca8a8a5599e479fe",
+  "build_command": "python3 -B tools/build_candidate.py --target WAVESHARE_RLCD42 --rotation 180 --power-l1 1",
+  "config": "esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=custom,PSRAM=opi,FlashMode=qio,USBMode=default,CDCOnBoot=default,UploadSpeed=460800,DebugLevel=none",
+  "toolchain": {
+    "arduino_cli": "1.4.1",
+    "arduino_esp32": "3.3.11",
+    "esp_x32": "2601",
+    "gcc": "14.2.0",
+    "esptool": "5.3.1",
+    "esp_idf": "5.5.5"
+  },
+  "flags": [
+    "-DBGIME_ARCH3_R1=1",
+    "-DBGIME_ARCH3_R1_1=1",
+    "-DBGIME_A_REV1_DAILY=1",
+    "-DBGIME_COUNT_SUPPLY=1",
+    "-DBGIME_KEYFENCE_S3_AB=0",
+    "-DBGIME_KEY_FENCE=0",
+    "-DBGIME_L1_A_REV1_TEST_ONLY=1",
+    "-DBGIME_L2_R1_TEST_ONLY=1",
+    "-DBGIME_RANKING_ARM=1",
+    "-DDRAFTOR_AUTH_HANDOFF=1",
+    "-DDRAFTOR_AUTH_OBSERVE=0",
+    "-DDRAFTOR_BLOCK_BACKEND=1",
+    "-DDRAFTOR_BOARD=WAVESHARE_RLCD42",
+    "-DDRAFTOR_COORD_OBSERVE=0",
+    "-DDRAFTOR_CP_OBSERVE=0",
+    "-DDRAFTOR_DISPLAY_TRANSACTION=1",
+    "-DDRAFTOR_DISPLAY_TX_OBSERVE=0",
+    "-DDRAFTOR_INHERIT_R1=1",
+    "-DDRAFTOR_INPUT_PRESENT_COORD=0",
+    "-DDRAFTOR_PERFORMANCE_COMMON=1",
+    "-DDRAFTOR_POWER_L1=1",
+    "-DDRAFTOR_RELEASE_BUILD=1",
+    "-DDRAFTOR_SHARED_TEXT_VARIANT=3",
+    "-DDRAFTOR_TELEMETRY_CAPTURE=1",
+    "-DDRAFTOR_TELEMETRY_PROFILE=0",
+    "-DDRAFTOR_TEXT_RESIDENT=0",
+    "-DDRAFTOR_USB_ENABLED=1",
+    "-DDRAFTOR_WS_CAUSAL_DIAG=0",
+    "-DDRAFTOR_WS_HID_DIAG=0",
+    "-DDRAFTOR_WS_ROTATION_DEG=180",
+    "-DDRAFTOR_WS_RUNTIME_DIAG=0",
+    "-DDRAFTOR_WS_SDMMC40_TEST_ONLY=1",
+    "-DR2_HOST_TEST=0",
+    "-DR2_RELATION_ROOT=\"/sd/WAVESHARE_R7_L1_AREV1_RES_20261112\"",
+    "-DWAVESHARE_R7_L1_AREV1_TEST_ONLY=1"
+  ],
+  "firmware_label": "DRAFTOR_ALPHA_3_1_ON_MFIX1_CR2_JOINT_R2_WS_ROT180_TEST_ONLY",
+  "app_sha256": "713db0211a04af75df5415e14749876eb6e2d374704d348775a11a5bb95958c3",
+  "bytes": 4167920,
+  "elf_sha256": "45bdb63032732d296490b0a55b4ec2ee9f7e9c70aefaa6b9a8e039c0c061b8b1",
+  "app_partition_bytes": 4194304,
+  "remaining_bytes": 26384,
+  "resources": "TF_RESOURCES.json",
+  "independent_app_readback": true,
+  "device_acceptance": "SINGLE_KEYBOARD_NORMAL_WRITING",
+  "fresh_blank_board": "FIXTURE_ONLY",
+  "independent_rebuild": {
+    "rebuilt_elf_sha256": "1d3ca63d473f5f2db223742f105f024a000b72bd3b44599d661d97f581353281",
+    "app_bytes": 4167920,
+    "app_sha256": "0b615fe4c51b2b30e4c5ed5579fc25299b5282530ca8071db70e3adaf8b6ce43",
+    "differing_bytes": 69,
+    "ranges": [
+      [
+        176,
+        208
+      ],
+      [
+        41928,
+        41930
+      ],
+      [
+        41932,
+        41933
+      ],
+      [
+        41934,
+        41936
+      ],
+      [
+        4167887,
+        4167888
+      ],
+      [
+        4167889,
+        4167920
+      ]
+    ],
+    "compiler_command_equal_with_path_mapping": true,
+    "range_convention": "zero-based half-open byte ranges",
+    "differences_confined_to": [
+      "ELF SHA-256 at 176",
+      "Arduino software information time at 41928",
+      "ESP image checksum and SHA-256 trailer"
+    ],
+    "distributed_app": "device-qualified original build"
+  }
+}

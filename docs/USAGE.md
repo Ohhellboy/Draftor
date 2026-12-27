@@ -1,84 +1,149 @@
-# Draftor Alpha 3 User Guide
+# Draftor Alpha 3.1 user guide
 
-**English** | [简体中文](USAGE.zh-CN.md)
+[简体中文](USAGE.zh-CN.md) · **English**
 
-See the [Waveshare Alpha 3 release notes](RELEASE_NOTES.md) for selection learning, candidate selection, keyboard registration and reconnection. The following guide covers editing, documents and transfer.
-
-
-This source also supports Waveshare ST7305 with an isolated manuscript root. On the tested keyboard bare F9 sends Consumer input, while Fn+F9 sends standard F9 and opens the USB menu. Do not infer firmware failure merely from Consumer F9 staying in the editor; ordinary keys must continue working. Fn-Lock is keyboard-specific. Ctrl+Shift+U is not a product command. Import uses a 512 KiB RAM Inbox, not TF passthrough. Local Wi-Fi/QR is inherited experimental functionality with limited Waveshare device evidence; see [validation](ALPHA2_2_VALIDATION.md).
+For the non-touch Waveshare ESP32-S3-RLCD-4.2. [Installation and upgrades](INSTALL.md) · [Keyboard reference](KEYBOARD.md) · [Look up a key by screen](KEYBOARD.md#by-key)
 
 ## 1. Common keys
 
-| Action | Keys | Notes |
+Hold the keys together for `Ctrl+J`. For `F9` → `E`, press `F9` first, then `E`. If the top row normally controls volume or brightness, hold `Fn` to send the function key.
+
+| Task | Keys | Result or condition |
 |---|---|---|
-| Switch between English and Chinese input | `Caps Lock` | Switch between direct English input and Chinese input. |
-| Save the current manuscript | `Ctrl+S`, `Cmd+S` or `F6` | Wait for saving to finish after pressing the key. |
-| Open/close Find | `Ctrl+F` or `Cmd+F` | Finish body composition first, then enter Chinese or English in the query field. |
-| Open the file list | `F2` | Browse manuscripts and select one to open or rename. |
-| Switch between horizontal and vertical layout | `F4` | Change the direction in which text is arranged. |
-| Rename a manuscript | `F2` → select a manuscript → `R` | Select a manuscript in the file list, then press `R`. |
-| Open the USB transfer menu | `F9` | Press `E` in the menu to export, or `I` to import. |
-| Open the local Wi-Fi page | `F10` | Show the information needed to join the hotspot and open the transfer page. |
-| Confirm a menu selection or action | `Enter` | Follow the instructions on the current page. |
-| Cancel or go back | `Esc` | Its effect depends on the screen; see below. |
+| Switch languages | `Caps Lock` | Finish or cancel composition first |
+| Switch Chinese schemes | `Ctrl+Space` or `Cmd+Space` | Check 双, 全 or 五 in the bottom bar |
+| Select text | `Shift+Arrow` | Extend or reduce the selection in the editor |
+| Add a word | `Ctrl+J` | 2–8 consecutive Chinese characters in either Pinyin scheme |
+| Manage words | `Ctrl+Shift+J` | Open 我的词库 (My dictionary) |
+| Find text | `Ctrl+F` or `Cmd+F` | Open or close Find |
+| Open the manuscript list | `F2` | Select a title, then press `R` to rename or `F1` for help |
+| Switch layout | `F4` | Horizontal or vertical writing |
+| Save manually | `F6`, `Ctrl+S` or `Cmd+S` | Save in the editor and keep the learning setting |
+| Review a manual save | `F7` | Check the version before confirming |
+| Recover a protected copy | `F8` | When a protected copy exists |
+| Pause or resume learning | `Ctrl+F6` | Only changes selection learning |
+| Transfer manuscripts | `F9` or `F10` | USB menu or local Wi-Fi page, respectively |
 
-In the table, `F9` → `E` means press `F9`, then press `E`, rather than holding both keys at once.
+## 2. Chinese input and the user dictionary
 
-The same key may have different effects while writing, selecting candidates, browsing files or using a transfer menu. Follow the instructions on the current page.
+### Choose an input mode
 
-## 2. Entering text and renaming manuscripts
+In both layouts the title appears at the top and the estimated battery level at the top right. The bottom bar shows `En` for direct English input, 双 for Xiaohe Shuangpin, 全 for Full Pinyin or 五 for Wubi 86.
 
-### Chinese input
+Type a code and press the number beside the candidate, or press Space for the highlighted choice. In horizontal text, comma and full stop move to the previous and next groups. In vertical text, they move to the next and previous columns. You can type a comma or full stop immediately after selecting the complete word. Press `Esc` to step out of candidate selection and composition.
 
-Draftor uses bgIME (大鹅输入法), with support for full Pinyin, Xiaohe double Pinyin and Wubi 86. Press `Caps Lock` to switch between Chinese input and direct English input.
+### Add 鹿邮 to your dictionary
 
-For Chinese input, type the code for the current input scheme, wait for candidates to appear, then select a character or phrase using the number or selection instructions shown on screen. Candidate order and paging controls vary with the input scheme and horizontal or vertical layout; follow the instructions in the candidate area.
+Choose Full Pinyin or Xiaohe Shuangpin in the manuscript editor. Either layout works. Use 2–8 consecutive Chinese characters without spaces or punctuation. Choose one way to open 收入本机 (Add to device).
 
-Before switching between Chinese and English, or starting an action that requires you to finish the current input, complete your selection or cancel the unfinished input.
+- **As you type.** Enter 鹿 followed by 邮. Once both appear in the manuscript, press `Ctrl+J` without moving the cursor. Draftor starts with the last two characters. For a longer word press its length, such as `4` for four characters.
+- **From a selection.** Use `Shift+Arrow` to select 鹿邮 in existing text, then press `Ctrl+J`. The selection determines the length.
 
-### Cancelling unfinished input
+1. **Check the reading.** Use Full Pinyin without tones for every character, here `lu` and `you`. Use the arrows to pick a character, or Space or `Tab` to move to the next one.
+2. **Confirm.** Once the correct word and reading appear, press `Enter` once. 已收入本机 confirms a new entry. Press `Esc` before confirming to cancel.
+3. **Use the word.** If the original text is still selected, press `Esc` to clear the selection before typing. Move to the insertion point. Type `luyou` in Full Pinyin or `luyz` in Xiaohe Shuangpin. Press the number beside 鹿邮.
 
-When entering Chinese in the manuscript body, `Esc` backs out in stages: it may first leave candidate selection and return to code editing, then cancel the uncommitted input. The letters you typed may therefore remain after the first press.
+### Find a word or edit a reading
 
-**In the rename screen, `Esc` works differently: it cancels the entire rename operation and leaves the original filename unchanged.**
+In either Pinyin scheme, finish composition and press `Ctrl+Shift+J` to open 我的词库 (My dictionary). Use Up and Down to select a word, Left and Right to change pages, and `Enter` for details. Press `Ctrl+F` and type a Full Pinyin or Xiaohe code. `Enter` finds the next match. `Esc` returns to the list.
 
-### Saving and changing the layout
+Select a word added on this device and press `R`. Check each syllable in Full Pinyin and press `Enter`. 读音已修改 confirms the change. Press `Esc` to cancel.
 
-Press `Ctrl+S`, `Cmd+S` or `F6` to save the current manuscript, and wait for saving to finish before continuing. Press `F4` to switch between horizontal and vertical layout.
+### Reset learning or remove a word
 
-### Renaming a manuscript
+In the editor, turn learning on and type in Full Pinyin or Xiaohe Shuangpin. Suppose 鹿邮 is candidate `1`.
 
-Draftor supports Chinese filenames. Renaming does not change the manuscript body or automatically open another manuscript.
+| Where | Key | Result |
+|---|---|---|
+| Editor candidates | `Ctrl+1` | Clears the learning history for 鹿邮. The word stays available. |
+| Editor candidates | `Alt+1` | Opens the removal prompt for a user or system word of 2–8 consecutive Chinese characters. |
+| My dictionary | `D` | Select a user entry, then press `D` to open the same prompt. |
 
-1. Press `F2` to open the file list, then select the manuscript to rename.
-2. Press `R` to open the rename screen.
-3. Enter or edit the filename. You can type in English or use bgIME for Chinese.
-4. For Chinese input, select the characters or phrases first. The selected text goes into the filename field; the new name has not yet been saved.
-5. Once the whole filename is correct, press `Enter` to complete the rename.
+Use the number beside the word with `Ctrl` or `Alt`. Check the word, reading and source before removal. Press `Enter` to confirm or `Esc` to cancel.
 
-**Selecting Chinese text and confirming the rename are two separate steps.** Pressing `Esc` before the final confirmation discards the rename, including any unfinished Chinese input, and keeps the original filename.
+Removal hides all readings of the word from the editor’s Pinyin candidates and clears its shared learning history. Existing text and system dictionary files stay intact.
 
-In the rename field, letters enter the filename instead of triggering the file list’s letter shortcuts. To open the manuscript after renaming it, return to the file list and select it.
+## 3. Saving, shutdown and recovery
 
-### Status display and Chinese Find
+### When can I switch off?
 
-Both writing layouts show only the manuscript name at the top. At the bottom, `En／双／全／五` mean English, Xiaohe Shuangpin, Full Pinyin and Wubi. Save and Bluetooth status appear on the right.
+Finish composition and end transfers. Return to the editor. **Once the bottom bar fully displays 已保存 (Saved), you can switch off.** This also applies after autosave. Leave the power on while you see 未保存 (Unsaved), 等待保存 (Waiting to save) or 保存中… (Saving).
 
-Save labels are “未保存” (unsaved), “等待保存” (waiting to save), “保存中…” (saving) and “已保存” (saved). Storage or save errors replace the normal message; resolve them before treating the text as saved. Bluetooth shows “未连接” (not ready), “配对中” (pairing) or “已连接” (connected and ready for input). This version has no separate Bluetooth-off switch. If pairing needs a code, the bottom line temporarily shows six digits; type them on the keyboard and press Enter.
+### When should I press F6?
 
-Finish or cancel body composition, then press `Ctrl+F` or `Cmd+F`. Type in the query field; selecting Chinese candidates writes only to that field. Once composition is complete, `Enter` finds the next match and `Shift+Enter` the previous one, wrapping at document boundaries. Use `Ctrl+I` to toggle English case sensitivity.
+Use `F6`, `Ctrl+S` or `Cmd+S` to keep a copy of the text and cursor position, even just after autosave. Later autosaves update the manuscript and keep this manual version.
 
-The query cursor follows the text direction: left/right in horizontal layout and up/down in vertical layout. Hold Shift while moving to select part of the query. `Ctrl+A` selects the whole query; typing replaces the selection, and Backspace or Delete removes it. During composition, use the input method’s own navigation and candidate controls.
+Draftor also handles pending writes for learning history and the user dictionary. If you see 文稿已存，学习保存失败 (Learning save failed) or 正文已存，位置待存，按 F6 (Position pending), keep the text open. Follow the prompt, resolve the issue and press `F6` to retry. Check any replacement prompt first.
 
-To leave Find, first use `Esc` to cancel unfinished composition, then `Esc` again to return to the manuscript. Without active composition, one press is enough. `Ctrl+F` or `Cmd+F` in the query field also closes Find. Find locates text; it does not provide manuscript replacement.
+### Pause or resume learning
 
-File menus use Chinese prompts for long names, trash and other actions. Open their help page for the full shortcut list. The rename field supports Shift selection, replacement and deletion; Enter confirms the name and Esc cancels it.
+Press `Ctrl+F6` in the editor for 学习已暂停 (Learning paused). Press again for 学习已开启 (Learning on). The shortcut does not request a manual save. Saving leaves the learning setting unchanged. Some keyboards require `Fn+Ctrl+F6`.
 
-## 3. Importing and exporting manuscripts over USB
+During a pause, Draftor sets aside previous preferences and stops recording new choices. Your dictionary remains available. Resuming restores the preferences and skips choices made during the pause.
+
+### Review a manual save or retrieve a protected copy
+
+1. In the current manuscript press `F7`. Check the number and opening text. If an earlier manual save exists, press `Tab` to switch. Press `Esc` to cancel or `Enter` to load the selected version.
+2. Check the text and cursor. Press `F6` to keep the restored version. If you only want to compare, leave the text untouched and wait before saving.
+3. If a protected copy exists, press `F8`. Check the prompt, then press `Enter` to retrieve it or `Esc` to cancel. After retrieval press `F6` and wait for 已保存 (Saved).
+
+**Check the prompt.** 保留原 F8 保护稿 means `F8` will retrieve the existing protected copy. 将替换原 F8 保护稿 means continuing will replace that copy. If you still need it, press `Esc` and retrieve it with `F8` first.
+
+If prompted to save first, press `F6`, wait for the save to finish, then press `F8` again.
+
+### Leaving a restored manual version
+
+If Draftor asks whether to keep the restored text, use Up and Down and press `Enter` to confirm.
+
+| Option | Result |
+|---|---|
+| 保留为当前版本 (Keep as current) | Save the restored text and continue the original action |
+| 放弃这次恢复 (Discard recovery) | Reopen the most recent saved text. This cannot retrieve unsaved changes |
+| 返回编辑 (Return to editing) | Stay here and decide later. `Esc` also takes you back |
+
+### If you see 版本冲突 (Version conflict)
+
+In the read-only preview, press `Tab` to compare the manual and automatic versions. Press `Esc` for the full text or `F2` to leave for now. Display the version you want to keep and press `F6`. Once saved, you can retrieve the other version with `F8`. Read any replacement prompt carefully.
+
+## 4. Keyboard, layout and manuscripts
+
+### Reading the battery indicator
+
+**The bars at the top right are an estimate based on battery voltage. Actual charge may differ, so use them as a guide.** Four bars may appear before the battery is full. A bar does not always represent 25% of the charge.
+
+The first reading gives one bar below 3.60 V. At 3.60 V, 3.80 V and 3.95 V, it moves to two, three and four bars respectively. Draftor usually checks every five minutes. Small fluctuations near a threshold leave the icon unchanged. A question mark means no reading is available yet.
+
+### Switch writing layouts
+
+Press `F4`. The arrow keys follow the layout on screen when moving or selecting text. `Home` and `End` use logical lines delimited by explicit line breaks. Soft wrapping does not start a new logical line.
+
+### Pair or reconnect a keyboard
+
+Put your BLE keyboard in pairing mode, usually by holding a channel key. If a six-digit code appears, type it and press `Enter`. Follow any confirmation prompt on Draftor.
+
+Choose the original channel to reconnect. Disconnect the current keyboard before switching. Draftor remembers up to three keyboards. A fourth replaces the oldest record only after successful pairing.
+
+### Manuscript list, Trash and Rename
+
+Press `F2` to open the list. Use Up and Down to select, Left and Right for pages, and `Enter` to open. Press `N` to create a manuscript. `D` or `Delete` asks for confirmation before moving a manuscript to Trash. Press `T` for Trash. Select an item and press `Enter` to return it to the list. It stays closed.
+
+Select a title and press `R` to rename it. Letters now enter the name. For Chinese, select each candidate into the name field, then press `Enter` to confirm the entire name. `Esc` cancels the whole change and keeps the original name.
+
+In the list or Trash, press `F1` for help on the current screen. Use Left and Right for pages and `Esc` to close. See the [keyboard reference](KEYBOARD.md#files) for details.
+
+### Find text
+
+Finish composition and press `Ctrl+F` or `Cmd+F`. Type Chinese or English. Chinese candidates go into the query field only. After composition, `Enter` finds the next match and `Shift+Enter` the previous one. Search wraps at either end. `Ctrl+I` toggles English case sensitivity.
+
+Move with Left and Right in horizontal text, Up and Down in vertical text. Hold `Shift` to select. `Ctrl+A` or `Cmd+A` selects the query. Typing replaces a selection. `Backspace` or `Delete` removes it.
+
+Press `Esc` to cancel an unfinished composition. Press again to close Find. Find locates text without replacing it.
+
+## 5. Importing and exporting manuscripts over USB
+
+The import inbox holds 512 KiB. Turn off Draftor’s Wi-Fi hotspot before using USB.
 
 Connect Draftor’s USB data port to a computer to exchange TXT manuscripts, much as you would copy files to or from a USB drive. No network connection is needed.
-
-USB transfer has two modes:
 
 | Mode | What appears on the computer | Purpose |
 |---|---|---|
@@ -94,9 +159,9 @@ USB transfer has two modes:
 3. Wait for the new USB drive to appear on the computer, then open it.
 4. Copy `DOCUMENT.TXT` to the computer.
 5. Safely eject the drive on the computer.
-6. Return to Draftor and follow the on-screen instructions to exit; if the USB screen is still open, press `Esc` to go back.
+6. Return to Draftor and follow the on-screen instructions to exit. If the USB screen is still open, press `Esc` to go back.
 
-The computer sees a text copy of the current manuscript, not the entire TF card. The drive is read-only: files on it cannot be edited, renamed or deleted.
+The read-only drive exposes a text copy of the current manuscript. Other files on the card stay private.
 
 **The exported file does not stay in sync with Draftor.** Editing the copied TXT file on the computer does not change the original manuscript on Draftor.
 
@@ -109,13 +174,17 @@ The computer sees a text copy of the current manuscript, not the entire TF card.
 5. Draftor checks the received files and lists the TXT files available to import. Use `↑` and `↓` to select a file, then press `Enter` to import it.
 6. After a successful import, press `Enter` to open the new manuscript, or `Esc` to return to the original manuscript without switching to the new one.
 
+If the result screen shows 创建结果待确认 (Creation pending confirmation) with an operation number, press `R` to check the result before trying another import.
+
 **Importing creates a new manuscript and does not overwrite your original.** The manuscript you are editing changes only when you explicitly choose to open the new one.
 
-Inbox is only a temporary receiving area. After copying files into it, you still need to complete the import on Draftor; otherwise, files not yet imported may be lost when you leave the transfer mode or the device loses power. Do not unplug the cable or turn off the device while the computer is writing to Inbox.
+Inbox is only a temporary receiving area. After copying files into it, you still need to complete the import on Draftor. Otherwise, files not yet imported may be lost when you leave the transfer mode or the device loses power. Do not unplug the cable or turn off the device while the computer is writing to Inbox.
 
 Keep the original files for important manuscripts on your computer. Do not use the temporary inbox as your only backup.
 
-## 4. Transferring manuscripts over local Wi-Fi
+## 6. Transferring manuscripts over local Wi-Fi
+
+Local Wi-Fi transfer is experimental.
 
 Draftor can create its own Wi-Fi hotspot so a phone browser can open the local transfer page to import or export manuscripts. You do not need the venue’s Wi-Fi network or a cloud account.
 
@@ -140,15 +209,15 @@ When you have finished transferring and want to turn off the hotspot, press `F10
 
 USB and Wi-Fi manuscript transfer cannot be used at the same time. Turn off the Wi-Fi hotspot before switching to USB.
 
-## 5. If something goes wrong
+## 7. If something goes wrong
 
 If you see a save error, an unexpected restart, a memory error or a stop message such as `HALT`, stop typing or repeating the current operation.
 
-Note the message on screen and what you were doing before the error; take a photo if convenient. When the cause is unclear, avoid repeatedly forcing a restart, especially during saving or transfer. Do not format the TF card, delete manuscript directories or overwrite existing resources to troubleshoot the problem.
+Note the message on screen and what you were doing before the error. Take a photo if convenient. When the cause is unclear, avoid repeatedly forcing a restart, especially during saving or transfer. Do not format the TF card, delete manuscript directories or overwrite existing resources to troubleshoot the problem.
 
 To report a problem, use [GitHub Issues](https://github.com/Ohhellboy/Draftor/issues) and describe your board model, firmware version, the steps you took and what happened. **You do not need to upload private manuscripts, complete input logs or Flash backups.** Before sharing screenshots or diagnostic information, check whether they contain private text or device information.
 
-Alpha 3 is still a test release. Regularly export important manuscripts and keep a separate backup. See [Known Issues](KNOWN_ISSUES.md) for other limitations and privacy information.
+Alpha 3.1 is still a test release. Regularly export important manuscripts and keep a separate backup. See [Known Issues](KNOWN_ISSUES.md) for other limitations and privacy information.
 
 ---
 

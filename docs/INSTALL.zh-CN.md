@@ -1,44 +1,67 @@
-# 草稿机 Alpha 3 微雪安装指南
+# 微雪版 Alpha 3.1 安装指南
 
 **简体中文** | [English](INSTALL.md)
 
-本批适用于微雪 ESP32-S3-RLCD-4.2，ST7305 屏幕，16 MiB Flash，8 MiB OPI PSRAM，默认旋转 180°。原版 Osptek 和 Pico 2 W 的 Alpha 3 固件另批提供。[目标清单](../release/alpha3/WAVESHARE_RLCD42.json) · [验收范围](ALPHA3_VALIDATION.md)
+适用于微雪 **ESP32-S3-RLCD-4.2 非触控版**，使用 ST7305 黑白反射式液晶屏（RLCD）和 16 MB 闪存。画面旋转 180°，Type-C 接口和 TF 卡槽在上方。
 
-## 准备设备和备份
+[从 Alpha 3 升级](#upgrade)　·　[第一次安装](#newcard)
 
-下载并解压 `Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_Firmware.zip`。其中 `Firmware/app.bin` 仅含 App，共 4,021,152 字节，SHA-256 为 `165782a52c59f677579f92a0b35e950eed5f041df349813c37bff1e9ad5680bd`。首次安装使用同包的通用 bootloader、分区表与 OTA 初始数据。
+已经装好草稿机，只想换张卡？请看[更换 TF 卡](CARD.zh-CN.md)，无需重装固件。
 
-先在原固件保存文稿及学习记录，正常结束传输，断电后取出 TF。将自己的文稿、学习目录和现有设备 Flash（包括设置和配对）的可恢复备份私下保存并核验。`--backup-confirmed` 表示这一步已完成。带电池时拔 USB 可能仍有供电。核对实物板型，断开其他开发板，按住 BOOT 接入 USB，约两秒后松开。
+<a id="upgrade"></a>
 
-安装 Python 3.11+，在虚拟环境运行 `python -m pip install esptool==5.3.1`。在含有 `Firmware/` 的目录执行以下命令。将 `PORT` 设为本机实际串口，读出并核对本板 MAC，再把它设为 `MAC`。串口、MAC 与结果目录只在本机使用。
+## 从 Alpha 3 升级到 Alpha 3.1
 
-```sh
-python -m esptool --chip esp32s3 --port "$PORT" --before no-reset --after no-reset --no-stub read-mac
-python Firmware/install_firmware.py --firmware Firmware --board WAVESHARE_RLCD42 --port "$PORT" --expected-mac "$MAC" --mode update --output private-plan
-```
+<a id="backup"></a>
 
-## 兼容更新
+**升级只需更新机身固件，原来的 TF 卡可以继续用。** 在[草稿机烧录网站](https://draftor.tcssn.org/#upgrade)选择「从 Alpha 3 升级」。网页只支持公开版 Alpha 3、匹配的启动文件和 B 分区、活动槽 app0。只更新该槽的 App，保留设置及配对。检查不通过时会停止，请勿改选首次安装。
 
-上面的计划只读检查固件、芯片、16 MiB Flash、安全状态、板上实际分区表和 OTA 状态。安装器只接受兼容布局与能明确选择的活动 App；可能是 app0 或 app1。检查输出，再执行一次更新，结果写入另一个新目录。有原 App 准确文件时可加 `--current-app previous-app.bin` 进行额外比对。
+### 1. 在 Alpha 3 上保存文稿
 
-```sh
-python Firmware/install_firmware.py --firmware Firmware --board WAVESHARE_RLCD42 --port "$PORT" --expected-mac "$MAC" --mode update --output private-update --execute --backup-confirmed
-```
+结束输入和传输，回到正文。选词学习开启时，按一次 `Ctrl+F6`（部分键盘需加按 `Fn`）。看到 `Saved; safe power off` 即可关机。如果暂停学习后又改过文稿，按 `F6` 保存，等保存完成再关机。
 
-更新只写活动 App 并独立校验，保留已有 NVS、键盘配对和 TF 内容。遇到分区、安全状态或校验异常就保留现场和私有日志。
+### 2. 备份整张原卡
 
-## 全新安装
+断电后取出 TF 卡，将卡内所有文件和文件夹（含隐藏项）复制到电脑上的新文件夹。核对备份后，从电脑安全弹出原卡。请保留原卡内容。只导出 TXT 会遗漏学习记录。
 
-首次安装另用 `--mode fresh`。先执行只读计划。选择执行后将**擦除整片内部 Flash**，旧固件、内部设置及配对均会被清除。确认已备份，再主动加上擦除参数。更新失败时不要转入此流程。本版首装验证为离线夹具和通用构建文件核对；全新空板首装尚未实测。
+### 3. 安装 Alpha 3.1
 
-```sh
-python Firmware/install_firmware.py --firmware Firmware --board WAVESHARE_RLCD42 --port "$PORT" --expected-mac "$MAC" --mode fresh --output private-fresh-plan
-python Firmware/install_firmware.py --firmware Firmware --board WAVESHARE_RLCD42 --port "$PORT" --expected-mac "$MAC" --mode fresh --output private-fresh --execute --backup-confirmed --allow-erase
-```
+原卡暂时不用插回。断开 USB，取下电池。按住机身 1 号键，插好 USB 数据线后松开。点击「安装草稿机」，选择微雪设备的串口。安装期间不要装回电池或拔线。页面显示「安装完成」后拔下 USB 线。
 
-## TF 资源与普通启动
+### 4. 插回原卡，开机查看文稿
 
-1. 新卡从[指定的 Alpha 2.1 资源包](https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip)将 `Resources/HANIME/` 下的内容放入卡根的 `HANIME/`。其中 `HANIME/IME/B_SHORT_TEXT_20261018/` 提供 14 个 format4 文件和安装标记，`HANIME/IME/R1_API080/matched28.hbf1` 是正文字体。已有卡可以沿用匹配的文件。
-2. 从 `Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip` 将 `Resources/WAVESHARE_R7_L1_AREV1_RES_20261112/` 复制到卡根。目录内须同时有 `relations.bgr` 和 `relations.hnv`。按[TF 清单](../release/alpha3/TF_RESOURCES.json)核对路径、大小和 SHA-256。发现同名文件不符，请保留原件核对。无需格式化 TF。
-3. 文稿位于卡根 `WAVESHARE_R7_L1_AREV1_DOC_TEST_20261112/HANIME_S3_TEST/v01/`，学习记录位于 `WAVESHARE_R7_L1_AREV1_TEST_20261112/`。升级前分别完整备份。保留已有合法标记；首次由固件创建文稿命名空间及学习目录。更新不会自动迁移旧文稿或学习，旧文稿可通过正常导出、导入流程转移。
-4. 安装器显示 `VERIFIED_BOOT_PENDING` 后，断电、插回准备好的 TF、松开 BOOT 正常启动。兼容更新后可用已配键盘原信道普通唤醒。新设备按[发行说明](RELEASE_NOTES.zh-CN.md)配对第一把键盘。
+断电时插回原卡，无须重新下载资料，也无须把备份复制回原卡。正常开机时不用按住 1 号键。接通电源，若未自动启动，短按 2 号键。若屏幕显示「检查学习记录」，请等检查完成，期间不要断电或拔卡。进入正文后按 `F2` 查看原有文稿。
+
+### 原来的学习记录会怎样？
+
+卡上还没有新版个人数据时，草稿机会自动继承 Alpha 3 中兼容的学习记录。旧记录保留，之后两个版本各自记录。卡上已有有效的新版记录时，继续使用新版，已经清零的记录也不会恢复。
+
+看到「学习未继承，原记录保留」时，请保留原卡和备份，避免改名、合并或覆盖。
+
+**升级后的保存键**　在正文按 `F6`、`Ctrl+S` 或 `Cmd+S` 手动保存。`Ctrl+F6` 只暂停或恢复选词学习。结束输入和传输后，回到正文，等底栏显示「已保存」即可关机。
+
+<a id="newcard"></a>
+
+## 第一次安装草稿机
+
+请用电脑浏览器打开[草稿机烧录网站](https://draftor.tcssn.org/)，确认页面提供微雪非触控版 Alpha 3.1 首次安装。**首次安装会清空机身内部闪存，包括原有固件、设置和配对。请先备份，取出 TF 卡。**
+
+### 1. 准备 TF 卡
+
+准备一张空白 TF 卡。点击「下载存储卡资料」并解压。将 `HANIME` 和 `WAVESHARE_R7_L1_AREV1_RES_20261112` 两个文件夹直接放在卡的最外层，安全弹出 TF 卡。文稿和学习记录的文件夹由草稿机自动创建。
+
+### 2. 安装固件
+
+断开 USB，取下电池。按住机身 1 号键，插好 USB 数据线后松开。点击「安装草稿机」，选择微雪设备的串口。安装期间不要装回电池或拔线。页面显示「安装完成」后拔下 USB 线。
+
+### 3. 插卡开机，连接键盘
+
+断电时插入准备好的 TF 卡。正常开机时不用按住 1 号键。接通电源，若未自动启动，短按 2 号键。让低功耗蓝牙（BLE）键盘进入配对模式，按屏幕提示连接。按 `F2` 打开文档列表，在列表中按 `F1` 查看帮助。
+
+**单独下载存储卡资料**　也可以分别下载[词库和字体](https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip)、[学习索引](https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip)。从各自的 `Resources` 中取出上面两个文件夹，直接放到卡的最外层。
+
+---
+
+**手动安装固件**　请从[微雪 Alpha 3.1 发行页](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1)选择对应固件，按[手动安装说明](MANUAL_INSTALL.zh-CN.md)操作。GitHub 自动提供的 Source code 压缩包只含源码。
+
+[更新说明](RELEASE_NOTES.zh-CN.md) · [更换 TF 卡](CARD.zh-CN.md) · [操作手册](USAGE.zh-CN.md) · [快捷键速查](KEYBOARD.zh-CN.md)

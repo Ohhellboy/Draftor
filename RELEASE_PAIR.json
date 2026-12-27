@@ -1,13 +1,13 @@
 {
-  "version": "v0.1.0-alpha.3",
-  "production_commit": "f398ec3839bafca8122d11e94dee4e135d941b62",
+  "version": "v0.1.0-alpha.3.1",
+  "production_commit": "7f071f805ec8df877710cc7cca8a8a5599e479fe",
   "app": {
     "name": "app.bin",
     "offset": 65536,
-    "bytes": 4021152,
-    "sha256": "165782a52c59f677579f92a0b35e950eed5f041df349813c37bff1e9ad5680bd"
+    "bytes": 4167920,
+    "sha256": "713db0211a04af75df5415e14749876eb6e2d374704d348775a11a5bb95958c3"
   },
-  "firmware_label": "WAVESHARE_A3_BLE_REWRITE_R3_ROT180_TEST_ONLY",
+  "firmware_label": "DRAFTOR_ALPHA_3_1_ON_MFIX1_CR2_JOINT_R2_WS_ROT180_TEST_ONLY",
   "resources": {
     "shared_bundle_id": 17304919664082782091,
     "all_files_bytes": 132153747,
@@ -119,9 +119,10 @@
   ],
   "targets": {
     "WAVESHARE_RLCD42": {
-      "manifest": "release/alpha3/WAVESHARE_RLCD42.json",
+      "manifest": "release/alpha3.1/WAVESHARE_RLCD42.json",
       "display": "ST7305",
-      "rotation": 180
+      "rotation": 180,
+      "power_l1": true
     },
     "ESP32S3_OSPTEK_ST7306": {
       "alpha3": "forthcoming",
@@ -130,5 +131,20 @@
     "PICO_2_W": {
       "alpha3": "forthcoming"
     }
-  }
+  },
+  "tf_manifest": "release/alpha3.1/TF_RESOURCES.json",
+  "runtime_archives": [
+    {
+      "name": "Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip",
+      "bytes": 60546074,
+      "sha256": "460096846036bd01c941bc07ab98e6db4e130a247563e44fa3cb01d12a9c6636"
+    },
+    {
+      "name": "Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "url": "https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip",
+      "bytes": 1831828,
+      "sha256": "05da4128d132c0673ae28bf9a1f35d3997a017cd1995d51d38051dc15f55c3eb"
+    }
+  ]
 }

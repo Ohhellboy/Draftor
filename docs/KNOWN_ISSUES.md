@@ -1,6 +1,82 @@
-# Draftor Alpha 3 limitations / 已知限制
+# Draftor Alpha 3.1 · Known issues / 已知限制
 
-微雪首批仅覆盖 ST7305、180°。新增学习索引、文稿位置与升级备份见[安装](INSTALL.zh-CN.md)。已验收范围及全新空板首装边界见[实机记录](ALPHA3_VALIDATION.md)。Wi-Fi 文稿传输仍属实验功能。
+[安装与升级](INSTALL.zh-CN.md) · [Installation](INSTALL.md) · [验收范围 / Validation](ALPHA3_1_VALIDATION.md)
+
+## 简体中文
+
+### 已经自动保存了，为什么按 F7 看到的是更早的内容？
+
+`F7` 读取手动稿。自动保存会更新当前文稿，手动稿可以保留更早的内容。只想核对版本时，在确认页按 `Esc` 退出。有保护稿时，按 `F8` 核对提示，确认后找回。
+
+### 显示「手动稿待确认」怎么办？
+
+想查看待确认的手动稿，先按 `F7`。想保留眼前这份稿，按 `F6`。如果出现「替换待确认的手动稿？」或「替换原 F8 保护稿？」，先核对将要被替换的内容。拿不准时按 `Esc` 取消。
+
+### 「文稿已存，学习保存失败」时能关机吗？
+
+这条提示只确认正文已经保存。请保留当前文稿，按提示处理故障，回到正文按 `F6` 重试。等底栏显示「已保存」再关机。仍然失败时，请记下提示，保留原卡和备份，避免格式化或覆盖文件。
+
+### 看到「学习未继承，原记录保留」怎么办？
+
+旧记录仍在卡上。保留原卡和独立备份。不要手动合并学习目录或用旧记录覆盖新版。反馈时提供升级前后版本和提示即可，无需上传个人词库。
+
+### 从 Alpha 3 升级，常选的词还会排在前面吗？
+
+原卡上尚无新版个人数据时，第一次启动 Alpha 3.1，草稿机会自动继承兼容的学习记录。常选的词仍有机会排在前面，具体排第几还要看同一编码下有哪些候选。卡上已有有效的新版记录时，就沿用新版。[如何备份原卡](INSTALL.zh-CN.md#backup)
+
+### 暂停选词学习，会把以前的记录清掉吗？
+
+不会。暂停期间，草稿机暂时不用以前的选词习惯排序，也不记下新的选择。「我的词库」里的词仍然能用。恢复后，原来的偏好会重新生效，暂停期间的选择不补记。正常开机后，选词学习默认开启。
+
+### 为什么键盘还是连不上？
+
+先确认键盘支持低功耗蓝牙（BLE）。有多种连接模式的键盘，请选 BLE。断开它与其他设备的连接，再进入配对模式。如果草稿机已经连着另一把键盘，请先断开那一把。
+
+有些 BLE 键盘仍可能配对失败。反馈时请附上键盘型号、连接模式和屏幕下方的提示。
+
+### 没装电池，为什么也会显示格数？
+
+只接 Type-C 电源时，草稿机也可能在电池端读到电压，因此会显示格数。估算剩余电量时，请参考单独用电池供电时的读数。
+
+[更新说明](RELEASE_NOTES.zh-CN.md) · [安装与升级](INSTALL.zh-CN.md) · [操作手册](USAGE.zh-CN.md) · [快捷键速查](KEYBOARD.zh-CN.md)
+
+## English
+
+### Why does F7 show older text after autosave?
+
+`F7` retrieves a manual save. Autosave updates the current manuscript and can leave an earlier manual version in place. To inspect only, press `Esc` at the confirmation screen. If there is a protected copy, press `F8` and check the prompt before retrieving it.
+
+### What does 手动稿待确认 (Manual save pending confirmation) mean?
+
+Press `F7` to check the pending manual version first. To keep the current text, press `F6`. If prompted to replace a pending manual version or the existing F8 copy, check which text would be replaced. Press `Esc` to cancel if unsure.
+
+### Can I switch off after 文稿已存，学习保存失败?
+
+This message confirms only that the manuscript was saved. Keep the manuscript open, follow the prompt, address the problem and press `F6` in the editor to retry. Wait for 已保存 (Saved) before switching off. If the issue persists, record the message, preserve the card and backup, and avoid formatting or overwriting files.
+
+### What if I see 学习未继承，原记录保留?
+
+The original history is still on the card. Keep the card and a separate backup. Avoid merging history folders or overwriting new records with old ones. Report the versions and prompt. Keep personal dictionaries private.
+
+### Will Draftor remember my choices after I upgrade from Alpha 3?
+
+On first use of an Alpha 3 card with no Alpha 3.1 personal data, Draftor automatically imports compatible learning history. Your usual words can still rank higher, depending on the other candidates. Valid Alpha 3.1 history takes priority. [Back up your card](INSTALL.md#backup)
+
+### Does pausing learning erase my history?
+
+No. Draftor sets your preferences aside and stops recording choices. You can still use your dictionary. Resuming restores your preferences and skips choices made during the pause. Learning is on by default at startup.
+
+### Why won’t my keyboard connect?
+
+Select Bluetooth Low Energy (BLE) mode. Disconnect the keyboard from other devices and Draftor from any other keyboard. Start pairing again.
+
+Some BLE keyboards may still fail to pair. Report the model, mode and bottom-bar message.
+
+### Why do I see bars with the battery removed?
+
+USB-C power alone can produce a voltage at the battery terminals. Draftor may show bars as a result. To estimate the remaining charge, check the indicator while running on battery power alone.
+
+[Release notes](RELEASE_NOTES.md) · [Installation](INSTALL.md) · [User guide](USAGE.md) · [Keyboard reference](KEYBOARD.md)
 
 ## Historical Alpha 2.2 observations / 历史记录
 
@@ -34,7 +110,7 @@ Export finished writing regularly. Moving it to the trash does not reduce the co
 - **2 MiB slots cannot accept this App.** Alpha 1 users should back up manuscripts and necessary data, erase internal flash, and follow the original-board [fresh-install procedure](INSTALL_ALPHA2_1.md). The TF card does not need formatting. / 旧2 MiB槽装不下本版；Alpha 1 用户请先备份，清除内部 Flash 后全新安装，不格式化 TF 卡。
 - Resources must be the exact format4 set; format2 files/Ready markers do not make a mixed directory compatible. / 不混用旧新资源或伪造 Ready。
 - Some activation/warm-query costs and synchronous full-screen blocking remain; see [Performance](PERFORMANCE.md). / 激活、热查询子段及同步整屏仍有代价。
-- User-frequency learning, personal dictionaries, abbreviated/mixed Pinyin, selectable fonts and complete Pico writing firmware remain unavailable. Chinese Find and the current Chinese menus are described in the user guide. / 用户词频学习、个人词库、简拼混拼、字体切换和 Pico 整机固件仍未提供；中文查找及现有中文菜单见使用手册。
+- Abbreviated/mixed Pinyin, selectable fonts and complete Pico writing firmware remain unavailable. Chinese Find and the current Chinese menus are described in the user guide. / 简拼混拼、字体切换和 Pico 整机固件仍未提供；中文查找及现有中文菜单见使用手册。
 - Experimental F10 local Wi-Fi transfer and QR pages exist in the fixed image; Wi-Fi starts off, Esc returns to writing without turning it off, and F10 then O turns it off. The performance and FW1 evidence covers Wi-Fi off. / F10实验热点/二维码已在固件；Esc不关热点，F10后O关闭，本轮性能证据覆盖关闭状态。
 
 ## Serial diagnostics / 串口诊断
@@ -55,9 +131,9 @@ An intermittent first `n` in a longer Pinyin input was reported in earlier sessi
 
 ## Not fully qualified / 尚未充分覆盖
 
-Long continuous use, unexpected power interruption during every storage phase, extreme memory pressure, different cards/keyboards/power arrangements, fresh-board installation and arbitrary cross-version downgrade remain incompletely qualified. Current software support uses the original external-power prototype; this release does not make a new claim about battery hardware. Existing USB save/export/reopen evidence and earlier Wi-Fi/QR software and device evidence are retained; the latest performance and free-writing sessions kept Wi-Fi off. See the [inherited Wi-Fi evidence and remaining gaps](WIFI_STATUS.md).
+Long continuous use, unexpected power interruption during every storage phase, extreme memory pressure, different cards/keyboards/power arrangements, fresh-board installation and arbitrary cross-version downgrade remain incompletely qualified. The battery indication estimates voltage levels only. Existing USB save/export/reopen evidence and earlier Wi-Fi/QR software and device evidence are retained; the latest performance and free-writing sessions kept Wi-Fi off. See the [inherited Wi-Fi evidence and remaining gaps](WIFI_STATUS.md).
 
-长期连续使用、存储各阶段断电、极限内存、不同卡/键盘/供电、新空板及任意降级尚未全面覆盖。软件范围沿用原外部供电原型，不推断电池硬件的新状态。USB保存导出重开及此前 Wi-Fi/二维码的软件、实机证据继续沿用；后续性能和自由写作会话保持 Wi-Fi 关闭。具体范围见[既有 Wi-Fi 证据与缺项](WIFI_STATUS.md)。
+长期连续使用、存储各阶段断电、极限内存、不同卡/键盘/供电、新空板及任意降级尚未全面覆盖。电量格数按电压估算。USB保存导出重开及此前 Wi-Fi/二维码的软件、实机证据继续沿用；后续性能和自由写作会话保持 Wi-Fi 关闭。具体范围见[既有 Wi-Fi 证据与缺项](WIFI_STATUS.md)。
 
 Report a short reproducible example, version and hardware details via [Issues](https://github.com/Ohhellboy/Draftor/issues). You do not need to upload a manuscript, full serial log or flash backup. Third-party provenance questions remain in [Resource Status](RESOURCE_STATUS.md).
 

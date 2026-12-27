@@ -6,35 +6,40 @@ Draftor is an open-source, portable Chinese writing device built around a microc
 
 It aims to provide a distraction-free writing experience: no internet connection is needed, there are no AI writing features, and the device keeps to basic editing and document transfer.
 
-## Latest release: Alpha 3 — Waveshare
+## Latest release for Waveshare · Alpha 3.1
 
-Alpha 3 for the Waveshare ESP32-S3-RLCD-4.2 introduces learning from word selection: words that you select repeatedly can move higher in the candidate list. Full Pinyin, Xiaohe Shuangpin, and Wubi 86 share these learned preferences.
+Add words directly from the editor in Full Pinyin or Xiaohe Shuangpin. The new four-bar indicator gives a battery estimate. This release also improves connections with some BLE keyboards.
 
-Up to seven single-character candidates appear per row in horizontal layout or per column in vertical layout. Multi-character candidates use the space they need (four two-character candidates or two three-character candidates per row). Bluetooth keyboard connection is faster, and switching between previously paired keyboards is easier.
+[Back up your Alpha 3 card](docs/INSTALL.md#backup) before upgrading. In Alpha 3.1, `Ctrl+F6` only toggles selection learning. Use `F6`, `Ctrl+S` or `Cmd+S` to save manually.
 
-| Hardware | Alpha 3 availability | Download and instructions |
-|---|---|---|
-| Waveshare ESP32-S3-RLCD-4.2 (ST7305) | **First release batch** | [Firmware and matching resources](https://github.com/Ohhellboy/Draftor/releases) · [Installation](docs/INSTALL.md) |
-| Original ESP32-S3 N16R8 + Osptek ST7306 | Alpha 3 to follow | [Earlier releases](https://github.com/Ohhellboy/Draftor/releases) |
-| Raspberry Pi Pico 2 W | Alpha 3 to follow | [Hardware notes](docs/HARDWARE.md) |
+| Hardware | Firmware and guides |
+|---|---|
+| Waveshare ESP32-S3-RLCD-4.2 (non-touch, ST7305) | [Alpha 3.1 firmware](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1) and [installation guide](docs/INSTALL.md) |
+| Original ESP32-S3 N16R8 + Osptek ST7306 | [Firmware for the original board](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.2.1) |
+| Raspberry Pi Pico 2 W | [Hardware notes and display example](docs/HARDWARE.md) |
 
-All three hardware variants will share the Alpha 3 name, but **their firmware images are not interchangeable**. This release batch is for the Waveshare board only. [Read the Waveshare Alpha 3 release notes](docs/RELEASE_NOTES.md).
+[First installation](docs/INSTALL.md#newcard) · [Upgrading from Alpha 3](docs/INSTALL.md#upgrade) · [Replacing only the card](docs/CARD.md)
+
+Choose the firmware for your board. [Web installer in Chinese](https://draftor.tcssn.org/) · [Release notes](docs/RELEASE_NOTES.md) · [User guide](docs/USAGE.md) · [Keyboard reference](docs/KEYBOARD.md)
 
 ![Draftor prototype running Chinese input](draftor-prototype.jpg)
 
-## Features and hardware
+## Waveshare features and hardware
 
 | Feature | Support |
 |---|---|
 | Chinese input | Full Pinyin, Xiaohe Shuangpin, and Wubi 86 |
+| Selection learning | Full Pinyin, Xiaohe Shuangpin and Wubi 86 share the learning history for a given entry |
+| User dictionary | Add a word as you type or from a selection, and edit its reading in either Pinyin scheme |
+| Battery indicator | One to four bars at the top right, estimated from voltage |
 | English input | Direct English input |
 | Character display | Simplified, Traditional, and variant Chinese characters using the supplied font resources |
 | Writing layout | Horizontal and vertical |
-| Document management | Local saving, Chinese file menus, renaming, trash and help |
+| Document management | Autosave, manual saves and recovery, renaming, trash and help |
 | Find in a manuscript | Chinese and English queries, forward/backward search and wraparound in both layouts |
-| Document transfer | Import and export over USB and local Wi-Fi |
+| Document transfer | Import and export over USB and experimental local Wi-Fi |
 
-The project supports two ESP32-S3 hardware variants: the **Waveshare ESP32-S3-RLCD-4.2** with an integrated ST7305 display and TF slot, and the original **ESP32-S3 N16R8 + Osptek ST7306** with external display and TF modules. **The Alpha 3 firmware in this release is only for the Waveshare board**. The original board's Alpha 3 build will follow; its earlier firmware remains available in [GitHub Releases](https://github.com/Ohhellboy/Draftor/releases).
+The Waveshare board has an integrated monochrome ST7305 display and microSD slot. The original board uses a separate black, white and red Osptek ST7306 display and card module. This Alpha 3.1 firmware is for the non-touch Waveshare ESP32-S3-RLCD-4.2 only.
 
 The repository also provides standalone ST7306 display examples for the Raspberry Pi Pico 2 W. See [Hardware](docs/HARDWARE.md) for requirements and differences.
 
@@ -42,21 +47,15 @@ The repository also provides standalone ST7306 display examples for the Raspberr
 
 ### Install the firmware
 
-Get the **Waveshare Alpha 3 firmware and matching resources** from [GitHub Releases](https://github.com/Ohhellboy/Draftor/releases), then follow the [installation guide](docs/INSTALL.md). Do not flash this image to the original ST7306 board or Pico 2 W.
-
-Existing compatible dictionaries and fonts can be retained on the TF card, but Alpha 3 also needs its matching learning index. Follow the installation guide for manuscript and learning directories; **updating the firmware alone does not migrate old manuscripts**. Back up your writing and any existing learning records before upgrading.
+Check the board and version in the [Draftor web installer](https://draftor.tcssn.org/) (in Chinese) before installing.
 
 ### Write and transfer documents
 
-The [user guide](docs/USAGE.md) covers keyboard shortcuts, Chinese input, Find, renaming documents, and transferring files over USB and local Wi-Fi.
-
-Alpha 3 remains a test release, and local Wi-Fi document transfer is experimental. Back up important writing regularly; see [Known Issues](docs/KNOWN_ISSUES.md).
+The [user guide](docs/USAGE.md) covers Chinese input, user dictionaries, writing layouts, Find, manuscript management and transfer. See the [keyboard reference](docs/KEYBOARD.md) for commands by screen. Local Wi-Fi transfer remains experimental. Keep a separate backup of important manuscripts. [Known issues](docs/KNOWN_ISSUES.md)
 
 ### Build from source
 
-Use the source and build inputs corresponding to the Waveshare Alpha 3 release, and select the Waveshare target according to the [build guide](docs/BUILD.md). The device also needs compatible TF resources. Other Alpha 3 targets will be supplied with their respective release batches.
-
-GitHub's automatically generated “Source code” archives are repository snapshots. To install the device, use the matching files supplied on the release page.
+Follow the [build guide](docs/BUILD.md) with the source and build inputs for the Waveshare Alpha 3.1 release. To install Draftor, download the firmware from the release page. GitHub’s automatic Source code archives are snapshots of the repository.
 
 ## Chinese input: bgIME
 

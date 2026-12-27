@@ -6,39 +6,40 @@
 
 它希望提供一种无打搅的写作方式：无需联网，没有 AI 写作功能，保留基本编辑和文稿传输功能。
 
-## 最新发布：Alpha 3 · 微雪
+## 最新发布　微雪版 Alpha 3.1
 
-微雪 ESP32-S3-RLCD-4.2 的 Alpha 3 加入选词学习：原本排在后面的词，被多次选中后，可以排得更靠前。全拼、小鹤双拼和五笔86共用这份学习记录。
+全拼和小鹤双拼支持从正文收录新词。右上角新增四档电量提示。部分 BLE 键盘的连接方式也有改进。
 
-单字候选词在横排每行、竖排每列最多显示7项，多字候选词按实际字数显示（双字候选词每行4个候选，三字候选词每行2个候选，以此类推）。蓝牙键盘的连接速度更快，换用已配对键盘也更方便。
+从 Alpha 3 升级前请先[备份原卡](docs/INSTALL.zh-CN.md#backup)。升级后，`Ctrl+F6` 只切换选词学习，手动保存请按 `F6`、`Ctrl+S` 或 `Cmd+S`。
 
-| 硬件 | Alpha 3 发布情况 | 下载与说明 |
-|---|---|---|
-| 微雪 ESP32-S3-RLCD-4.2（ST7305） | **首批发布** | [获取微雪版固件及配套资源](https://github.com/Ohhellboy/Draftor/releases) · [安装指南](docs/INSTALL.zh-CN.md) |
-| 原版 ESP32-S3 N16R8＋Osptek ST7306 | Alpha 3 后续发布 | [历史版本](https://github.com/Ohhellboy/Draftor/releases) |
-| Raspberry Pi Pico 2 W | Alpha 3 后续发布 | [硬件与开发进展](docs/HARDWARE.md) |
+| 硬件 | 固件与说明 |
+|---|---|
+| 微雪 ESP32-S3-RLCD-4.2（非触控版，ST7305） | [Alpha 3.1 固件](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1) 和[安装指南](docs/INSTALL.zh-CN.md) |
+| 原版 ESP32-S3 N16R8＋Osptek ST7306 | [原版固件](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.2.1) |
+| Raspberry Pi Pico 2 W | [硬件说明与显示示例](docs/HARDWARE.md) |
 
-三种硬件共用 Alpha 3 名称，但固件不通用，不能混刷。本次先发布微雪版。[阅读 Alpha 3 微雪版更新说明](docs/RELEASE_NOTES.zh-CN.md)。
+[第一次安装](docs/INSTALL.zh-CN.md#newcard) · [从 Alpha 3 升级](docs/INSTALL.zh-CN.md#upgrade) · [只更换 TF 卡](docs/CARD.zh-CN.md)
+
+请按板型选择固件。[草稿机烧录网站](https://draftor.tcssn.org/) · [更新说明](docs/RELEASE_NOTES.zh-CN.md) · [操作手册](docs/USAGE.zh-CN.md) · [快捷键速查](docs/KEYBOARD.zh-CN.md)
 
 ![运行中文输入的草稿机原型](draftor-prototype.jpg)
 
-## 主要功能与硬件
+## 微雪版主要功能与硬件
 
 | 功能 | 支持内容 |
 |---|---|
 | 中文输入 | 全拼、小鹤双拼、五笔86 |
+| 选词学习 | 全拼、小鹤双拼和五笔86共用同一词条的学习记录 |
+| 用户造词 | 全拼和小鹤双拼支持立即收录、选择收录和修改读音 |
+| 四档电量提示 | 根据电池电压估算，右上角显示一至四格 |
 | 英文输入 | 英文直接输入 |
 | 文字显示 | 使用配套字库显示简体、繁体与异体汉字 |
 | 排版 | 横排和竖排 |
-| 文稿管理 | 本地保存、中文文件列表、重命名、回收站和帮助 |
+| 文稿管理 | 自动保存、手动保存与恢复、改名、回收站和帮助 |
 | 文内查找 | 中文及英文查询、前后查找与回绕，适配横排和竖排 |
 | 文稿传输 | USB 导入导出；实验性本地 Wi-Fi 传输 |
 
-草稿机已有两套 ESP32-S3 硬件配置，但**本次 Alpha 3 固件只适用于微雪板**：
-
-**微雪 ESP32-S3-RLCD-4.2：** 使用板载 ST7305 黑白反射屏和 TF 卡槽，对应本次 Alpha 3 固件。
-
-**ESP32-S3 N16R8＋Osptek ST7306：** 使用独立的黑白红反射屏和 TF 模块；其 Alpha 3 固件将在后续批次提供。旧版固件可从[历史 Releases](https://github.com/Ohhellboy/Draftor/releases)获取。
+微雪 ESP32-S3-RLCD-4.2 使用板载 ST7305 黑白反射屏和 TF 卡槽。原版 ESP32-S3 N16R8 使用独立的 Osptek ST7306 黑白红反射屏和 TF 模块。这份 Alpha 3.1 固件只适用于微雪 ESP32-S3-RLCD-4.2 非触控版。
 
 仓库也提供 Raspberry Pi Pico 2 W 的独立 ST7306 显示示例。接线、设备要求及硬件差异见[硬件说明](docs/HARDWARE.md)。
 
@@ -46,23 +47,15 @@
 
 ### 安装固件
 
-从 [GitHub Releases](https://github.com/Ohhellboy/Draftor/releases) 获取 **Alpha 3 微雪版固件和配套资源**，按[微雪版安装指南](docs/INSTALL.zh-CN.md)操作。不要将此固件刷入原版 ST7306 或 Pico 2 W。
-
-已有兼容词库和字体的 TF 卡可以继续保留原文件，但还需要加入 Alpha 3 配套的学习索引，并按指南核对文稿与学习目录。**仅更新固件不会自动迁移旧文稿。**更新前请备份文稿和已有学习记录。
-
-安装指南区分首次安装和已有兼容分区的固件更新。首次安装会清除设备内部 Flash，请提前备份需要保留的内容；无需格式化 TF 卡。
+在[草稿机烧录网站](https://draftor.tcssn.org/)核对板型和目标版本后再安装。
 
 ### 写作和传输
 
-[操作手册](docs/USAGE.zh-CN.md)介绍中文输入、横竖排、查找、文稿管理，以及 USB 和本地 Wi-Fi 文稿传输。
-
-Alpha 3 仍是测试版本，本地 Wi-Fi 传输属于实验功能。重要文稿请定期导出备份，其他使用限制见[已知问题](docs/KNOWN_ISSUES.md)。
+[操作手册](docs/USAGE.zh-CN.md)介绍中文输入、用户词库、横竖排、查找、文稿管理和传输。各界面的操作见[快捷键速查](docs/KEYBOARD.zh-CN.md)。本地 Wi-Fi 传输仍为实验功能。请定期导出重要文稿，另存备份。[已知问题](docs/KNOWN_ISSUES.md)
 
 ### 自行编译
 
-自行编译微雪 Alpha 3 时，请使用本批发行对应的源码和构建输入，按[构建指南](docs/BUILD.md)准备工具链并选择微雪目标。运行时还需要与此固件匹配的 TF 资源。其他硬件的 Alpha 3 构建输入随各自批次提供。
-
-GitHub 自动生成的 Source code 压缩包是仓库快照。安装设备请使用发行页提供的固件及配套文件。
+请按[构建指南](docs/BUILD.md)准备与微雪 Alpha 3.1 配套的源码和构建材料。安装设备请下载发行页中的固件。GitHub 自动生成的 Source code 压缩包是仓库快照。
 
 ## 中文输入引擎：bgIME 大鹅输入法
 

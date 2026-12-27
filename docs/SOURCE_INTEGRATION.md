@@ -1,5 +1,9 @@
 # Source integration / 源码入口
 
+[Alpha 3.1 product](../integration/product/) · [User dictionary](../integration/product/src/l2_words.cpp) · [Core view](../integration/product/dependencies/core/include/hanime/user_lexicon.hpp) · [Build](BUILD.md)
+
+## Alpha 2.1 history / 历史记录
+
 Alpha 2.1 combines Chinese Find, Chinese menus and the revised editor status display with the existing Alpha 2 engine and runtime resources. Product versions follow [VERSIONING.md](../VERSIONING.md).
 
 Alpha 2.1 在既有Alpha 2引擎与运行资源上加入中文查找、中文菜单和编辑器状态栏。产品版本约定见上述文档。

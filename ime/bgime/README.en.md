@@ -8,13 +8,43 @@ bgIME (Big Goose Input Method Engine) is a Chinese input engine designed for res
 
 It supports Full Pinyin, Xiaohe Shuangpin, and Wubi 86. Each input scheme has its own encoding rules, while sharing lexical resources, candidate lookup, and text submission through a common engine. Dictionaries can be stored on a TF card and read on demand, enabling Chinese input on microcontrollers with limited memory.
 
-bgIME powers [Draftor](../../README.en.md), an open-source writing device. Draftor Alpha 3 for Waveshare includes learning from word selection, shared across Full Pinyin, Xiaohe Shuangpin, and Wubi 86. Its Core can be built independently, and the repository includes command-line examples for developers interested in integrating the engine into other projects.
+bgIME powers [Draftor](../../README.en.md), an open-source writing device. You can build Core independently and use the command-line examples to explore how to integrate it into another project.
+
+[Developer documentation](https://draftor.tcssn.org/bgime/) · [Name and logo policy](../../TRADEMARKS.md)
+
+The software licence and permission to use the project’s branding are separate. Identify the source and maintainer of independent integrations and distributions. Technical identifiers can be retained under the applicable licence.
 
 ## Why “Big Goose”?
 
 The name “Big Goose” comes from the many ways of writing the Chinese character 鹅 (“goose”). The six characters 鹅, 鵝, 鵞, 䳗, 䳘 and 𨿍 (我 on the left, 隹 on the right) each have their own Unicode code point. The [*Dictionary of Chinese Character Variants*](https://dict.variants.moe.edu.tw/dictView.jsp?ID=52649) records 11 variant forms of 鵝.
 
 bgIME has no ambition to include them all, but the diversity of writing represented by 鹅 inspired the engine's name. (For the record, this has absolutely nothing to do with the engine designer's experiences of being attacked by domestic geese and swans.)
+
+## User dictionary in Draftor Alpha 3.1 for Waveshare
+
+### Adding and querying entries
+
+Draftor lets users add words in Full Pinyin and Xiaohe Shuangpin in the manuscript editor. The host takes 2–8 consecutive Chinese characters from recent input or a selection. Once the user checks each syllable in Full Pinyin without tones, the host stores the word and reading. Both paths use the same storage and lookup logic.
+
+| Word | Reading | Full Pinyin code | Xiaohe Shuangpin code |
+|---|---|---|---|
+| 鹿邮 | `lu you` | `luyou` | `luyz` |
+
+Both codes refer to one entry. Adding words is unavailable in Rename, Find and Wubi 86 input.
+
+### Selection learning
+
+Adding a word makes it available for lookup. It adds no selection count. A choice can count towards learning when the user explicitly selects a candidate below first place and the host accepts the text into the manuscript.
+
+Full Pinyin, Xiaohe Shuangpin and Wubi 86 share learning history for the same entry. Each scheme can return a different set of candidates, so rankings can differ. Resetting a preference keeps the dictionary entry.
+
+### Storage and startup in Draftor
+
+The Waveshare edition stores the user dictionary and learning history on the microSD card. With no Alpha 3.1 personal data on the card, Draftor imports compatible Alpha 3 history at first startup. Valid Alpha 3.1 records, including resets, take priority.
+
+Draftor handles keyboard commands, migration and manuscript saves. Other hosts can supply their own controls and choose when to save.
+
+[Integration guide](https://draftor.tcssn.org/bgime/integration/) · [Draftor user guide](../../docs/USAGE.md) · [Keyboard reference](../../docs/KEYBOARD.md)
 
 ## bgIME improvements in Draftor Alpha 2
 
@@ -129,7 +159,7 @@ See [Source Integration](../../docs/SOURCE_INTEGRATION.md) for a more detailed s
 
 | Component | Version |
 |---|---|
-| [Draftor](https://github.com/Ohhellboy/Draftor/releases) | Alpha 3 (Waveshare first batch) |
+| [Draftor](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.3.1) | Alpha 3.1 (Waveshare) |
 | bgIME Core | `0.13.1-rc.1` |
 | Core public API | `0.13.0` |
 | Core CMake library version | `0.13.1` |
@@ -141,6 +171,8 @@ The Alpha 2 lookup and text-reading implementation described here corresponds to
 Core source directories and CMake targets continue to use the `HanIME` name.
 
 ### Dictionaries and indexes
+
+Alpha 3.1 for Waveshare uses the same [dictionary and font](https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.2.1/Draftor_v0.1.0-alpha.2.1_Resources.zip) and [learning index](https://github.com/Ohhellboy/Draftor/releases/download/v0.1.0-alpha.3/Draftor_v0.1.0-alpha.3_WAVESHARE_RLCD42_LearningIndex.zip) as Alpha 3. The [installation guide](../../docs/INSTALL.md) lists the separate personal data folders.
 
 Draftor Alpha 2 and Alpha 2.1 use the same **format4** resource set, stored at:
 
@@ -164,9 +196,12 @@ Resource provenance and related licensing matters are documented in [Third-Party
 
 A Chinese invention patent application has been filed concerning the shared stable lexical identity technology.
 
-Some features are still in development:
+### Current support
 
-- The Waveshare Draftor Alpha 3 build includes shared learning from word selection. The scoring policy and save shortcut may continue to evolve.
+- Full Pinyin, Xiaohe Shuangpin and Wubi 86 continue to share learning history for the same entry. The user dictionary in Waveshare Alpha 3.1 applies to the two Pinyin schemes in the editor.
+
+### Integration limits
+
 - Input schemes are integrated through the existing module interfaces. A general plugin ABI is not currently provided.
 - The existing Host file adapters use POSIX APIs. Other platforms require corresponding platform adapters.
 
