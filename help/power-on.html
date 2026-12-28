@@ -1,32 +1,29 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>TF卡准备好了，接下来如何开机？ · 草稿机</title>
-  <link rel="stylesheet" href="../assets/install-31.css">
-</head>
-<body>
-  <header><a href="../" aria-label="草稿机安装页">草稿机 <span>Draftor</span></a><span class="candidate">开机帮助</span></header>
-  <main class="help-page"><article class="help-article">
-    <a class="back-link" href="../">返回安装页</a>
-    <h1>TF卡准备好了，接下来如何开机？</h1>
-    <p>网页显示「安装完成」后拔下 USB 线。首次安装请使用准备好的新卡，升级后插回原卡。</p>
-    <ol class="help-steps">
-      <li><strong>确认卡已安全弹出。</strong>升级后无须重新复制资料。</li>
-      <li><strong>断电后插卡。</strong><br>草稿机断电时，把 TF 卡插入顶部卡槽。</li>
-      <li><strong>接上 USB 电源。</strong><br>正常开机时不需要按住 1 号键。接上 USB 供电；如果没有自动开机，再短按 2 号键。</li>
-      <li><strong>查看草稿机画面。</strong><br>正常开机后会进入草稿机的写作界面。第一次使用时，正文可以是空白；已有文稿时，显示的内容可能与示例不同。</li>
-    </ol>
-    <img class="board-diagram" src="../assets/hardware-front.svg" width="620" height="540" alt="屏幕正面示意图：TF 卡槽和 USB 接口在上面，TF 卡槽在左、Type-C 接口在右；左侧三个按钮从上到下是 1、2、3 号键。">
-    <figure class="boot-example">
-      <img class="runtime-photo" src="../assets/power-on-screen.svg" width="620" height="640" alt="草稿机开机后的写作界面线稿示意图：上方为文稿名称，中间是正文区域，下方为输入与状态提示区域。">
-      <figcaption>开机画面示意图。正文可以是空白，文稿名称和提示文字会因使用情况而不同。</figcaption>
-    </figure>
-    <h2>连接键盘</h2><p>让低功耗蓝牙（BLE）键盘进入配对模式，按屏幕提示连接。按 F2 打开文档列表，在列表中按 F1 查看帮助。</p><p>关机前，结束输入和传输，回到正文，等底栏显示「已保存」即可关机。<a href="../keyboard/">按键速查</a></p><h2>使用电池</h2>
-    <p>安装完成后可以装入电池。装好电池后，需要先接一次 USB 电源；开机后可以拔掉 USB 线，使用电池供电。以后短按 2 号键开机，长按 2 号键关机。</p>
-    <p class="source-note">供电及开关机方法参考<a href="https://docs.waveshare.net/ESP32-S3-RLCD-4.2/FAQ/" target="_blank" rel="noopener">微雪官方 FAQ</a>。本页的 1、2、3 号键与安装页使用同一张正面示意图。</p>
-  </article></main>
-  <footer><span>微雪 Alpha 3.1 · 开机帮助</span><a href="../">返回安装页</a></footer>
-</body>
-</html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>开机与连接键盘 · Draftor 草稿机</title><link rel="icon" href="/assets/c3/seal.png">
+<link rel="stylesheet" href="/assets/c3.css">
+</head><body class="power">
+<header class="mast"><a class="identity" href="/" aria-label="Draftor 草稿机安装页"><img class="" src="/assets/c3/seal.png" width="47" height="46" alt=""><span>Draftor</span><b>草稿机</b></a>
+<nav aria-label="主要导航"><a href="/usage/">操作手册</a><a href="/keyboard/">按键速查</a><a href="/help/">安装帮助</a></nav></header>
+<main class="reader">
+<a class="back" href="/"><svg viewBox="0 0 25 24" width="25" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 12H3m7-7-7 7 7 7"/></svg> 返回安装页</a>
+<div class="heading"><h1>开机与连接键盘</h1><span>微雪 · Alpha 3.1</span></div>
+<section class="power-grid">
+<ol class="power-steps">
+<li><img class="pencil" src="/assets/c3/p1.png" width="42" height="79" alt=""><div><h2>断电插卡</h2><p>网页显示「安装完成」后，拔下 USB 线。<br>从电脑安全弹出 TF 卡，插入机身顶部卡槽。</p></div></li>
+<li><img class="pencil" src="/assets/c3/p2.png" width="65" height="78" alt=""><div><h2>接通电源</h2><p>接上 USB 电源，开机时不用按住 1 号键。<br>如果没有自动开机，短按左侧的 2 号键。</p></div></li>
+<li><img class="pencil" src="/assets/c3/p3.png" width="63" height="81" alt=""><div><h2>连接蓝牙键盘</h2><p>让低功耗蓝牙键盘进入配对模式，按屏幕提示连接。<br>按 F2 打开文档列表，再按 F1 查看帮助。</p></div></li>
+</ol>
+<img class="big-board" src="/assets/c3/power.png" width="457" height="531" alt="短按左侧中间的 2 号键，屏幕亮起后连接蓝牙键盘。">
+</section>
+<div class="faq">
+<details><summary>如何使用电池？</summary><p>安装期间不要装电池。安装完成并断电后再装入电池，先接一次 USB 电源。开机后可拔掉 USB 线，使用电池供电。以后短按 2 号键开机，长按 2 号键关机。</p><p>四档电量按电压估算，四格不一定表示充满，每一格也不固定对应 25%。<a href="https://docs.waveshare.net/ESP32-S3-RLCD-4.2/FAQ/" target="_blank" rel="noopener">微雪官方 FAQ ↗</a></p></details>
+<details><summary>什么时候可以关机？</summary><p>在 Alpha 3.1 上结束输入和传输，回到正文，等底栏显示「已保存」即可关机。按 F6、Ctrl+S 或 Cmd+S 可手动保存。Ctrl+F6 只切换选词学习。</p><p>如果提示学习或位置保存失败，请先排除故障，回到正文按 F6 重试。<a href="/usage/">查看操作手册</a></p></details>
+<details id="pair"><summary>怎样配对或重新连接键盘？</summary><p>使用低功耗蓝牙（BLE）键盘。多信道键盘通常要长按信道键进入配对模式。底栏若显示六位配对码，请在键盘上输入并按 Enter。若提示在机身确认，按机身提示操作。</p><p>回连时选回原信道。换键盘前先断开当前键盘。最多记住三把键盘，第四把配对成功后才会替换最早的一份记录。<a href="/keyboard/">按键速查与反查</a></p></details>
+<details><summary>怎样确认已经开机？</summary><p>正常开机后会进入写作界面。第一次使用时正文可以为空。若看到「检查学习记录」，请等检查完成，不要断电或拔卡。按 F2 查看已有文稿。</p><img class="board" src="/assets/power-on-screen.svg" width="620" height="640" alt="写作界面示意图，上方是文稿名，中间是正文，下方是输入与状态提示。"></details>
+</div>
+</main>
+<footer class="foot"><a href="/">返回安装页</a><a href="/help/">安装帮助</a><a class="versions" href="/docs/alpha-3.1.html" target="_blank" rel="noopener">发行清单与历史版本 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 18 4M6 4h12v12"/></svg></a></footer>
+</body></html>

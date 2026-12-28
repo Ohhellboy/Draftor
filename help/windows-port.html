@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>在 Windows 中找到草稿机 · 安装帮助</title>
-  <link rel="stylesheet" href="../assets/install-31.css">
-</head>
-<body>
-  <header><a href="../" aria-label="草稿机安装页">草稿机 <span>Draftor</span></a><span class="candidate">安装帮助</span></header>
-  <main class="help-page"><article class="help-article">
-    <a class="back-link" href="../">返回安装页</a>
-    <h1>在 Windows 中找到草稿机</h1>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>在 Windows 中查找设备端口 · Draftor 草稿机</title><link rel="icon" href="/assets/c3/seal.png">
+<link rel="stylesheet" href="/assets/c3.css">
+</head><body class="docs">
+<header class="mast"><a class="identity" href="/" aria-label="Draftor 草稿机安装页"><img class="" src="/assets/c3/seal.png" width="47" height="46" alt=""><span>Draftor</span><b>草稿机</b></a>
+<nav aria-label="主要导航"><a href="/usage/">操作手册</a><a href="/keyboard/">按键速查</a><a href="/help/">安装帮助</a></nav></header>
+<main class="reader">
+<a class="back" href="/"><svg viewBox="0 0 25 24" width="25" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 12H3m7-7-7 7 7 7"/></svg> 返回安装页</a>
+<div class="heading"><h1>在 Windows 中查找设备端口</h1><span>微雪 · Alpha 3.1</span></div>
+<article class="text windows">
     <p>用“设备管理器”看一看，电脑把草稿机显示在哪一项。</p>
     <ol class="help-steps">
       <li><strong>打开设备管理器。</strong><br>点击屏幕下方的 Windows“开始”按钮，输入“设备管理器”，再点击搜索结果中的“设备管理器”。</li>
@@ -29,7 +29,7 @@
     <h2>没找到端口，或看到了黄色叹号？</h2>
     <p>把“设备管理器”的完整窗口截图发给测试负责人。若设备旁有黄色叹号，再双击那一项，把“常规”页中“设备状态”的文字一并截下。先保留这些信息，不用自行反复安装驱动。</p>
     <p class="source-note">查看方法参考：<a href="https://learn.microsoft.com/zh-cn/windows-hardware/drivers/install/using-device-manager" target="_blank" rel="noopener">微软：打开设备管理器</a>、<a href="https://docs.espressif.com/projects/esp-idf/zh_CN/latest/esp32s3/get-started/establish-serial-connection.html#check-port-on-windows" target="_blank" rel="noopener">乐鑫：断开、接回识别端口</a>。截图来自<a href="https://docs.espressif.com/projects/esp-techpedia/zh_CN/latest/esp-friends/get-started/try-firmware/try-firmware-usb-driver.html" target="_blank" rel="noopener">乐鑫官方文档</a>，圈线为本页添加；仅作查看位置的示例，不是本次 Windows 实板验收记录。</p>
-  </article></main>
-  <footer><span>微雪 Alpha 3.1 · 安装帮助</span><a href="../">返回安装页</a></footer>
-</body>
-</html>
+  </article>
+</main>
+<footer class="foot"><a href="/">返回安装页</a><a href="/help/">安装帮助</a><a class="versions" href="/docs/alpha-3.1.html" target="_blank" rel="noopener">发行清单与历史版本 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 18 4M6 4h12v12"/></svg></a></footer>
+</body></html>

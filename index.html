@@ -1,68 +1,41 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>安装草稿机 · 微雪 Alpha 3.1</title>
-  <link rel="stylesheet" href="/assets/install-31.css">
-<script type="module" src="/assets/install-31.js"></script></head>
-<body><header><a href="/">草稿机 <span>Draftor</span></a><span class="candidate">微雪 · Alpha 3.1</span></header>
-<main><section class="installation">
-<p class="eyebrow">微雪非触控版　·　ST7305</p>
-<h1>安装草稿机 Alpha 3.1</h1><p>适用于微雪 <strong>ESP32-S3-RLCD-4.2 非触控版</strong>（16 MB，ST7305）。请用电脑浏览器和 USB 数据线安装。</p>
-
-<p>已有 Alpha 3 的用户请先保存并备份整卡。只换卡无需刷机。</p>
-<nav class="choices" id="choices" aria-label="安装方式">
-<a href="#first" data-route="fresh">首次安装</a><a href="#upgrade" data-route="update">从 Alpha 3 升级</a><a href="/card/">只更换 TF 卡</a>
-</nav>
-<noscript>请启用 JavaScript 才能安装。<a href="/upgrade/">升级指南</a></noscript>
-<div id="fresh-guide" hidden><div id="first"></div><div id="newcard"></div>
-<div id="card-title"><h2>1. 准备 TF 卡</h2>
-<p>准备一张空白 TF 卡。点击「下载存储卡资料」并解压。将 <code>HANIME</code> 和 <code>WAVESHARE_R7_L1_AREV1_RES_20261112</code> 两个文件夹直接放在卡的最外层，安全弹出 TF 卡。</p>
-      <div class="card-download">
-        <div class="card-instructions">
-          <div class="download-row">
-            <a id="tf-download" href="https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk" target="_blank" rel="noopener">下载存储卡资料</a>
-            <span id="tf-code">提取码：<strong>dkfk</strong></span>
-            <button id="copy-code" type="button">复制提取码</button>
-          </div>
-          <p id="copy-result" role="status"></p>
-        </div>
-        <figure class="tf-qr">
-          <img src="assets/tf-download-qr.png" width="240" height="240" alt="百度网盘下载二维码，已包含提取码 dkfk">
-          <figcaption>手机扫码下载</figcaption>
-        </figure>
-      </div>
-      <figure class="folder-diagram" aria-label="存储卡目录示意图，存储卡内直接包含 HANIME 和 WAVESHARE_R7_L1_AREV1_RES_20261112 两个文件夹">
-        <figcaption>目录示意图</figcaption>
-        <div class="card-root">存储卡</div>
-        <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>HANIME</span></div>
-        <div class="folder-row"><span class="folder-icon" aria-hidden="true"></span><span>WAVESHARE_R7_L1_AREV1_RES_20261112</span></div>
-      </figure>
-</div><h2>2. 安装到微雪开发板</h2>
-<p><strong>首次安装会清空整个内部闪存，包括原有固件、设置和配对。请先备份，取出 TF 卡。</strong> 先断开 USB，取下电池。安装期间不要装回电池。</p>
-<ol>
-<li>按住机身 1 号键，插好顶部的 USB 数据线后松开。</li>
-<li>点击「安装草稿机」，在连接窗口选择微雪设备的串口。</li>
-</ol>
-</div>
-<div id="upgrade-guide" hidden><div id="upgrade"></div><div id="backup"></div><h2>从 Alpha 3 升级到 Alpha 3.1</h2>
-<p><strong>升级只需更新机身固件，原来的 TF 卡可以继续用。</strong> 本页支持微雪非触控版公开 Alpha 3，需匹配启动文件和 B 分区，活动槽为 app0。升级只写该槽的 App，保留设置与配对。试验版、其他版本或检查不通过时会停止，请勿改选首次安装。</p>
-<h3>1. 在 Alpha 3 上保存文稿</h3>
-<p>结束输入和传输，回到正文。选词学习开启时，按一次 <code>Ctrl+F6</code>（部分键盘需加按 <code>Fn</code>）。看到 <code>Saved; safe power off</code> 即可关机。如果暂停学习后又改过文稿，按 <code>F6</code> 保存，等保存完成再关机。</p>
-<h3>2. 备份整张原卡</h3>
-<p>断电后取出 TF 卡，将卡内所有文件和文件夹（含隐藏项）复制到电脑上的新文件夹。核对备份后，从电脑安全弹出原卡。请保留原卡内容。只导出 TXT 会遗漏学习记录。</p>
-<h3>3. 安装 Alpha 3.1</h3>
-<p>原卡暂时不用插回。断开 USB，取下电池。按住机身 1 号键，插好 USB 数据线后松开。点击「安装草稿机」，选择微雪设备的串口。安装期间不要装回电池或拔线。页面显示「安装完成」后拔下 USB 线。</p>
-</div>
-<div id="connection" hidden><p id="battery-warning" class="battery-warning"><strong>安装前请断开 USB，取下电池。安装期间不要装回电池。</strong></p><p id="board-warning">请先核对安装方式。</p>      <div class="install-action">
-        <button disabled id="install" type="button" aria-describedby="battery-warning board-warning">安装草稿机</button>
-
-      </div>
-      <p id="environment"></p>
-      <section id="status-panel" hidden aria-live="polite" aria-atomic="true">
-        <div class="status-heading"><span id="waiting-indicator" class="waiting-indicator" hidden aria-hidden="true"></span><h2 id="status"></h2></div>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>安装草稿机 Alpha 3.1 · Draftor 草稿机</title><link rel="icon" href="/assets/c3/seal.png">
+<link rel="stylesheet" href="/assets/c3.css"><script type="module" src="/assets/install-c3.js"></script>
+</head><body class="home">
+<header class="mast"><a class="identity" href="/" aria-label="Draftor 草稿机安装页"><img class="" src="/assets/c3/seal.png" width="47" height="46" alt=""><span>Draftor</span><b>草稿机</b></a>
+<nav aria-label="主要导航"><a href="/usage/">操作手册</a><a href="/keyboard/">按键速查</a><a href="/help/">安装帮助</a></nav></header>
+<main>
+<div class="intro"><h1>安装草稿机 <span id="version">Alpha 3.1</span></h1><p>微雪 ESP32-S3-RLCD-4.2 非触控版</p></div>
+<div class="steps">
+<section class="step prep" aria-labelledby="cards-title">
+<div class="scene"><img class="num" src="/assets/c3/n1.png" width="48" height="111" alt="第 1 步"><img class="art" src="/assets/c3/tf.png" width="294" height="281" alt="从电脑把两个文件夹复制到读卡器中的 TF 卡。"></div>
+<h2 id="cards-title">准备 TF 卡</h2>
+<p class="lead">新卡请下载资料，解压后将两个文件夹<br class="wide">一起复制到卡的最外层。</p>
+<div class="controls card-controls"><a class="primary get" href="https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk" id="download" target="_blank" rel="noopener"><svg viewBox="0 0 32 30" width="32" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v17m-7-7 7 7 7-7M3 19v5q0 2 2 2h22q2 0 2-2v-5"/></svg>下载存储卡资料</a>
+<span class="code">提取码 <samp id="tf-code">dkfk</samp><button type="button" id="copy-code" title="复制提取码" aria-label="复制提取码"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="15" height="15" rx="3"/><path d="M7 6V5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-1"/></svg></button></span></div>
+<p id="copy-result" role="status"></p>
+<details id="card-info"><summary>文件夹怎么放？</summary><div class="detail">
+<h3>新卡</h3>
+<p>解压下载的资料，把下面两个文件夹一起复制到 TF 卡最外层。打开卡时应直接看到它们，不要多套一层文件夹，也不要改名。</p>
+<figure class="folders"><figcaption>TF 卡</figcaption><ul><li>HANIME</li><li>WAVESHARE_R7_L1_AREV1_RES_20261112</li></ul></figure>
+<p>核对后从电脑安全弹出 TF 卡，等安装完成并断电后再插回。</p>
+<h3>原卡</h3><p>准备好的原卡可以继续用，无需重新下载。先在草稿机保存，关机后把整张卡连同隐藏文件备份到电脑。不要覆盖文稿或学习记录。</p>
+<p>只换卡无需烧录。<a href="/card/" target="_blank" rel="noopener">换卡与整卡备份</a>　<a href="/upgrade/" target="_blank" rel="noopener">Alpha 3 保存方法</a></p>
+<figure class="tf-qr"><a href="https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk" target="_blank" rel="noopener"><img src="/assets/tf-download-qr.png" width="148" height="148" alt="百度网盘存储卡资料二维码"></a><figcaption>手机扫码下载<br>提取码 dkfk</figcaption></figure></div></details>
+</section>
+<section class="step connect" id="connection" aria-labelledby="install-title">
+<div class="scene"><img class="num" src="/assets/c3/n2.png" width="82" height="100" alt="第 2 步"><img class="art" src="/assets/c3/usb.png" width="330" height="299" alt="按住左侧最上方的 1 号键，同时从顶部插入 USB 数据线。"></div>
+<h2 id="install-title">安装到开发板</h2>
+<p class="lead">先拔掉 USB 线，取出 TF 卡和电池。<br>按住 1 号键，插好 USB 线后松开。</p>
+<div class="controls"><button class="primary install" type="button" id="install" disabled>安装草稿机 <svg viewBox="0 0 32 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h26m-9-9 9 9-9 9"/></svg></button></div>
+<p id="board-warning">完整安装会覆盖机内数据，已有文稿请先备份。</p>
+<p id="environment" role="status"></p>
+<noscript>请在电脑端 Chrome 或 Edge 中启用 JavaScript 后安装。</noscript>
+<section id="status-panel" hidden aria-live="polite" aria-atomic="true">
+        <div class="status-heading"><span id="waiting-indicator" class="waiting-indicator" hidden aria-hidden="true"></span><strong id="status"></strong></div>
         <div id="progress-wrap" hidden>
           <div class="progress-label" id="progress-label"><span id="byte-count"></span><strong id="progress-value"></strong></div>
           <progress id="progress" value="0" max="1"></progress>
@@ -70,34 +43,22 @@
         <p id="keep-connected">请保持 USB 线连接</p>
         <p id="error-detail"></p>
         <details id="diagnostic-info" hidden><summary>诊断信息</summary><p id="error-code"></p></details>
-        <p id="success-help" hidden><a href="help/power-on.html" target="_blank" rel="noopener">开机与连接键盘</a></p>
+        <p id="success-help" hidden><a href="help/power-on.html" target="_blank" rel="noopener">继续第 3 步，插卡开机 ↗</a></p>
       </section>
-      <button id="empty-list" class="text-button" hidden type="button">连接窗口里没有设备</button>
-</div>
-<div id="fresh-start" hidden><h2>3. 插卡开机，连接键盘</h2>
-<p>断电时插入准备好的 TF 卡。正常开机时不用按住 1 号键。接通电源，若未自动启动，短按 2 号键。</p>
-<p>让低功耗蓝牙（BLE）键盘进入配对模式，按屏幕提示连接。按 <code>F2</code> 打开文档列表，在列表中按 <code>F1</code> 查看帮助。</p>
-<p><strong>关机前</strong>　结束输入和传输，回到正文。底栏显示「已保存」即可关机。按 <code>F6</code> 可手动保存。</p>
-<p><a href="/usage/">操作手册</a> · <a href="/keyboard/">按界面查快捷键</a></p>
-</div>
-<div id="upgrade-start" hidden><h3>4. 插回原卡，开机查看文稿</h3>
-<p>断电时插回原卡，无须重新下载资料，也无须把备份复制回原卡。正常开机时不用按住 1 号键。接通电源，若未自动启动，短按 2 号键。若屏幕显示「检查学习记录」，请等检查完成，期间不要断电或拔卡。进入正文后按 <code>F2</code> 查看原有文稿。</p>
-<h3>原来的学习记录会怎样？</h3>
-<p>卡上还没有新版个人数据时，草稿机会自动继承 Alpha 3 中兼容的学习记录。旧记录保留，之后两个版本各自记录。卡上已有有效的新版记录时，继续使用新版，已经清零的记录也不会恢复。</p>
-<p>看到「学习未继承，原记录保留」时，请保留原卡和备份，避免改名、合并或覆盖。</p>
-<p><strong>升级后的保存键</strong>　在正文按 <code>F6</code>、<code>Ctrl+S</code> 或 <code>Cmd+S</code> 手动保存。<code>Ctrl+F6</code> 只暂停或恢复选词学习。结束输入和传输后，回到正文，等底栏显示「已保存」即可关机。</p>
-</div>
-<div class="help-entry"><button class="text-button" type="button" id="port">连接窗口里没有设备</button><a href="/upgrade/">升级指南</a></div>
-      <section id="device-help" hidden tabindex="-1">
-        <h2>连接窗口里没有设备</h2><p>拔下 USB 线，确认已取下电池。按住 1 号键，插好线后再松开，重新选择串口。仍找不到设备时，换一根能传输数据的线。使用 Windows 时可<a href="https://draftor.tcssn.org/help/windows-port.html">在设备管理器中检查端口</a>。</p>
-
-        <ol class="help-steps">
-          <li><strong>先拔掉 USB 线，再取下电池。</strong></li>
-          <li><strong>按住 1 号键不要松开，把 USB 线插入草稿机顶部的 Type-C 接口。</strong></li>
-          <li><strong>USB 线插好后，再松开 1 号键。然后点击「安装草稿机」。</strong></li>
-        </ol>
-        <p class="step-note">插入 USB 线的过程中，要一直按住 1 号键；插好以后才能松开。</p>
-        <img id="board-diagram" class="board-diagram" data-src="assets/hardware-front.svg" width="620" height="540" alt="屏幕正面示意图：TF 卡槽和 USB 接口在上面，TF 卡槽在左、Type-C 接口在右；左侧三个按钮从上到下是 1、2、3 号键。">
-
-      </section>
-</section><nav class="more" aria-label="帮助与信息"><a href="/usage/">操作手册</a><a href="/keyboard/" target="_blank" rel="noopener">按键速查</a><a href="/help/power-on.html" target="_blank" rel="noopener">开机与连接键盘</a><a href="bgime/">bgIME 开发者文档</a><a href="/branding/">名称与标识使用政策</a></nav></main><footer><span id="version">微雪 Alpha 3.1</span><a href="/sources/Draftor_Web_R15_source.zip">网站源码与许可</a><a href="/docs/alpha-3.1.html">发行清单与历史版本</a></footer></body></html>
+<details id="device-help"><summary>连接窗口里没有设备？</summary><div class="detail">
+<p>安装过程中请保持连接。只有在尚未开始安装或已安全停止时，才可以重新接线。</p>
+<ol><li>拔下 USB 线，取出 TF 卡和电池。安装期间不要装电池。</li><li>按住机身左侧最上面的 1 号键，把 USB 数据线接入顶部的 Type-C 接口。插好后松开 1 号键。</li><li>用电脑端 Chrome 或 Edge 点「安装草稿机」，选中设备，再点浏览器的「连接」。</li></ol>
+<img class="board" id="board-diagram" src="/assets/hardware-front.svg" width="620" height="540" alt="正面左侧从上到下为 1、2、3 号键。顶部左侧是 TF 卡槽，右侧是 Type-C 接口。">
+<p>仍然看不到设备时，换一根能传输数据的 USB 线，关闭其他占用串口的程序。</p>
+<a href="/help/windows-port.html" target="_blank" rel="noopener">在 Windows 设备管理器中检查端口 ↗</a></div></details>
+</section>
+<section class="step boot" id="step-three" aria-labelledby="boot-title">
+<div class="scene"><img class="num" src="/assets/c3/n3.png" width="79" height="104" alt="第 3 步"><img class="art" src="/assets/c3/keyboard.png" width="275" height="320" alt="短按左侧中间的 2 号键开机，连接低功耗蓝牙键盘。"></div>
+<h2 id="boot-title">插卡开机</h2>
+<p class="lead">安装完成后，断电插回 TF 卡。<br>接通电源，连接蓝牙键盘。</p>
+<div class="controls"><a class="under" href="/help/power-on.html" target="_blank" rel="noopener">开机与连接键盘 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 18 4M6 4h12v12"/></svg></a></div>
+<p class="note">若未自动开机，短按中间的 2 号键。</p>
+</section>
+</div></main>
+<footer class="foot"><span>请使用电脑端 Chrome 或 Edge 浏览器</span><a class="versions" href="/docs/alpha-3.1.html" target="_blank" rel="noopener">发行清单与历史版本 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 18 4M6 4h12v12"/></svg></a></footer>
+</body></html>

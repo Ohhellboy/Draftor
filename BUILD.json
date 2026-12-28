@@ -1,10 +1,10 @@
 {
   "schema": "draftor-public-release/1",
-  "profile": "R15_WAVESHARE_ALPHA_3_1",
-  "version": "R15-public-a59e7f5ba33c",
-  "sourceCommit": "a59e7f5ba33c23cc77c3fe97cd71fadd617e0331",
-  "baseSourceCommit": "383342d0e5df6aae030010f4ff09787d88b58afa",
-  "previousPages": "28119e6b46290d1408d95dd8b9005e9d542f3814",
+  "profile": "C3_WAVESHARE_ALPHA_3_1",
+  "version": "C3-public-2b499caa540f",
+  "sourceCommit": "2b499caa540f96b0078f88c3f21021528f2a551b",
+  "baseSourceCommit": "a59e7f5ba33c23cc77c3fe97cd71fadd617e0331",
+  "previousPages": "3feb42c305759db979da5a71b0a57dc98236e811",
   "release": "v0.1.0-alpha.3.1",
   "tagObject": "669f0c949950659a3de9766620e24807d54da899",
   "releaseCommit": "268d18a59f61d2177fc5799d36ca3ad8ff026552",
@@ -56,9 +56,12 @@
       "sha256": "05da4128d132c0673ae28bf9a1f35d3997a017cd1995d51d38051dc15f55c3eb"
     }
   ],
-  "upgradeFrom": "v0.1.0-alpha.3",
-  "update": "Verified bootloader, B layout and active app0 only. Write App sectors only. No erase fallback.",
-  "fresh": "Explicit first installation. Full internal flash erase and four verified images.",
+  "installedApps": [
+    "v0.1.0-alpha.3",
+    "v0.1.0-alpha.3.1"
+  ],
+  "update": "Recognized Alpha 3 or 3.1, verified bootloader, B layout and active app0. Write 3.1 App sectors only. No erase fallback.",
+  "fresh": "Automatic full install for verified stable R14 clean states only. Full internal Flash erase and four verified images.",
   "successRequires": [
     "independent write verification",
     "successful serial close"
@@ -66,6 +69,6 @@
   "realUsbAvailable": true,
   "simulation": false,
   "deviceScope": "App accepted on one writing device. Browser installation and first migration were not tested on hardware.",
-  "sourceArchive": "sources/Draftor_Web_R15_source.zip",
+  "sourceArchive": "sources/Draftor_Web_C3_source.zip",
   "releaseLockSha256": "987864e628f2a24ae93e9223222e0202676975caa64d9152972eefec0466e493"
 }
