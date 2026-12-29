@@ -1,5 +1,9 @@
 # Build Draftor Alpha 3.1 for Waveshare
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Build%20Draftor%20Alpha%203.1%20for%20Waveshare&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FBUILD.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Build%20Draftor%20Alpha%203.1%20for%20Waveshare&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FBUILD.md%0A%0A).
+
 本批目标为微雪 ESP32-S3-RLCD-4.2、ST7305、180°，16 MiB Flash、8 MiB OPI PSRAM。构建以 [Alpha 3.1 目标清单](../release/alpha3.1/WAVESHARE_RLCD42.json)中的产品源码提交为准。运行时 TF 文件见 [TF 清单](../release/alpha3.1/TF_RESOURCES.json)。固件构建无需连接设备或准备 TF。
 
 Use Python 3.11+, Arduino CLI 1.4.1, Arduino-ESP32 3.3.11, esp-x32 2601 (Xtensa GCC 14.2.0) and the ESP32-S3 libraries that come with that core. The SDK `versions.txt` must match the [pinned version file](../vendor/versions.txt), including ESP-IDF 5.5.5. Use the ESP32 Arduino package from [Espressif](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html). Set `ARDUINO_CLI` to the installed executable and `DRAFTOR_SDK_SOURCE` to the Arduino data directory that contains `packages/`. The usual source is a local installed SDK; do not set either variable to a serial device.
@@ -24,3 +28,5 @@ To recreate the 3,587,304-byte learning lookup and its 117,760-byte proof from t
 ```sh
 python3 -B tools/generate_learning_index.py --resources ../Resources/HANIME/IME/B_SHORT_TEXT_20261018 --output generated-index
 ```
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Build%20Draftor%20Alpha%203.1%20for%20Waveshare&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FBUILD.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Build%20Draftor%20Alpha%203.1%20for%20Waveshare&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FBUILD.md%0A%0A)

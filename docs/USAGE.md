@@ -2,7 +2,7 @@
 
 [简体中文](USAGE.zh-CN.md) · **English**
 
-For the non-touch Waveshare ESP32-S3-RLCD-4.2. [Installation and upgrades](INSTALL.md) · [Keyboard reference](KEYBOARD.md) · [Look up a key by screen](KEYBOARD.md#by-key)
+For the non-touch Waveshare ESP32-S3-RLCD-4.2. [Installation and upgrades](INSTALL.md) · [Keyboard reference](KEYBOARD.md) · [Look up a key by screen](KEYBOARD.md#by-key) · [Capacity and usage limits](LIMITS.md)
 
 ## 1. Common keys
 
@@ -25,6 +25,8 @@ Hold the keys together for `Ctrl+J`. For `F9` → `E`, press `F9` first, then `E
 | Transfer manuscripts | `F9` or `F10` | USB menu or local Wi-Fi page, respectively |
 
 ## 2. Chinese input and the user dictionary
+
+[Pinyin length and candidates](LIMITS.md#chinese-input) · [Dictionary capacity messages](LIMITS.md#personal-dictionary-and-learning)
 
 ### Choose an input mode
 
@@ -64,6 +66,8 @@ Use the number beside the word with `Ctrl` or `Alt`. Check the word, reading and
 Removal hides all readings of the word from the editor’s Pinyin candidates and clears its shared learning history. Existing text and system dictionary files stay intact.
 
 ## 3. Saving, shutdown and recovery
+
+[Manual saves and protected copies](LIMITS.md#manuscripts-and-saves)
 
 ### When can I switch off?
 
@@ -107,6 +111,8 @@ In the read-only preview, press `Tab` to compare the manual and automatic versio
 
 ## 4. Keyboard, layout and manuscripts
 
+[Clipboard and undo](LIMITS.md#editing-and-undo) · [Library size and Trash](LIMITS.md#manuscripts-and-saves)
+
 ### Reading the battery indicator
 
 **The bars at the top right are an estimate based on battery voltage. Actual charge may differ, so use them as a guide.** Four bars may appear before the battery is full. A bar does not always represent 25% of the charge.
@@ -140,6 +146,8 @@ Move with Left and Right in horizontal text, Up and Down in vertical text. Hold 
 Press `Esc` to cancel an unfinished composition. Press again to close Find. Find locates text without replacing it.
 
 ## 5. Importing and exporting manuscripts over USB
+
+[TXT size and Inbox capacity](LIMITS.md#transfers-and-keyboards)
 
 The import inbox holds 512 KiB. Turn off Draftor’s Wi-Fi hotspot before using USB.
 
@@ -183,6 +191,8 @@ Inbox is only a temporary receiving area. After copying files into it, you still
 Keep the original files for important manuscripts on your computer. Do not use the temporary inbox as your only backup.
 
 ## 6. Transferring manuscripts over local Wi-Fi
+
+[Connected devices and timeouts](LIMITS.md#transfers-and-keyboards)
 
 Local Wi-Fi transfer is experimental.
 

@@ -4,6 +4,8 @@
 
 [简体中文](README.md) | **English** · [Draftor](../../README.en.md)
 
+> **[A note to developers](../../docs/DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20%C2%B7%20README.en.md&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2FREADME.en.md%0A%0A). · [中文](../../docs/DEVELOPER_NOTE.zh-CN.md)
+
 bgIME (Big Goose Input Method Engine) is a Chinese input engine designed for resource-constrained embedded devices.
 
 It supports Full Pinyin, Xiaohe Shuangpin, and Wubi 86. Each input scheme has its own encoding rules, while sharing lexical resources, candidate lookup, and text submission through a common engine. Dictionaries can be stored on a TF card and read on demand, enabling Chinese input on microcontrollers with limited memory.
@@ -44,7 +46,7 @@ The Waveshare edition stores the user dictionary and learning history on the mic
 
 Draftor handles keyboard commands, migration and manuscript saves. Other hosts can supply their own controls and choose when to save.
 
-[Integration guide](https://draftor.tcssn.org/bgime/integration/) · [Draftor user guide](../../docs/USAGE.md) · [Keyboard reference](../../docs/KEYBOARD.md)
+[Integration guide](https://draftor.tcssn.org/bgime/integration/) · [Draftor user guide](../../docs/USAGE.md) · [Keyboard reference](../../docs/KEYBOARD.md) · [Waveshare Alpha 3.1 limits and counting rules](../../docs/TECHNICAL_LIMITS.md)
 
 ## bgIME improvements in Draftor Alpha 2
 
@@ -206,3 +208,5 @@ A Chinese invention patent application has been filed concerning the shared stab
 - The existing Host file adapters use POSIX APIs. Other platforms require corresponding platform adapters.
 
 bgIME is a collaboration between me, Xiaojun and ChatGPT. Work on the engine continues, and suggestions are welcome—please leave a comment.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20%C2%B7%20README.en.md&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2FREADME.en.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20%C2%B7%20README.en.md&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2FREADME.en.md%0A%0A)

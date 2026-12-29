@@ -1,5 +1,9 @@
 # Pixel Adapter / 像素适配器
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Pixel%20Adapter%20%2F%20%E5%83%8F%E7%B4%A0%E9%80%82%E9%85%8D%E5%99%A8&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FPIXEL_ADAPTER.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Pixel%20Adapter%20%2F%20%E5%83%8F%E7%B4%A0%E9%80%82%E9%85%8D%E5%99%A8&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FPIXEL_ADAPTER.md%0A%0A).
+
 Draftor includes a small, independently buildable pixel adapter for its 300 × 400 ST7306 display.
 
 Draftor 提供一个可以独立编译的像素适配组件，用于 300 × 400 分辨率的 ST7306 屏幕。
@@ -54,3 +58,5 @@ Passing this check does not mean that the complete display, input method or Draf
 For the standalone display driver, wiring and hardware examples, see [ST7306 Display Demo](../display/st7306/README.md).
 
 独立屏幕驱动、接线及实机示例请参阅 [ST7306 显示模块](../display/st7306/README.md)。
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Pixel%20Adapter%20%2F%20%E5%83%8F%E7%B4%A0%E9%80%82%E9%85%8D%E5%99%A8&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FPIXEL_ADAPTER.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Pixel%20Adapter%20%2F%20%E5%83%8F%E7%B4%A0%E9%80%82%E9%85%8D%E5%99%A8&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FPIXEL_ADAPTER.md%0A%0A)

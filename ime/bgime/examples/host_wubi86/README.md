@@ -1,5 +1,9 @@
 # bgIME Wubi86 Host Demo v0.1
 
+> **[写给开发者的话](../../../../docs/DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20Wubi86%20Host%20Demo%20v0.1&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_wubi86%2FREADME.md%0A%0A)。
+>
+> **[A note to developers](../../../../docs/DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20Wubi86%20Host%20Demo%20v0.1&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_wubi86%2FREADME.md%0A%0A).
+
 A scripted command-line demo of the existing `Wubi86Decoder`,
 `DirectQueryBinding` and Core `CandidateSession`. It types codes one key at a
 time, reads Chinese candidates from resources and commits a selected candidate
@@ -122,3 +126,5 @@ not validate real dictionary coverage, production `open_verified` authentication
 the full B2 set, Draftor's complete auto-commit policy, sink refusal/retry or
 unknown outcomes. It is not an installable system input method. No Windows,
 other POSIX host or MCU compatibility is claimed.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20Wubi86%20Host%20Demo%20v0.1&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_wubi86%2FREADME.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20Wubi86%20Host%20Demo%20v0.1&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_wubi86%2FREADME.md%0A%0A)

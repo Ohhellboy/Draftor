@@ -1,5 +1,9 @@
 # Historical A3 software-only snapshot
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Historical%20A3%20software-only%20snapshot&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWAVESHARE_A3_HISTORY.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Historical%20A3%20software-only%20snapshot&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWAVESHARE_A3_HISTORY.md%0A%0A).
+
 This records the old review stage; it is not the current device/release status. See [current validation](ALPHA2_2_VALIDATION.md).
 
 ## Waveshare A3 isolated software review
@@ -23,3 +27,5 @@ A2 retires the two A1 SDMMC review defects. `board_sdmmc.cpp` owns the mount sta
 The Host checks run 19 SDMMC cases separately, including final owner allocation failure, successful retry after complete rollback, failure during rollback, consumed VFS context after unregister error, repeated cleanup, startup retry termination, and conservative quarantine when FatFs/host refuses detachment. The common retry loop retains the original SD/SPI port's three-attempt behavior and has its own regression test. The fault allocator is forbidden in an Arduino build. These tests are finite software evidence, not a guarantee that every internal SDK allocation/assert or physical card failure is recoverable.
 
 A3 keeps the A2 SDMMC implementation unchanged. Namespace admission now returns Ready, Invalid or OutOfMemory and catches allocation failures including construction of the VFS root. Unknown or incomplete directories are never adopted. The Host runner adds a fail-at-each-allocation sweep for both new and valid-marker paths, including the exact WS startup gate, and existing marker I/O faults. The A3 delivery rebuilds WAVESHARE_RLCD42; it retains the exact A2 original-target binary and records why its runtime branch is unaffected.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Historical%20A3%20software-only%20snapshot&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWAVESHARE_A3_HISTORY.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Historical%20A3%20software-only%20snapshot&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWAVESHARE_A3_HISTORY.md%0A%0A)

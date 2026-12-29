@@ -1,5 +1,9 @@
 # Fonts and generated inputs / 字体与生成输入
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Fonts%20and%20generated%20inputs%20%2F%20%E5%AD%97%E4%BD%93%E4%B8%8E%E7%94%9F%E6%88%90%E8%BE%93%E5%85%A5&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FFONT_DISTRIBUTION.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Fonts%20and%20generated%20inputs%20%2F%20%E5%AD%97%E4%BD%93%E4%B8%8E%E7%94%9F%E6%88%90%E8%BE%93%E5%85%A5&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FFONT_DISTRIBUTION.md%0A%0A).
+
 Draftor uses LXGW WenKai for the editor and Find, and **MiSans** for the Chinese menus. These font resources keep their own licenses; the project’s Apache-2.0 license does not relicense them.
 
 草稿机在编辑器及查找中使用霞鹜文楷，在中文菜单中使用 **MiSans**。字体资源适用各自许可，不因项目采用Apache-2.0而改变。
@@ -27,3 +31,5 @@ Xiaomi’s [official FAQ](https://hyperos.mi.com/font/zh/faq/) permits embedded 
 **生成菜单表的分发依据仍待确认。** 官方文本没有具体说明这种裁边、打包位图的归类。固件嵌入有FAQ作为依据，而BuildInputs中的字形表可以被独立复用；不附原TTF也不能消除这一差别。本地审阅包保留准确表以保证构建完整，公开上传该载荷前需明确分发依据。MiSans原字体不入包，生成表不进入Git／Source。
 
 Generator: [generate_menu_font.py](../tools/generate_menu_font.py). These records describe the existing assets; they are not a new font conversion or a legal clearance.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Fonts%20and%20generated%20inputs%20%2F%20%E5%AD%97%E4%BD%93%E4%B8%8E%E7%94%9F%E6%88%90%E8%BE%93%E5%85%A5&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FFONT_DISTRIBUTION.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Fonts%20and%20generated%20inputs%20%2F%20%E5%AD%97%E4%BD%93%E4%B8%8E%E7%94%9F%E6%88%90%E8%BE%93%E5%85%A5&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FFONT_DISTRIBUTION.md%0A%0A)

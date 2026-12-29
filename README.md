@@ -20,7 +20,7 @@
 
 [第一次安装](docs/INSTALL.zh-CN.md#newcard) · [从 Alpha 3 升级](docs/INSTALL.zh-CN.md#upgrade) · [只更换 TF 卡](docs/CARD.zh-CN.md)
 
-请按板型选择固件。[草稿机烧录网站](https://draftor.tcssn.org/) · [更新说明](docs/RELEASE_NOTES.zh-CN.md) · [操作手册](docs/USAGE.zh-CN.md) · [快捷键速查](docs/KEYBOARD.zh-CN.md)
+请按板型选择固件。[草稿机烧录网站](https://draftor.tcssn.org/) · [更新说明](docs/RELEASE_NOTES.zh-CN.md) · [操作手册](docs/USAGE.zh-CN.md) · [快捷键速查](docs/KEYBOARD.zh-CN.md) · [容量与使用限制](docs/LIMITS.zh-CN.md)
 
 ![运行中文输入的草稿机原型](draftor-prototype.jpg)
 
@@ -155,6 +155,8 @@ WriterDeck（书写板？我不知道该怎么翻译了）是拉丁语系市场�
 
 ## 开发与许可
 
+> **[写给开发者的话](docs/DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20%C2%B7%20README.md&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FREADME.md%0A%0A)。 · [English](docs/DEVELOPER_NOTE.md)
+
 Draftor 自有源码采用 [Apache License 2.0](LICENSE)。独立 ST7306 显示模块保留其 MIT 许可证，字体、词库及其他第三方材料适用各自的许可与署名要求。
 
 软件许可与项目名称及品牌标识的使用权相互独立。第三方研究、修改、移植、集成及商业使用遵循相应许可证；独立发行应准确标明来源及发行身份。详见[名称与标识使用政策](TRADEMARKS.md)。
@@ -164,3 +166,5 @@ Draftor 自有源码采用 [Apache License 2.0](LICENSE)。独立 ST7306 显示�
 [构建指南](docs/BUILD.md) · [bgIME 输入引擎](ime/bgime/README.md) · [ST7306 显示模块](display/st7306/) · [第三方声明](THIRD_PARTY.md) · [资源与许可说明](docs/RESOURCE_STATUS.md)
 
 使用问题和建议，欢迎通过 [GitHub Issues](https://github.com/Ohhellboy/Draftor/issues)反馈。
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20%C2%B7%20README.md&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FREADME.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20%C2%B7%20README.md&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FREADME.md%0A%0A)

@@ -1,5 +1,9 @@
 # Draftor ST7306 minimal display demo
 
+> **[写给开发者的话](../../docs/DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20ST7306%20minimal%20display%20demo&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdisplay%2Fst7306%2FREADME.md%0A%0A)。
+>
+> **[A note to developers](../../docs/DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20ST7306%20minimal%20display%20demo&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdisplay%2Fst7306%2FREADME.md%0A%0A).
+
 A standalone white / black / red geometric test pattern for the OSPTEK
 YDP420H003-V3 ST7306 display, using the existing Draftor display driver.
 Supported boards: **ESP32-S3 N16R8** and **Raspberry Pi Pico 2 W**.
@@ -119,3 +123,5 @@ included in this source folder.
 Existing source notices are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 and `licenses/`. Draftor-owned code and new files in this ST7306 module are
 released under the MIT License provided in the module directory.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20ST7306%20minimal%20display%20demo&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdisplay%2Fst7306%2FREADME.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20ST7306%20minimal%20display%20demo&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdisplay%2Fst7306%2FREADME.md%0A%0A)

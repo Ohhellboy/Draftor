@@ -4,6 +4,8 @@
 
 **简体中文** | [English](README.en.md) · [Draftor 草稿机](../../README.md)
 
+> **[写给开发者的话](../../docs/DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20%C2%B7%20README.md&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2FREADME.md%0A%0A)。 · [English](../../docs/DEVELOPER_NOTE.md)
+
 bgIME（大鹅中文输入法引擎，Big Goose Input Method Engine）是一套为资源有限的嵌入式设备开发的中文输入引擎。
 
 它支持全拼、小鹤双拼和五笔86。不同输入方案使用各自的编码规则，同时共用词条资源、候选查询和文本提交机制。词库可以存放在TF卡中，按需读取，从而在内存有限的单片机上实现中文输入。
@@ -44,7 +46,7 @@ Draftor 在正文的全拼和小鹤双拼模式下提供用户造词。宿主从
 
 按键、开机继承和文稿保存由 Draftor 管理。其他宿主可以自行安排输入界面和存储时机。
 
-[接入说明](https://draftor.tcssn.org/bgime/integration/) · [草稿机操作手册](../../docs/USAGE.zh-CN.md) · [快捷键速查](../../docs/KEYBOARD.zh-CN.md)
+[接入说明](https://draftor.tcssn.org/bgime/integration/) · [草稿机操作手册](../../docs/USAGE.zh-CN.md) · [快捷键速查](../../docs/KEYBOARD.zh-CN.md) · [微雪 Alpha 3.1 容量与计数规则](../../docs/TECHNICAL_LIMITS.zh-CN.md)
 
 ## Draftor Alpha 2 中的 bgIME 改进
 
@@ -206,3 +208,5 @@ bgIME 自有源码采用 **Apache License 2.0**，见 [LICENSE](../../LICENSE) �
 - 现有 Host 文件适配器使用 POSIX API，接入其他平台需要实现相应的平台适配。
 
 大鹅输入法引擎的合作者包括本人，Xiaojun，以及ChatGPT，引擎持续维护中，诸君若有建议，欢迎留言。
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20%C2%B7%20README.md&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2FREADME.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20%C2%B7%20README.md&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2FREADME.md%0A%0A)

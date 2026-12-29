@@ -1,6 +1,6 @@
 # Keyboard reference · Waveshare Alpha 3 and Alpha 3.1
 
-[简体中文](KEYBOARD.zh-CN.md) · **English**
+[简体中文](KEYBOARD.zh-CN.md) · **English** · [Waveshare Alpha 3.1 capacity and usage limits](LIMITS.md)
 
 A plus sign joins keys held together. An arrow between steps means press in order, as in `F9` → `E`. Some keyboards require `Fn` for function keys. Use `Cmd` where listed.
 

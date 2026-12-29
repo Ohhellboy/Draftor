@@ -1,5 +1,9 @@
 # bgIME Core minimal Host demo v0.1
 
+> **[写给开发者的话](../../../../docs/DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20Core%20minimal%20Host%20demo%20v0.1&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_minimal%2FREADME.md%0A%0A)。
+>
+> **[A note to developers](../../../../docs/DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20Core%20minimal%20Host%20demo%20v0.1&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_minimal%2FREADME.md%0A%0A).
+
 A standalone command-line example for Core **0.13.1-rc.1**, public API **0.13.0**. It uses Core's real resource, candidate and commit APIs with the existing small fixture. Draftor's application, editor, display, Bluetooth stack and ESP32 SDK are not needed.
 
 The two inputs are complete, manually declared fixture codes:
@@ -77,3 +81,5 @@ demo checks: OK
 ```
 
 See the [bgIME module entry](../../README.en.md) for the broader module boundaries and resource licensing notes.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20Core%20minimal%20Host%20demo%20v0.1&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_minimal%2FREADME.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20Core%20minimal%20Host%20demo%20v0.1&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_minimal%2FREADME.md%0A%0A)

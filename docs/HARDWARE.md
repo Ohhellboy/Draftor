@@ -1,5 +1,9 @@
 # Hardware and target selection / 硬件与目标选择
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Hardware%20and%20target%20selection%20%2F%20%E7%A1%AC%E4%BB%B6%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%80%89%E6%8B%A9&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FHARDWARE.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Hardware%20and%20target%20selection%20%2F%20%E7%A1%AC%E4%BB%B6%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%80%89%E6%8B%A9&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FHARDWARE.md%0A%0A).
+
 **Alpha 3** ships for Waveshare ESP32-S3-RLCD-4.2, ST7305, 180°. The [target manifest](../release/alpha3/WAVESHARE_RLCD42.json) and [installation guide](INSTALL.md) describe this release. 本批仅提供微雪固件；原版与 Pico 2 W 的 Alpha 3 固件后续提供。下列既有板级记录按原版本保留。
 
 
@@ -455,3 +459,5 @@ The hardware is still evolving, especially its power system. Future revisions ma
 ---
 
 [Project / 项目主页](https://github.com/Ohhellboy/Draftor) · [Download Alpha / 下载](https://github.com/Ohhellboy/Draftor/releases/tag/v0.1.0-alpha.1) · [Installation / 安装](INSTALL.md) · [Known Issues / 已知问题](KNOWN_ISSUES.md)
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Hardware%20and%20target%20selection%20%2F%20%E7%A1%AC%E4%BB%B6%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%80%89%E6%8B%A9&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FHARDWARE.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Hardware%20and%20target%20selection%20%2F%20%E7%A1%AC%E4%BB%B6%E4%B8%8E%E7%9B%AE%E6%A0%87%E9%80%89%E6%8B%A9&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FHARDWARE.md%0A%0A)

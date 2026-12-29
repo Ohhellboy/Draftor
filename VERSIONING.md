@@ -1,5 +1,9 @@
 # Draftor Alpha 版本约定 / Alpha versioning
 
+> **[写给开发者的话](docs/DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20Alpha%20%E7%89%88%E6%9C%AC%E7%BA%A6%E5%AE%9A%20%2F%20Alpha%20versioning&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FVERSIONING.md%0A%0A)。
+>
+> **[A note to developers](docs/DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20Alpha%20%E7%89%88%E6%9C%AC%E7%BA%A6%E5%AE%9A%20%2F%20Alpha%20versioning&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FVERSIONING.md%0A%0A).
+
 Draftor 使用 **Alpha X.Y** 表示产品测试版；bgIME 的版本号独立维护。
 
 | 变更 | 产品名称 |
@@ -41,3 +45,5 @@ Draftor Alpha 3 integrates selection learning and the relation index. The first 
 这是本项目对 Alpha 序列的约定，不重新定义 SemVer 的 MAJOR.MINOR.PATCH。`0.1.0` 保持不变，旧 tag 不改成 `alpha.2.0`；各段按整数理解，2.10 不是小数 2.1。
 
 These are project-specific meanings for the Alpha sequence, not a redefinition of SemVer MAJOR.MINOR.PATCH. Keep `0.1.0` and the existing `alpha.2` tag. Treat each dot-separated component as an integer, so 2.10 is not the decimal 2.1.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20Alpha%20%E7%89%88%E6%9C%AC%E7%BA%A6%E5%AE%9A%20%2F%20Alpha%20versioning&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FVERSIONING.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20Alpha%20%E7%89%88%E6%9C%AC%E7%BA%A6%E5%AE%9A%20%2F%20Alpha%20versioning&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FVERSIONING.md%0A%0A)

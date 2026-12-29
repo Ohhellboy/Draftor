@@ -1,6 +1,6 @@
 # 草稿机键盘操作速查 · 微雪 Alpha 3 与 Alpha 3.1
 
-**简体中文** · [English](KEYBOARD.md)
+**简体中文** · [English](KEYBOARD.md) · [微雪 Alpha 3.1 容量与使用限制](LIMITS.zh-CN.md)
 
 `+` 表示同时按，箭头连接的两步先后按，例如 `F9` → `E`。部分键盘要按住 `Fn` 才能发送功能键。`Ctrl` 与 `Cmd` 同时列出时可任选一种。
 

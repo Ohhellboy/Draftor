@@ -20,7 +20,7 @@ Add words directly from the editor in Full Pinyin or Xiaohe Shuangpin. The new f
 
 [First installation](docs/INSTALL.md#newcard) · [Upgrading from Alpha 3](docs/INSTALL.md#upgrade) · [Replacing only the card](docs/CARD.md)
 
-Choose the firmware for your board. [Web installer in Chinese](https://draftor.tcssn.org/) · [Release notes](docs/RELEASE_NOTES.md) · [User guide](docs/USAGE.md) · [Keyboard reference](docs/KEYBOARD.md)
+Choose the firmware for your board. [Web installer in Chinese](https://draftor.tcssn.org/) · [Release notes](docs/RELEASE_NOTES.md) · [User guide](docs/USAGE.md) · [Keyboard reference](docs/KEYBOARD.md) · [Capacity and usage limits](docs/LIMITS.md)
 
 ![Draftor prototype running Chinese input](draftor-prototype.jpg)
 
@@ -155,6 +155,8 @@ In short, if you need a distraction-free long-text recording device with Chinese
 
 ## Development and licensing
 
+> **[A note to developers](docs/DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20%C2%B7%20README.en.md&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FREADME.en.md%0A%0A). · [中文](docs/DEVELOPER_NOTE.zh-CN.md)
+
 Project-owned Draftor source is released under [Apache License 2.0](LICENSE). The standalone ST7306 display module retains its MIT license. Fonts, dictionaries, and other third-party materials retain their respective licensing and attribution requirements.
 
 Software licensing and project branding permissions are separate. See the [Name and Branding Policy](TRADEMARKS.md) for attribution, technical compatibility and downstream distribution guidance.
@@ -164,3 +166,5 @@ Software licensing and project branding permissions are separate. See the [Name 
 [Build guide](docs/BUILD.md) · [bgIME input engine](ime/bgime/README.en.md) · [ST7306 display module](display/st7306/) · [Third-party notices](THIRD_PARTY.md) · [Resources and licensing](docs/RESOURCE_STATUS.md)
 
 Questions, problems, and suggestions are welcome through [GitHub Issues](https://github.com/Ohhellboy/Draftor/issues).
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20%C2%B7%20README.en.md&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FREADME.en.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20%C2%B7%20README.en.md&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2FREADME.en.md%0A%0A)

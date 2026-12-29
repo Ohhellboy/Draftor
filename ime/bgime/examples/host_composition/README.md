@@ -1,5 +1,9 @@
 # bgIME Host Composition Demo v0.1
 
+> **[写给开发者的话](../../../../docs/DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20Host%20Composition%20Demo%20v0.1&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_composition%2FREADME.md%0A%0A)。
+>
+> **[A note to developers](../../../../docs/DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20Host%20Composition%20Demo%20v0.1&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_composition%2FREADME.md%0A%0A).
+
 A small command-line consumer of the existing Core and Extension. It types Full
 Pinyin and Xiaohe input one key at a time, selects Chinese candidates and submits
 the complete composition to its own `TextCommitSink`.
@@ -118,3 +122,5 @@ This is a scripted Host demo, not an installable macOS system input method.
 It does not exercise Wubi, candidate pagination, alternate output forms,
 resource replacement, sink refusal/retry or unknown outcomes. Other POSIX hosts,
 Windows and MCUs have not been tested here.
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20bgIME%20Host%20Composition%20Demo%20v0.1&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_composition%2FREADME.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20bgIME%20Host%20Composition%20Demo%20v0.1&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fime%2Fbgime%2Fexamples%2Fhost_composition%2FREADME.md%0A%0A)

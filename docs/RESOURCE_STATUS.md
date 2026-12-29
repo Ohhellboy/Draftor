@@ -1,5 +1,9 @@
 # Resources & Licensing Status / 资源来源与许可情况
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Resources%20%26%20Licensing%20Status%20%2F%20%E8%B5%84%E6%BA%90%E6%9D%A5%E6%BA%90%E4%B8%8E%E8%AE%B8%E5%8F%AF%E6%83%85%E5%86%B5&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FRESOURCE_STATUS.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Resources%20%26%20Licensing%20Status%20%2F%20%E8%B5%84%E6%BA%90%E6%9D%A5%E6%BA%90%E4%B8%8E%E8%AE%B8%E5%8F%AF%E6%83%85%E5%86%B5&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FRESOURCE_STATUS.md%0A%0A).
+
 **Draftor Alpha 3 · Waveshare / 微雪 · v0.1.0-alpha.3**
 
 [Project](../README.en.md) / [项目主页](../README.md) · [Build / 源码构建](BUILD.md) · [License Inventory / 许可证清单](LICENSE_INVENTORY.md) · [Firmware Distribution / 固件分发](FIRMWARE_DISTRIBUTION.md)
@@ -325,3 +329,5 @@ The editor and Find use LXGW WenKai (OFL-1.1); menus use MiSans under Xiaomi’s
 The link adjustment extracts `string-inst.o` from the pinned GCC 14.2.0 libstdc++ archive. GCC runtime material remains covered by its original GPL terms and GCC Runtime Library Exception 3.1, rather than Apache-2.0. BuildInputs retains `COPYING.RUNTIME`, `COPYING3` and `COPYING3.LIB` under `release-materials/sdk-notices/toolchain/gcc/`. The object is extracted during the build, not checked into Source.
 
 字符串实现取自固定GCC 14.2.0运行库；其原GPL及运行库例外条款继续适用。BuildInputs保留上述许可文本，构建时提取对象，Source不附预编译对象。
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Resources%20%26%20Licensing%20Status%20%2F%20%E8%B5%84%E6%BA%90%E6%9D%A5%E6%BA%90%E4%B8%8E%E8%AE%B8%E5%8F%AF%E6%83%85%E5%86%B5&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FRESOURCE_STATUS.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Resources%20%26%20Licensing%20Status%20%2F%20%E8%B5%84%E6%BA%90%E6%9D%A5%E6%BA%90%E4%B8%8E%E8%AE%B8%E5%8F%AF%E6%83%85%E5%86%B5&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FRESOURCE_STATUS.md%0A%0A)

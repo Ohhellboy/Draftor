@@ -1,6 +1,6 @@
 # Draftor Alpha 3.1 · Known issues / 已知限制
 
-[安装与升级](INSTALL.zh-CN.md) · [Installation](INSTALL.md) · [验收范围 / Validation](ALPHA3_1_VALIDATION.md)
+[安装与升级](INSTALL.zh-CN.md) · [Installation](INSTALL.md) · [验收范围 / Validation](ALPHA3_1_VALIDATION.md) · [容量与使用限制](LIMITS.zh-CN.md) · [Capacity and usage limits](LIMITS.md)
 
 ## 简体中文
 
@@ -115,6 +115,10 @@ Export finished writing regularly. Moving it to the trash does not reduce the co
 
 ## Serial diagnostics / 串口诊断
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20Alpha%203.1%20%C2%B7%20Known%20issues%20%2F%20%E5%B7%B2%E7%9F%A5%E9%99%90%E5%88%B6&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FKNOWN_ISSUES.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20Alpha%203.1%20%C2%B7%20Known%20issues%20%2F%20%E5%B7%B2%E7%9F%A5%E9%99%90%E5%88%B6&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FKNOWN_ISSUES.md%0A%0A).
+
 The author requested removing serial composition-code and input-timing observation from the release. Its build sets `DRAFTOR_AUTH_OBSERVE=0`, telemetry profile 0 and capture 1: `ui_trace.cpp::traceUi` returns before recording input events, `service_endpoints.cpp` is excluded by its existing guard, and `device_main.cpp::idleDiagnostics` returns without draining an input stream. The ordinary diagnostic command parser is also disabled in this configuration. The target check rejects linked observer symbols and SW/input-text format strings.
 
 作者已决定发行版关闭组成码与输入计时观察。沿用现有编译开关关闭采集/排出路径，并检查实际链接镜像中没有对应观察符号和格式字符串；没有重写输入法业务。
@@ -138,3 +142,5 @@ Long continuous use, unexpected power interruption during every storage phase, e
 Report a short reproducible example, version and hardware details via [Issues](https://github.com/Ohhellboy/Draftor/issues). You do not need to upload a manuscript, full serial log or flash backup. Third-party provenance questions remain in [Resource Status](RESOURCE_STATUS.md).
 
 反馈时提供简短复现、版本及硬件信息即可，不需上传私人稿、整段串口或 Flash备份。[资源来源未决事项](RESOURCE_STATUS.md)另列。
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Draftor%20Alpha%203.1%20%C2%B7%20Known%20issues%20%2F%20%E5%B7%B2%E7%9F%A5%E9%99%90%E5%88%B6&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FKNOWN_ISSUES.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Draftor%20Alpha%203.1%20%C2%B7%20Known%20issues%20%2F%20%E5%B7%B2%E7%9F%A5%E9%99%90%E5%88%B6&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FKNOWN_ISSUES.md%0A%0A)

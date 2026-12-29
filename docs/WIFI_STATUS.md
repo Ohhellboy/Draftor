@@ -1,5 +1,9 @@
 # Existing Wi-Fi evidence / 既有 Wi-Fi 验证范围
 
+> **[写给开发者的话](DEVELOPER_NOTE.zh-CN.md)**　我在开始这个项目之前没有软件开发经验。如果这份文档有写得不清楚的地方，[欢迎告诉我](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Existing%20Wi-Fi%20evidence%20%2F%20%E6%97%A2%E6%9C%89%20Wi-Fi%20%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWIFI_STATUS.md%0A%0A)。
+>
+> **[A note to developers](DEVELOPER_NOTE.md)**　I had no software development experience when I started this project. [Let me know if anything is unclear](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Existing%20Wi-Fi%20evidence%20%2F%20%E6%97%A2%E6%9C%89%20Wi-Fi%20%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWIFI_STATUS.md%0A%0A).
+
 Alpha 2 inherits the local Wi-Fi transfer implementation and its earlier software and device checks. This release preparation does not create a new Wi-Fi acceptance task or repeat hotspot, QR, browser upload/download or coexistence tests. The separate brief check for the release App covers startup, Chinese input, selection, saving and reopening only.
 
 Alpha 2 直接继承本地 Wi-Fi 传输实现及此前软件、实机验证。本次发行收尾不新建 Wi-Fi 验收任务，不重跑热点、扫码、网页导入导出或共存测试；发行 App 的独立短检查只覆盖启动、中文输入、选词、保存和重开。
@@ -23,3 +27,5 @@ The retained device report did not fully establish the before/after CURRENT iden
 The subsequent Alpha/cumulative performance comparison and FW1 writing session kept Wi-Fi off. They do not replace the earlier Wi-Fi evidence. The exact observer-disabled release App has completed its separate brief startup, Chinese input, selection, save and reopen check with Wi-Fi kept off. See [Usage](USAGE.md) for current keys and [Known Issues](KNOWN_ISSUES.md) for other limitations.
 
 之后的 Alpha/累计性能对照与 FW1 写作保持 Wi-Fi 关闭，不代替此前无线证据。关闭输入观察的准确发行 App 已完成启动、中文输入、选词、保存和重开的单独短检查，全程保持 Wi-Fi 关闭。操作键位见[使用说明](USAGE.zh-CN.md)，其他限制见[已知问题](KNOWN_ISSUES.md)。
+
+[反馈本文](https://github.com/Ohhellboy/Draftor/issues/new?title=%E6%96%87%E6%A1%A3%E5%BB%BA%E8%AE%AE%20%C2%B7%20Existing%20Wi-Fi%20evidence%20%2F%20%E6%97%A2%E6%9C%89%20Wi-Fi%20%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4&body=%E6%96%87%E6%A1%A3%E9%A1%B5%E9%9D%A2%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWIFI_STATUS.md%0A%0A) · [Give feedback on this page](https://github.com/Ohhellboy/Draftor/issues/new?title=Docs%20feedback%20%C2%B7%20Existing%20Wi-Fi%20evidence%20%2F%20%E6%97%A2%E6%9C%89%20Wi-Fi%20%E9%AA%8C%E8%AF%81%E8%8C%83%E5%9B%B4&body=Documentation%20page%0Ahttps%3A%2F%2Fgithub.com%2FOhhellboy%2FDraftor%2Fblob%2Fmain%2Fdocs%2FWIFI_STATUS.md%0A%0A)
