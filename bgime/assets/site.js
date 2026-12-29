@@ -26,7 +26,7 @@ const dialog = $('.search-dialog'), input = $('#search-input'), results = $('#se
 let index, loading, sequence = 0;
 async function getIndex() {
   if (index) return index;
-  if (!loading) loading = fetch('/bgime/search-index.json?v=268d18a59f61d2177fc5799d36ca3ad8ff026552').then(r => {
+  if (!loading) loading = fetch('/bgime/search-index.json' + new URL(import.meta.url).search).then(r => {
     if (!r.ok) throw Error('Search unavailable'); return r.json();
   }).then(rows => index = rows.map(r => ({ ...r, searchable: normalize(r.title + ' ' + r.heading + ' ' + r.text) }))).catch(e => { loading = undefined; throw e; });
   return loading;

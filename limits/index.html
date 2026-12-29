@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>容量与使用限制 · 草稿机 Alpha 3.1</title><link rel="icon" href="/assets/c3/seal.png">
+<link rel="stylesheet" href="/assets/c3.css">
+<link rel="stylesheet" href="/limits/layout.css">
+</head><body class="docs">
+<header class="mast"><a class="identity" href="/" aria-label="Draftor 草稿机安装页"><img class="" src="/assets/c3/seal.png" width="47" height="46" alt=""><span>Draftor</span><b>草稿机</b></a>
+<nav aria-label="主要导航"><a href="/usage/">操作手册</a><a href="/keyboard/">按键速查</a><a href="/limits/" aria-current="page">使用限制</a><a href="/help/">安装帮助</a></nav></header>
+<main class="reader">
+<a class="back" href="/"><svg viewBox="0 0 25 24" width="25" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 12H3m7-7-7 7 7 7"/></svg> 返回安装页</a>
+<div class="heading"><h1>容量与使用限制</h1><span>微雪 · Alpha 3.1</span></div>
+<article class="text">
+<p class="langs"><strong>简体中文</strong> · <a href="https://github.com/Ohhellboy/Draftor/blob/main/docs/LIMITS.md">English</a></p><p>适用于微雪 ESP32-S3-RLCD-4.2 非触控版（ST7305）。</p>
+<p><strong>一篇文稿</strong>最多写约 2.18 万个汉字或 65,536 个半角英文字母（64 KiB）。<strong>同一张 TF 卡</strong>最多存 512 篇文稿，包括回收站里的文稿。超过约 2.18 万个汉字的文章，建议按章节分开撰写和保存。重要文稿请定期导出备份。</p>
+<p class="further"><a href="#%E6%96%87%E7%A8%BF%E4%B8%8E%E4%BF%9D%E5%AD%98">文稿与保存</a><a href="#%E7%BC%96%E8%BE%91%E4%B8%8E%E6%92%A4%E9%94%80">编辑与撤销</a><a href="#%E4%B8%AD%E6%96%87%E8%BE%93%E5%85%A5">中文输入</a><a href="#%E9%80%A0%E8%AF%8D%E4%B8%8E%E5%AD%A6%E4%B9%A0">造词与学习</a><a href="#%E4%BC%A0%E7%A8%BF%E4%B8%8E%E9%94%AE%E7%9B%98">传稿与键盘</a></p>
+<h2 id="文稿与保存">文稿与保存</h2>
+<p>草稿机按 UTF-8 字节计算长度。下文按每个汉字 3 字节、每个半角英文字母 1 字节换算。中文标点通常占 3 字节，部分生僻字占 4 字节。空格和换行也占空间。中英文混排时，以实际字节数为准。</p>
+<p><strong>移入回收站或导出文稿，都不会腾出新建文稿的名额。</strong> 满 512 篇后，即使 TF 卡还有空间，也不能新建或导入新稿。这个版本没有清空回收站的操作。如果已经到顶，请备份整张 TF 卡并<a href="https://github.com/Ohhellboy/Draftor/issues">反馈问题</a>。请勿自行删除文稿目录。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="使用限制表"><table>
+<thead>
+<tr class="header">
+<th scope="col">操作</th>
+<th scope="col">本版限制</th>
+<th scope="col">使用提示</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>写一篇文稿</td>
+<td>正文最多 65,536 字节，约 2.18 万个汉字或 65,536 个半角英文字母</td>
+<td>无论是新稿还是重新打开的旧稿，如果一次输入或粘贴会使正文超限，这次操作就不会生效。原文保留，已经写进正文的内容仍可保存。</td>
+</tr>
+<tr class="even">
+<td>浏览文稿列表</td>
+<td>文档列表和回收站各自翻页，每页最多 16 篇</td>
+<td>按 <code>F2</code> 看列表，按 <code>T</code> 看回收站。两处合计超过 128 篇后，打开列表、翻页、改名或恢复文稿可能变慢。</td>
+</tr>
+<tr class="odd">
+<td>查看当前文稿的手动保存历史</td>
+<td>最多可选 2 份手动稿</td>
+<td>按 <code>F7</code> 查看。若有较早一份，按 <code>Tab</code> 切换。自动保存更新当前文稿，手动稿保持原样。</td>
+</tr>
+<tr class="even">
+<td>找回当前文稿的保护稿</td>
+<td><code>F8</code> 最多可找回 1 份保护稿</td>
+<td>恢复旧稿时，草稿机可能把恢复前的版本留作保护稿。看到「将替换原 F8 保护稿」时，若还需要原保护稿，按 <code>Esc</code> 取消，先用 <code>F8</code> 找回。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="文稿写满时怎样续写">文稿写满时，怎样续写？</h3>
+<p>如果输入或粘贴的文字放不下，底栏可能显示 <code>DOCUMENT_CAPACITY_EXCEEDED</code>。输入中文时也可能只提示「提交未生效」。若文字没有进入正文，先记下这段文字，结束组字，按 <code>F6</code> 保存当前稿。等底栏显示「已保存」，再按 <code>F2</code>、<code>N</code> 新建文稿，补上刚才没写进去的内容。</p>
+<h3 id="怎样同时保留初稿和修改稿">怎样同时保留初稿和修改稿？</h3>
+<p>大改前，在正文按 <code>F6</code>、<code>Ctrl+S</code> 或 <code>Cmd+S</code> 手动保存。<code>F8</code> 只能找回现有的保护稿，不能逐次查看自动保存的历史。</p>
+<p>如果想一直保留初稿和修改稿，可以在改写前按 <code>F9</code>，再按 <code>E</code>，把 <code>DOCUMENT.TXT</code> 复制到电脑，另存为「初稿.txt」。改完后再导出一次，另存为「修改稿.txt」。每次复制完成后，先在电脑上安全弹出磁盘，再退出草稿机的 USB 页面。</p>
+<p><strong>关机前</strong>先结束组字和传输，回到正文，等底栏完整显示「已保存」。若出现其他保存提示，请看<a href="https://github.com/Ohhellboy/Draftor/blob/v0.1.0-alpha.3.1/docs/KNOWN_ISSUES.md">已知问题</a>。</p>
+<h3 id="能用读卡器在电脑上直接删稿吗">能用读卡器在电脑上直接删稿吗？</h3>
+<p>请勿用这种方式清理文稿。删掉电脑上导出的 TXT 副本，不会影响卡内原稿。卡内的一篇文稿由多份文件组成。只删一部分，可能读回旧版，或出现列表里有名字却打不开的情况。删掉开机时要恢复的文稿目录，还可能导致草稿机无法进入写作界面。</p>
+<h2 id="编辑与撤销">编辑与撤销</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="使用限制表"><table>
+<thead>
+<tr class="header">
+<th scope="col">操作</th>
+<th scope="col">本版限制</th>
+<th scope="col">使用提示</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>复制或剪切</td>
+<td>一次最多 4,096 字节，约 1,365 个汉字或 4,096 个半角英文字母</td>
+<td><strong>超限时原文保留，剪贴板仍是上次的内容。</strong> 缩小选区，重新复制或剪切后再粘贴。</td>
+</tr>
+<tr class="even">
+<td>删除或替换</td>
+<td>一次删掉的文字和新写入的文字合计最多 8,192 字节，约 2,730 个汉字或 8,192 个半角英文字母</td>
+<td>超限时整次操作不生效，原文保留。选中整篇后删不掉，可以分段删除。剪切还受 4,096 字节的限制。</td>
+</tr>
+<tr class="odd">
+<td>撤销和重做<a href="#undo-example" aria-label="查看撤销示例">＊</a></td>
+<td>合计最多 32 条编辑记录，共用 8,192 字节的文字空间，约 2,730 个汉字或 8,192 个半角英文字母</td>
+<td>每次改动都要记住删掉和写入的文字。新增记录时，条数或文字空间有一项不够，就会移除最早的记录。</td>
+</tr>
+<tr class="even">
+<td>文内查找</td>
+<td>查找栏最多 256 字节，约 85 个汉字或 256 个半角英文字母</td>
+<td>取一小段容易辨认的原文，按 <code>Enter</code> 查下一处。</td>
+</tr>
+<tr class="odd">
+<td>文稿改名</td>
+<td>改名栏允许输入 1 至 96 字节，最多约 32 个汉字或 96 个半角英文字母</td>
+<td>名称不能为空。请避开斜杠 <code>/</code>、反斜杠 <code>\</code> 和文档列表里已有的名称。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="为什么换成更短的一段也可能失败">为什么换成更短的一段也可能失败？</h3>
+<p>选中 2,000 个汉字，用剪贴板里的文字替换。假设每个汉字都占 3 字节。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="使用限制表"><table>
+<thead>
+<tr class="header">
+<th scope="col">粘贴的文字</th>
+<th scope="col">删掉和写入的文字合计</th>
+<th scope="col">结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>730 个汉字</td>
+<td>2,000 + 730 = 2,730 个汉字，共 8,190 字节</td>
+<td>可以替换。</td>
+</tr>
+<tr class="even">
+<td>731 个汉字</td>
+<td>2,000 + 731 = 2,731 个汉字，共 8,193 字节</td>
+<td>超出 1 字节。原来的 2,000 个汉字保留，新文字没有贴进去。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="undo-example">＊为什么粘贴三次，可能只能撤销两次？</h3>
+<p>撤销和重做共用一份记录。把 1,000 个汉字换成 500 个汉字，这一条记录要记住 1,500 个汉字。再粘贴 1,000 个汉字，两条记录合计要记住 2,500 个汉字，占用约 7,500 字节。</p>
+<p>每次粘贴 1,000 个汉字，不替换原文，就要占用约 3,000 字节的撤销空间。连续粘贴三次共约 9,000 字节，超过 8,192 字节。此时只能撤销后两次，第一次粘贴的文字仍在正文里。</p>
+<p>按 <code>Ctrl+Z</code> 或 <code>Cmd+Z</code> 撤销，按 <code>Ctrl+Shift+Z</code>、<code>Cmd+Shift+Z</code> 或 <code>Ctrl+Y</code> 重做。撤销后再编辑，就不能重做刚才撤销的改动。切换文稿会清空撤销记录，切回来也无法恢复。</p>
+<p><strong>同一次开机期间，剪贴板可以跨文稿使用。</strong> 在一篇文稿里复制一段文字，打开另一篇文稿，就可以粘贴。</p>
+<h2 id="中文输入">中文输入</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="使用限制表"><table>
+<thead>
+<tr class="header">
+<th scope="col">输入方式</th>
+<th scope="col">一次能输入多少</th>
+<th scope="col">使用提示</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全拼</td>
+<td>一次组字最多 64 个字母</td>
+<td><code>wo</code> 占 2 个字母，<code>zhuang</code> 占 6 个。长句能拼多少字取决于读音。</td>
+</tr>
+<tr class="even">
+<td>小鹤双拼</td>
+<td>一次组字最多 64 个字母，可容纳 32 组完整双拼码</td>
+<td>每组两键。能否一次选出想要的整句，还取决于读音和词库。</td>
+</tr>
+<tr class="odd">
+<td>五笔86</td>
+<td>每组 1 至 4 码，用 A 至 Y</td>
+<td>满码后如仍显示候选，按编号选字词。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>拼音输到 64 个字母时，第 65 个字母不会加入，也不会自动把前面这段送进正文。</strong> 先选好前面这段，等文字进入正文，再从刚才没加进去的字母组合接着输入。</p>
+<p>正文和改名时，候选每行或每列最多 7 项，文内查找时最多 6 项。展开后最多 3 行或 3 列。受屏幕空间限制，词越长，一次能看到的候选词可能越少。一行或一列有时只放得下一个长词。横排时按句号键 <code>.</code> 看下一组，竖排时按逗号键 <code>,</code> 看下一列。按屏幕编号选词。</p>
+<h2 id="造词与学习">造词与学习</h2>
+<div class="table-wrap" tabindex="0" role="region" aria-label="使用限制表"><table>
+<thead>
+<tr class="header">
+<th scope="col">操作</th>
+<th scope="col">本版限制</th>
+<th scope="col">使用提示</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>收录新词</td>
+<td>2 至 8 个连续汉字，每字的无声调全拼最多 6 个字母</td>
+<td>在正文用全拼或小鹤双拼。刚输入这个词时，先别移动光标，按 <code>Ctrl+J</code>。也可选中已有的词再按 <code>Ctrl+J</code>。不含空格和标点，部分生僻字无法收录。</td>
+</tr>
+<tr class="even">
+<td>在「我的词库」查找</td>
+<td>每页最多 4 条，一次最多输入 24 个字母</td>
+<td>结束组字后按 <code>Ctrl+Shift+J</code>，再按 <code>Ctrl+F</code>。输入全拼或小鹤双拼编码中连续的一段，按 <code>Enter</code> 查下一处。</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如，查找「鹿邮」可以输入全拼 <code>luyou</code>、小鹤双拼 <code>luyz</code>，也可以只输入中间的 <code>uy</code>。查找栏不支持按每个字的拼音首字母缩写查找，输入 <code>ly</code> 找不到这个词。</p>
+<h3 id="试验容量已满">「试验容量已满」</h3>
+<p>整个用户词库最多登记 <strong>4,096 条</strong>。一个本机自造词占一个名额，全拼和小鹤双拼通用。若加载了词包，其中的词也占名额。同一个词在本机和词包里各登记一次，就占两个名额。</p>
+<ul>
+<li><strong>改音</strong>会更新这个词原有的读音，不多占名额。</li>
+<li><strong>重置候选排序</strong>会清除这个词的学习记录，名额数量不变。</li>
+<li><strong>删除自造词</strong>时，在「我的词库」选中本机词，按 <code>D</code>，核对词语、读音和来源，再按 <code>Enter</code> 确认「移出整个词」。操作成功后，这个本机词占用的名额就空出来了。这个词的所有读音都会从正文拼音候选中隐藏，共享的学习记录清零。已经写进文稿的文字保留。</li>
+</ul>
+<h3 id="记录已满">「记录已满」</h3>
+<p>即使词库里还不到 4,096 条，也可能出现这个提示。草稿机把新增、改音和删除操作依次写在 TF 卡上，重新打开词库时据此还原本机词条。</p>
+<p>这份记录最多容纳 <strong>65,535 个动作单元</strong>。新增或实际改音通常用 1 个，移出整个词需 2 个。只剩 1 个动作单元时，删除也会失败。删除不会腾出动作单元，旧词和读音也可能留在卡上。遇到这个提示，请保留原文件，备份整张卡并<a href="https://github.com/Ohhellboy/Draftor/issues">反馈屏幕提示</a>。</p>
+<h3 id="选词学习">选词学习</h3>
+<p>开启学习后，主动选中排在首位之后的候选并输入正文，符合条件的选择会计入学习。全拼、小鹤双拼和五笔86共用同一词条的学习记录。反复选择带来的加分有上限，词的位置还会受其他候选影响。</p>
+<h2 id="传稿与键盘">传稿与键盘</h2>
+<p><strong>导入 TXT 会新建文稿。</strong> 通过 USB 或本地 Wi-Fi 导入时，文件须使用 UTF-8 编码。正文最多 65,536 字节，约 2.18 万个汉字或 65,536 个半角英文字母。文稿太长时，先在电脑上按章节拆分。</p>
+<p>草稿机会去掉文件开头的 BOM 标记、统一换行，再计算正文长度。处理前的原文件另有 131,075 字节的上限。</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="使用限制表"><table>
+<thead>
+<tr class="header">
+<th scope="col">功能</th>
+<th scope="col">本版限制</th>
+<th scope="col">使用提示</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>USB 文件接收空间</td>
+<td>临时磁盘共 512 KiB，含文件系统占用。一次最多列出 32 个符合条件的 TXT 文稿</td>
+<td>每次只能选 1 篇导入。符合条件的文件超过 32 个时，整份列表都无法读取。建议每次只复制要导入的那一篇。</td>
+</tr>
+<tr class="even">
+<td>本地 Wi-Fi 传稿（实验）</td>
+<td>热点可接入 2 台设备，同时处理 1 个连接</td>
+<td>一次用一台设备传稿。如果草稿机超过 15 秒没有记录到进展，或单次连接超过 120 秒，草稿机会关闭这次连接。</td>
+</tr>
+<tr class="odd">
+<td>蓝牙键盘</td>
+<td>最多记住 3 把低功耗蓝牙（BLE）键盘，同时使用 1 把</td>
+<td>换键盘前先断开当前键盘。第 4 把配对成功后才替换最早的记录。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>用 USB 接收文稿时</strong>，电脑上显示的 <code>Inbox</code> 是临时磁盘。复制后先在电脑上安全弹出，再到草稿机选择文稿导入。请在电脑上保留原件。</p>
+<p><strong>本地网页一直加载，没有显示内容时</strong>，可以尝试手动刷新浏览器。如果正在导入或 Wi-Fi 连接已经中断，请先查看文档列表，确认新稿是否已创建，避免重复导入。</p>
+<p><strong>离开页面和关闭热点是两个操作。</strong> 按 <code>Esc</code> 返回写作后，热点仍开着。要关闭热点，在 Wi-Fi 页面按字母 <code>O</code>。如果已经回到正文，先按 <code>F10</code> 返回 Wi-Fi 页面。USB 和 Wi-Fi 不能同时传稿，改用 USB 前请先关闭热点。</p>
+<p><strong>反馈问题时</strong>，请描述操作和屏幕提示。文稿、个人词库和整卡备份请自己保留，切勿上传到公开页面。</p>
+<p class="further"><a href="/usage/">操作手册</a><a href="/keyboard/">按键速查</a><a href="/bgime/limits/">bgIME 输入限制</a><a href="https://github.com/Ohhellboy/Draftor/blob/main/docs/TECHNICAL_LIMITS.zh-CN.md">完整开发者说明</a></p></article><nav class="more"><a href="/card/">备份与换卡</a><a href="/upgrade/">从 Alpha 3 升级</a><a href="/help/power-on.html">开机与连接键盘</a><a href="/bgime/">bgIME 开发者文档</a><a href="/branding/">名称与标识使用政策</a><a href="/docs/WEB_LICENSE_31.md">安装器许可</a></nav>
+</main>
+<footer class="foot"><a href="/">返回安装页</a><a href="/help/">安装帮助</a><a class="versions" href="/docs/alpha-3.1.html" target="_blank" rel="noopener">发行清单与历史版本 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 18 4M6 4h12v12"/></svg></a></footer>
+</body></html>

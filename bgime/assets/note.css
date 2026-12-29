@@ -1,0 +1,67 @@
+/* Draftor documentation · SPDX-License-Identifier: Apache-2.0 */
+.dn-nav{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;line-height:1.5}
+.dn-nav a{display:inline-flex;align-items:center;min-height:36px;text-decoration:none;color:var(--green);font-weight:650;font-size:14px}
+.dn-nav a:hover,.dn-nav a:focus-visible{text-decoration:underline}
+.dn-nav [lang=en]{font-size:12px;font-weight:550;color:var(--muted)}
+.dn-nav [lang=en]::before{content:"";height:1.05em;width:1px;background:#b8c8bc;margin-right:10px}
+.dn-short{display:none}
+.prose .dn-invite{margin:-3px 0 24px;border-left:2px solid #8ca793;padding:0 0 0 15px;color:#43564b;font-size:14px;line-height:1.72;letter-spacing:0}
+.prose .dn-invite p{margin:0;text-wrap:pretty}
+.prose .dn-invite p[lang=en]{margin-top:4px;color:#53655b;font-size:13px;line-height:1.58}
+.prose .dn-invite a,.dn-inline a,.dn-other a{color:var(--green);text-decoration-color:#819f8d;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:600}
+.dn-invite a:hover,.dn-inline a:hover,.dn-other a:hover{text-decoration-color:currentColor}
+.article-footer .dn-other{font-size:13px;margin-bottom:10px}
+.dn-other a{display:inline-block;min-height:27px}
+.dn-article{width:min(682px,calc(100% - 40px));margin:clamp(25px,5.5vw,68px) auto 68px;padding:0}
+.dn-dialog{padding:0;border:1px solid #ccd7ce;border-radius:13px;color:var(--ink);background:var(--paper);width:min(640px,calc(100% - 30px));max-height:calc(100dvh - 36px);overscroll-behavior:contain;box-shadow:0 20px 95px #162d2635}
+.dn-dialog::backdrop{background:rgba(24,39,32,.39)}
+.dn-tools{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:var(--paper);z-index:1;border-bottom:1px solid var(--line);padding:10px 30px;gap:12px}
+.dn-lang{display:flex;gap:14px;align-items:center}
+.dn-lang a,.dn-lang button,.dn-close{font:500 14px/1.65 var(--sans);cursor:pointer;padding:5px 2px;border:0;text-decoration:none;background:none;color:#52645b}
+.dn-lang a:hover,.dn-lang button:hover,.dn-close:hover{text-decoration:underline;text-underline-offset:4px}
+.dn-lang [aria-pressed=true],.dn-lang [aria-current=page]{box-shadow:0 2px 0 var(--green);color:var(--green);font-weight:650}
+.dn-close{font-size:13px;margin-right:-3px;padding:6px 4px}
+.dn-copy{font-size:16px;line-height:1.85;text-wrap:pretty}
+.dn-dialog .dn-copy{padding:26px 33px 31px}
+.dn-copy .dn-title{margin:0 0 .8em;color:var(--green);font-size:clamp(24px,4vw,30px);line-height:1.4;letter-spacing:-.025em;font-weight:680}
+.dn-copy p{margin:0 0 .95em}
+.dn-copy[lang=en]{line-height:1.65}
+.dn-copy .dn-point{color:var(--green);font-weight:640}
+.dn-copy .dn-end{border-top:1px solid var(--line);padding-top:21px;margin-top:23px}
+a.dn-action{display:inline-block;text-decoration:none;padding:10px 17px;background:var(--green);color:white;border-radius:6px;font-weight:550;line-height:1.65;font-size:15px}
+a.dn-action:hover{background:#19382f}
+.dn-action span{margin-left:7px}
+.dn-copy .dn-fine{font-size:13px;margin:12px 0 0;line-height:1.65;color:#516359}
+.dn-back{margin-top:30px;font-size:14px}
+.dn-dialog[open] [hidden]{display:none}
+html:has(.dn-dialog[open]){overflow:hidden;scrollbar-gutter:stable}
+@media(max-width:1010px) and (min-width:761px){.topbar .header-actions{gap:14px}.topbar .search-trigger{gap:12px}.topbar .search-trigger kbd{display:none}}
+@media(max-width:810px) and (min-width:761px){.topbar .brand small{display:none}}
+@media(max-width:760px){
+ .topbar .header-actions{gap:12px}.dn-nav a{font-size:13px}.dn-nav [lang=en]{font-size:12px}
+ .dn-nav{gap:8px}.dn-nav [lang=en]::before{margin-right:8px}
+ .prose .dn-invite{font-size:13.5px;line-height:1.65;padding-left:12px}
+ .prose .dn-invite p[lang=en]{font-size:12.8px}
+ .dn-tools{padding:8px 19px}.dn-dialog .dn-copy{padding:20px}.dn-copy{font-size:15px}
+}
+@media(max-width:446px){
+ .dn-long{display:none}.dn-short{display:inline}.topbar .brand{gap:6px}.topbar .header-actions{gap:10px}
+ .topbar{padding-inline:13px}.topbar .search-trigger,.topbar .menu-toggle{padding-inline:7px}
+}
+@media(max-width:368px){
+ .topbar .header-actions{gap:7px}.topbar .brand>span{font-size:17px}
+ .topbar .brand img{width:24px;height:24px}.topbar{padding-inline:9px}.topbar .search-trigger,.topbar .menu-toggle{padding-inline:5px}
+ .dn-nav{gap:5px}.dn-nav [lang=en]::before{margin-right:5px}.dn-nav a{font-size:12px}
+}
+@media print{.dn-dialog,.dn-tools{display:none!important}.dn-article{width:100%;margin:0}}
+.dn-source,.dn-dialog,.dn-other{--paper:#fffefb;--line:#dce0d7;--green:#294e43;--ink:#25322e;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+.dn-source{margin:24px 0 20px;padding:15px 0;border-block:1px solid #dce0d7;font:14px/1.7 var(--sans);color:#43564b}
+.dn-source .dn-inline,.dn-source .dn-invite p{margin:0 0 5px;font-size:14px;line-height:1.6}
+.dn-source .dn-invite p[lang=en]{font-size:13px;margin-bottom:0}
+.dn-source .dn-invite a{color:var(--green)}
+.dn-dialog,.dn-dialog *{box-sizing:border-box}
+.dn-dialog{font-family:var(--sans)}
+.dn-copy[lang=en],.dn-invite [lang=en],.dn-lang [lang=en]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Liberation Sans",sans-serif}
+.dn-copy[lang=en]{line-height:1.7}
+/* Wrap the long source revision on the legacy source page. */
+.installation:has(.dn-source) a[href*="/Draftor/tree/"]{overflow-wrap:anywhere}

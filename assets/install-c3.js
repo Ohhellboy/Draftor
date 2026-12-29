@@ -2968,8 +2968,8 @@ var tf_download_default = {
 
 // src/one-click-main.js
 startOneClickUI({
-  build: "C3-public-2b499caa540f",
-  sourceCommit: "2b499caa540f96b0078f88c3f21021528f2a551b",
+  build: "C3-public-20ba686cfbfb",
+  sourceCommit: "20ba686cfbfbb91173608a58cca4f3c097528b3f",
   tfDownload: tf_download_default,
   requestDriver: async (diagnostics) => {
     const port = await requestSerialPort(navigator.serial, diagnostics);

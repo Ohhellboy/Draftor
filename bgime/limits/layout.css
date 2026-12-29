@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.prose tbody td a{display:inline-block;white-space:nowrap}
+.prose tbody td:last-child{width:23%}
+@media(max-width:680px){
+ .prose .table-scroll{border:0;overflow:visible;border-radius:0}
+ .prose table,.prose tbody,.prose tr,.prose td{display:block;width:100%;font-size:15px;line-height:1.8}
+ .prose thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .prose tr{border-top:1px solid var(--line);padding:12px 0}
+ .prose .table-scroll td{padding:2px 0;min-width:0;width:100%;border:0}
+ .prose .table-scroll td:first-child{color:var(--green);font-weight:700;font-size:16px}
+ .prose .table-scroll td:last-child{width:100%;font-size:14px}
+ .prose .table-scroll td:last-child::before{content:"依据　";color:var(--muted)}
+}

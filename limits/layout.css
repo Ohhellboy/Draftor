@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+.text .further{display:flex;flex-wrap:wrap;gap:.25em 1em;font-size:.94em;border-block:1px solid var(--line);padding:.65em 0}
+.text .further a{white-space:nowrap}
+.text .table-wrap th:first-child{width:17%}
+.text .table-wrap th:nth-child(2){width:29%}
+.text .table-wrap td:first-child{font-weight:600}
+.text .table-wrap thead{background:#f3f7f6}
+.text .table-wrap td{font-variant-numeric:tabular-nums}
+@media(max-width:680px){
+ .text .table-wrap{overflow:visible;font-size:16px}
+ .text .table-wrap table,.text .table-wrap tbody,.text .table-wrap tr,.text .table-wrap td{display:block;width:100%}
+ .text .table-wrap thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .text .table-wrap tr{border-top:1px solid var(--line);padding:.8em 0}
+ .text .table-wrap td{border:0;padding:.1em 0;min-width:0}
+ .text .table-wrap td:first-child{color:var(--teal);font-size:1.06em}
+ .text .table-wrap td:nth-child(2){font-weight:600}
+}

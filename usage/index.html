@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="/assets/c3.css">
 </head><body class="docs">
 <header class="mast"><a class="identity" href="/" aria-label="Draftor 草稿机安装页"><img class="" src="/assets/c3/seal.png" width="47" height="46" alt=""><span>Draftor</span><b>草稿机</b></a>
-<nav aria-label="主要导航"><a href="/usage/">操作手册</a><a href="/keyboard/">按键速查</a><a href="/help/">安装帮助</a></nav></header>
+<nav aria-label="主要导航"><a href="/usage/">操作手册</a><a href="/keyboard/">按键速查</a><a href="/limits/">使用限制</a><a href="/help/">安装帮助</a></nav></header>
 <main class="reader">
 <a class="back" href="/"><svg viewBox="0 0 25 24" width="25" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 12H3m7-7-7 7 7 7"/></svg> 返回安装页</a>
 <div class="heading"><h1>草稿机 Alpha 3.1 操作手册</h1><span>微雪 · Alpha 3.1</span></div>
@@ -92,6 +92,7 @@
 </tbody>
 </table></div>
 <h2>2. 中文输入与用户造词</h2>
+<p><a href="/limits/#中文输入">长句拼音和候选显示</a> · <a href="/limits/#造词与学习">词库已满时怎么办</a></p>
 <h3>切换输入方式</h3>
 <p>横排和竖排写作时，顶部显示文稿名，右上角用格数提示大致电量。底栏的 <code>En</code>、双、全、五分别表示英文直接输入、小鹤双拼、全拼、五笔86。</p>
 <p>输入中文编码后，按屏幕上的编号选字词，或按空格选中当前候选。横排使用逗号、句号查看上一组、下一组，竖排分别查看下一列、上一列。选完整个词后，可以紧接着输入逗号或句号。按 <code>Esc</code> 可逐步退出选词和组字。</p>
@@ -140,6 +141,7 @@
 <p>按 <code>Ctrl+候选编号</code> 或 <code>Alt+候选编号</code> 时，请用词旁显示的数字。移出前请核对词语、读音和来源，按 <code>Enter</code> 确认，按 <code>Esc</code> 取消。</p>
 <p>确认移出后，这个词的所有读音都会从正文拼音候选中隐藏，共享学习记录清零。已经写进文稿的文字和系统词库原文件保留。</p>
 <h2>3. 保存、关机和恢复</h2>
+<p><a href="/limits/#文稿与保存">手动稿和保护稿能保留几份</a></p>
 <h3>写完怎么关机？</h3>
 <p>结束组字和文件传输，回到正文。<strong>底栏完整显示「已保存」后即可关机。</strong> 自动保存完成后也一样，无需再按键。看到「未保存」「等待保存」或「保存中…」时，请保持供电。</p>
 <h3>什么时候按 F6？</h3>
@@ -183,6 +185,7 @@
 <h3>看到「版本冲突」时</h3>
 <p>若手动稿和自动稿需要核对，先在只读预览中按 <code>Tab</code> 切换，<code>Esc</code> 查看全文。可按 <code>F2</code> 暂时离开。确定保留哪一份后，让它显示在屏幕上，按 <code>F6</code> 保存。成功后可按 <code>F8</code> 找回另一份。遇到替换提示，先看清将被替换的版本。</p>
 <h2>4. 键盘、排版与文稿管理</h2>
+<p><a href="/limits/#编辑与撤销">复制、剪切与撤销</a> · <a href="/limits/#文稿与保存">文稿数量与回收站</a></p>
 <h3>怎样看电量格数？</h3>
 <p><strong>电池格数是按照电池电压折算的估值，无法做到精确，请务必留意。</strong> 四格不一定表示已充满，每格也不固定对应 25%。</p>
 <p>首次读数低于 3.60 V 时显示一格。电压达到 3.60 V、3.80 V、3.95 V 时，分别显示两格、三格、四格。之后通常每 5 分钟检查一次。为避免反复跳格，电压在分界值附近小幅波动时，图标会保持原样。问号表示暂时没有可用读数。</p>
@@ -200,6 +203,7 @@
 <p>横排用左右键，竖排用上下键。按住 <code>Shift</code> 移动可选择部分文字。按 <code>Ctrl+A</code> 或 <code>Cmd+A</code> 全选查询。输入会替换选区，<code>Backspace</code> 或 <code>Delete</code> 可删除选区。</p>
 <p>有未完成的组字时，按 <code>Esc</code> 先取消组字。再按一次关闭查找。查找只定位文字，不能批量替换正文。</p>
 <h2>5. 通过 USB 导入、导出文稿</h2>
+<p><a href="/limits/#传稿与键盘">TXT 文件大小与收件区容量</a></p>
 <p>用草稿机的 USB 数据接口连接电脑后，可以像使用 U 盘一样交换 TXT 文稿，不需要联网。</p>
 <p>导入暂存区容量为 512 KiB。使用 USB 之前先关闭草稿机的 Wi-Fi 热点。</p>
 <div class="table-wrap" tabindex="0"><table>
@@ -249,6 +253,7 @@
 <p>Inbox 只是临时收件处。文件复制进去后，还需要在草稿机上完成导入。否则退出传输或设备断电后，尚未导入的文件可能丢失。电脑正在写入 Inbox 时，不要拔线或断电。</p>
 <p>重要文稿请在电脑上保留原文件，不要把临时收件处当作唯一备份。</p>
 <h2>6. 通过本地 Wi-Fi 传输文稿</h2>
+<p><a href="/limits/#传稿与键盘">接入设备数与传稿超时</a></p>
 <p>本地 Wi-Fi 传输为实验功能。草稿机可以开启自己的 Wi-Fi 热点，让手机浏览器访问本地传输页面，导入、导出文稿。不需要场地的 Wi-Fi 网络，也不需要云端账号。</p>
 <h3>连接手机</h3>
 <p>Wi-Fi 在开机时默认关闭。先完成或取消当前中文输入，等待保存结束。正在使用 USB 传输时，先按上一节的方法退出。</p>
