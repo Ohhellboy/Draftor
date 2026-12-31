@@ -1695,14 +1695,14 @@ var actions = {
   VERIFYING: "\u6B63\u5728\u68C0\u67E5\u5B89\u88C5\u7ED3\u679C",
   VERIFIED_BOOT_PENDING: "\u68C0\u67E5\u901A\u8FC7\uFF0C\u6B63\u5728\u7ED3\u675F\u5B89\u88C5",
   CLOSING: "\u6B63\u5728\u7ED3\u675F\u5B89\u88C5",
-  CANCELLED: "\u5DF2\u53D6\u6D88\u9009\u62E9\u8BBE\u5907\u3002\u518D\u6B21\u70B9\u51FB\u300C\u5B89\u88C5\u8349\u7A3F\u673A\u300D\u5373\u53EF\u91CD\u8BD5\u3002",
+  CANCELLED: "\u5DF2\u53D6\u6D88\u9009\u62E9\u8BBE\u5907\u3002\u6309\u4E0B\u300C\u70B9\u6B64\u5B89\u88C5\u8349\u7A3F\u673A\u300D\u6309\u94AE\u5373\u53EF\u91CD\u8BD5\u3002",
   COMPLETE: "100%\u3000\u5B89\u88C5\u5B8C\u6210\u3002\u73B0\u5728\u53EF\u4EE5\u62D4\u4E0B USB \u7EBF\u3002"
 };
 function errorNextStep(code) {
   if (["UNQUALIFIED_FIRMWARE", "UNQUALIFIED_SLOT", "OTA", "PARTITIONS", "READBACK", "UNKNOWN"].includes(code))
     return "\u65E0\u6CD5\u6838\u5B9E\u8BBE\u5907\u5185\u5BB9\uFF0C\u5DF2\u505C\u6B62\u3002\u8BF7\u68C0\u67E5\u6570\u636E\u7EBF\u3001\u677F\u578B\u548C\u4F9B\u7535\uFF0C\u4FDD\u7559\u5907\u4EFD\u53CA\u9519\u8BEF\u7F16\u53F7\u3002";
   if (code === "SERIAL_CLOSE") return "\u5B89\u88C5\u8FD8\u6CA1\u6709\u6B63\u5E38\u7ED3\u675F\u3002\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u672C\u9875\u548C\u5176\u4ED6\u6B63\u5728\u8FDE\u63A5\u8FD9\u5757\u677F\u7684\u7A0B\u5E8F\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u6B64\u9875\u68C0\u67E5\u3002";
-  if (["DOWNLOAD", "ASSET", "IMAGE"].includes(code)) return "\u5B89\u88C5\u6587\u4EF6\u672A\u80FD\u4E0B\u8F7D\u6216\u68C0\u67E5\u901A\u8FC7\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\uFF0C\u518D\u70B9\u300C\u5B89\u88C5\u8349\u7A3F\u673A\u300D\u91CD\u8BD5\u3002";
+  if (["DOWNLOAD", "ASSET", "IMAGE"].includes(code)) return "\u5B89\u88C5\u6587\u4EF6\u4E0B\u8F7D\u5931\u8D25\u6216\u672A\u901A\u8FC7\u68C0\u67E5\u3002\u8BF7\u68C0\u67E5\u7F51\u7EDC\uFF0C\u518D\u6309\u300C\u70B9\u6B64\u5B89\u88C5\u8349\u7A3F\u673A\u300D\u91CD\u8BD5\u3002";
   if (["CHIP", "FLASH", "USB_TRANSPORT", "SECURITY"].includes(code)) return "\u8BBE\u5907\u68C0\u67E5\u672A\u901A\u8FC7\u3002\u8BF7\u6838\u5BF9\u677F\u4E0A\u7684\u578B\u53F7\u662F\u5426\u4E3A\u5FAE\u96EA ESP32-S3-RLCD-4.2\uFF0816 MB\uFF09\uFF0C\u5E76\u4FDD\u7559\u9519\u8BEF\u7F16\u53F7\uFF0C\u5411\u9879\u76EE\u53CD\u9988\u3002";
   if (code === "SERIAL_PERMISSION_DENIED") return "\u8BF7\u5728\u7535\u8111\u4E0A\u7528 Chrome \u6216 Edge \u6253\u5F00\u672C\u9875\uFF0C\u5E76\u5728\u6D4F\u89C8\u5668\u5F39\u51FA\u7684\u7A97\u53E3\u4E2D\u5141\u8BB8\u8FDE\u63A5\u8BBE\u5907\u3002";
   if (["CONNECTION", "TIMEOUT", "PROTOCOL"].includes(code)) return "\u8BF7\u4FDD\u6301 USB \u7EBF\u8FDE\u63A5\uFF0C\u5173\u95ED\u5176\u4ED6\u5B89\u88C5\u9875\u9762\u548C\u6B63\u5728\u8FDE\u63A5\u8FD9\u5757\u677F\u7684\u7A0B\u5E8F\uFF0C\u518D\u91CD\u65B0\u6253\u5F00\u672C\u9875\u5B89\u88C5\u3002\u8FDE\u63A5\u7A97\u53E3\u6CA1\u6709\u8BBE\u5907\u65F6\uFF0C\u6309\u4E0B\u65B9\u5E2E\u52A9\u64CD\u4F5C\u3002";
@@ -1763,7 +1763,7 @@ function failureReason(error, phase) {
   if (["VERIFY", "INITIALIZATION_VERIFY", "PROTECTED_CHANGED"].includes(error))
     return "\u5199\u5165\u540E\u6821\u9A8C\u672A\u901A\u8FC7";
   if (phase === "WRITING" && ["IO", "CONNECTION", "TIMEOUT", "PROTOCOL", "DISCONNECTED"].includes(error))
-    return "\u5199\u5165\u4E2D\u65AD\uFF0C\u5B89\u88C5\u672A\u5B8C\u6210";
+    return "\u5199\u5165\u4E2D\u65AD\uFF0C\u5B89\u88C5\u672A\u5B8C\u6210\uFF0C\u8BF7\u52FF\u62D4\u7EBF\u3002";
   return "\u65E0\u6CD5\u786E\u8BA4\u5B89\u88C5\u5B8C\u6210";
 }
 function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetcher }) {
@@ -1787,13 +1787,17 @@ function startOneClickUI({ requestDriver, build, sourceCommit, tfDownload, fetch
     "#upgrade": "install",
     "#newcard": "card-info",
     "#card-title": "card-info",
-    "#backup": "card-info",
     "#port": "device-help",
     "#device-help": "device-help"
   };
   function reveal() {
+    if (busy) return;
+    if (location.hash === "#backup") {
+      location.replace("/card/");
+      return;
+    }
     const id = bookmarks[location.hash];
-    if (busy || !id) return;
+    if (!id) return;
     const node = $(id);
     if (node instanceof HTMLDetailsElement) node.open = true;
     node.scrollIntoView({ block: "center" });
@@ -2968,8 +2972,8 @@ var tf_download_default = {
 
 // src/one-click-main.js
 startOneClickUI({
-  build: "C3-public-20ba686cfbfb",
-  sourceCommit: "20ba686cfbfbb91173608a58cca4f3c097528b3f",
+  build: "C3-public-4de9aab7cb14",
+  sourceCommit: "4de9aab7cb143f06a546977e31b054cd187720b5",
   tfDownload: tf_download_default,
   requestDriver: async (diagnostics) => {
     const port = await requestSerialPort(navigator.serial, diagnostics);

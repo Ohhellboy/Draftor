@@ -1,10 +1,10 @@
 {
   "schema": "draftor-public-release/1",
   "profile": "C3_WAVESHARE_ALPHA_3_1",
-  "version": "C3-public-20ba686cfbfb",
-  "sourceCommit": "20ba686cfbfbb91173608a58cca4f3c097528b3f",
-  "baseSourceCommit": "2b499caa540f96b0078f88c3f21021528f2a551b",
-  "previousPages": "b968a3e80648e8d48a4e38bbbcf6ff6fe93c4cb1",
+  "version": "C3-public-4de9aab7cb14",
+  "sourceCommit": "4de9aab7cb143f06a546977e31b054cd187720b5",
+  "baseSourceCommit": "20ba686cfbfbb91173608a58cca4f3c097528b3f",
+  "previousPages": "50997cb83d50442f35ba8555970aa7cc017cfbf6",
   "release": "v0.1.0-alpha.3.1",
   "tagObject": "669f0c949950659a3de9766620e24807d54da899",
   "releaseCommit": "268d18a59f61d2177fc5799d36ca3ad8ff026552",
@@ -69,6 +69,6 @@
   "realUsbAvailable": true,
   "simulation": false,
   "deviceScope": "App accepted on one writing device. Browser installation and first migration were not tested on hardware.",
-  "sourceArchive": "sources/Draftor_Web_C3_Docs_20261229_source.zip",
+  "sourceArchive": "sources/Draftor_Web_C3_Install_20261231_source.zip",
   "releaseLockSha256": "987864e628f2a24ae93e9223222e0202676975caa64d9152972eefec0466e493"
 }

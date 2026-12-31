@@ -17,20 +17,19 @@
 <div class="controls card-controls"><a class="primary get" href="https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk" id="download" target="_blank" rel="noopener"><svg viewBox="0 0 32 30" width="32" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v17m-7-7 7 7 7-7M3 19v5q0 2 2 2h22q2 0 2-2v-5"/></svg>下载存储卡资料</a>
 <span class="code">提取码 <samp id="tf-code">dkfk</samp><button type="button" id="copy-code" title="复制提取码" aria-label="复制提取码"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="15" height="15" rx="3"/><path d="M7 6V5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-1"/></svg></button></span></div>
 <p id="copy-result" role="status"></p>
+<p class="note card-reminder">复制完成后，请安全弹出 TF 卡，先别插入草稿机。</p>
 <details id="card-info"><summary>文件夹怎么放？</summary><div class="detail">
 <h3>新卡</h3>
 <p>解压下载的资料，把下面两个文件夹一起复制到 TF 卡最外层。打开卡时应直接看到它们，不要多套一层文件夹，也不要改名。</p>
 <figure class="folders"><figcaption>TF 卡</figcaption><ul><li>HANIME</li><li>WAVESHARE_R7_L1_AREV1_RES_20261112</li></ul></figure>
-<p>核对后从电脑安全弹出 TF 卡，等安装完成并断电后再插回。</p>
-<h3>原卡</h3><p>准备好的原卡可以继续用，无需重新下载。先在草稿机保存，关机后把整张卡连同隐藏文件备份到电脑。不要覆盖文稿或学习记录。</p>
-<p>只换卡无需烧录。<a href="/card/" target="_blank" rel="noopener">换卡与整卡备份</a>　<a href="/upgrade/" target="_blank" rel="noopener">Alpha 3 保存方法</a></p>
+<p>核对后，从电脑安全弹出 TF 卡，妥善放好。完成第二步「安装草稿机固件」并拔下 USB 线后，再插卡。</p>
 <figure class="tf-qr"><a href="https://pan.baidu.com/s/1rKlCPF4qCJf15lzuXRFaZQ?pwd=dkfk" target="_blank" rel="noopener"><img src="/assets/tf-download-qr.png" width="148" height="148" alt="百度网盘存储卡资料二维码"></a><figcaption>手机扫码下载<br>提取码 dkfk</figcaption></figure></div></details>
 </section>
 <section class="step connect" id="connection" aria-labelledby="install-title">
 <div class="scene"><img class="num" src="/assets/c3/n2.png" width="82" height="100" alt="第 2 步"><img class="art" src="/assets/c3/usb.png" width="330" height="299" alt="按住左侧最上方的 1 号键，同时从顶部插入 USB 数据线。"></div>
-<h2 id="install-title">安装到开发板</h2>
-<p class="lead">先拔掉 USB 线，取出 TF 卡和电池。<br>按住 1 号键，插好 USB 线后松开。</p>
-<div class="controls"><button class="primary install" type="button" id="install" disabled>安装草稿机 <svg viewBox="0 0 32 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h26m-9-9 9 9-9 9"/></svg></button></div>
+<h2 id="install-title">安装草稿机固件</h2>
+<p class="lead">先不接 USB 线，不插卡，不装电池。<br>按住 1 号键，插好 USB 数据线再松开。</p>
+<div class="controls"><button class="primary install" type="button" id="install" disabled>点此安装草稿机 <svg viewBox="0 0 32 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 7l4.5 14 2.6-5.2 5.7 5.7 2.8-2.8-5.7-5.7 5.2-2.1Z M10 1v2.4 M3.8 1.4l2.6 2.5 M2 7.5h3.4"/></svg></button></div>
 <p id="board-warning">完整安装会覆盖机内数据，已有文稿请先备份。</p>
 <p id="environment" role="status"></p>
 <noscript>请在电脑端 Chrome 或 Edge 中启用 JavaScript 后安装。</noscript>
@@ -47,7 +46,7 @@
       </section>
 <details id="device-help"><summary>连接窗口里没有设备？</summary><div class="detail">
 <p>安装过程中请保持连接。只有在尚未开始安装或已安全停止时，才可以重新接线。</p>
-<ol><li>拔下 USB 线，取出 TF 卡和电池。安装期间不要装电池。</li><li>按住机身左侧最上面的 1 号键，把 USB 数据线接入顶部的 Type-C 接口。插好后松开 1 号键。</li><li>用电脑端 Chrome 或 Edge 点「安装草稿机」，选中设备，再点浏览器的「连接」。</li></ol>
+<ol><li>拔下 USB 线，取出 TF 卡和电池。安装期间不要装电池。</li><li>按住机身左侧最上面的 1 号键，把 USB 数据线接入顶部的 Type-C 接口。插好后松开 1 号键。</li><li>在电脑端 Chrome 或 Edge 中按下「点此安装草稿机」按钮，选中设备，再点浏览器的「连接」。</li></ol>
 <img class="board" id="board-diagram" src="/assets/hardware-front.svg" width="620" height="540" alt="正面左侧从上到下为 1、2、3 号键。顶部左侧是 TF 卡槽，右侧是 Type-C 接口。">
 <p>仍然看不到设备时，换一根能传输数据的 USB 线，关闭其他占用串口的程序。</p>
 <a href="/help/windows-port.html" target="_blank" rel="noopener">在 Windows 设备管理器中检查端口 ↗</a></div></details>
@@ -58,6 +57,7 @@
 <p class="lead">安装完成后，断电插回 TF 卡。<br>接通电源，连接蓝牙键盘。</p>
 <div class="controls"><a class="under" href="/help/power-on.html" target="_blank" rel="noopener">开机与连接键盘 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 18 4M6 4h12v12"/></svg></a></div>
 <p class="note">若未自动开机，短按中间的 2 号键。</p>
+<p class="note reading">安装成功后，请阅读<a href="/usage/" target="_blank" rel="noopener">操作手册</a>和<a href="/keyboard/" target="_blank" rel="noopener">按键速查</a>页面了解更多。</p>
 </section>
 </div></main>
 <footer class="foot"><span>请使用电脑端 Chrome 或 Edge 浏览器</span><a class="versions" href="/docs/alpha-3.1.html" target="_blank" rel="noopener">发行清单与历史版本 <svg viewBox="0 0 22 22" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18 18 4M6 4h12v12"/></svg></a></footer>

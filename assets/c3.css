@@ -62,6 +62,7 @@ samp{font:inherit;letter-spacing:.065em;user-select:all;margin-left:.28em}
 #copy-code svg{width:calc(23 * var(--u));height:auto}
 #copy-result,.note,#board-warning{font-size:max(13px,calc(16.5 * var(--u)));letter-spacing:.027em;line-height:1.42;color:#494645;margin-top:calc(5 * var(--u))}
 #copy-result{color:var(--teal)}
+.card-reminder:has(+ #card-info[open]){display:none}
 .under,.step>details>summary,.back{width:fit-content;gap:.26em;line-height:1.5;font-size:calc(21.5 * var(--u));letter-spacing:.095em}
 .under,.step>details>summary{border-bottom:1.5px solid currentColor}
 .under svg,.versions svg{width:1em;height:1em}
@@ -75,7 +76,10 @@ details[open]>summary::after{transform:rotate(225deg);margin-top:.22em}
 #device-help[open]>summary{color:var(--teal)}
 #environment,.detail,#status-panel{font-size:clamp(15px,calc(18.5 * var(--u)),21px);letter-spacing:.022em;line-height:1.72;margin:1em 0 .25em;overflow-wrap:anywhere}
 .detail{padding-right:1em}
-.detail a,.text a,.topics a,.faq a,.more a,#success-help a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.reading,.card-reminder,#card-info .detail p{text-wrap:balance}
+.power-steps p span{display:inline-block}
+.reading a{white-space:nowrap}
+.reading a,.detail a,.text a,.topics a,.faq a,.more a,#success-help a{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 .detail p,.detail h3,.detail ol,.detail figure{margin:.72em 0}
 .detail ol,.text ol,.text ul{padding-left:1.5em}
 .detail li,.text li{margin:.4em 0}
@@ -230,10 +234,11 @@ h1,h2,h3,.identity b,.mast nav,#version{font-weight:500}
 .power-grid{margin-top:calc(2 * var(--u))}
 @media(min-width:961px){
  .connect .scene{--mid:46.55%}
- .steps{margin-bottom:calc(10 * var(--u))}
+ .steps{margin-bottom:calc(7 * var(--u))}
  .step{padding-bottom:calc(3 * var(--u))}
- .power-steps p{letter-spacing:.088em}
- .power-steps li{min-height:calc(178 * var(--u))}
+ .power-steps p{font-size:calc(23.5 * var(--u));line-height:calc(36 * var(--u));letter-spacing:.035em}
+ .power-steps li{min-height:calc(178 * var(--u));padding:0 calc(36 * var(--u)) calc(32 * var(--u)) 0}
+ .power-steps .reading{margin-top:.75em}
  .mast nav{padding-bottom:calc(4 * var(--u))}
  .install{letter-spacing:.165em;padding-left:calc(17 * var(--u))}
  .get{padding-left:calc(6 * var(--u))}
@@ -248,7 +253,7 @@ h1,h2,h3,.identity b,.mast nav,#version{font-weight:500}
 }
 @media(max-width:600px){
  .lead br{display:initial}
- .power-steps p br{display:none}
+ #card-info .folders ul{font-size:clamp(12px,3.5vw,.82em);letter-spacing:normal}
  .lead{font-size:clamp(14px,4vw,17px)}
 }
 
